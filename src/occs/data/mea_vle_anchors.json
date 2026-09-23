@@ -1,0 +1,55 @@
+{
+  "_status": "SCREENING MODEL, superseded as the default in release 0.2 by properties/mea_speciation.py. Recalibrated in release 0.4 against the same target as the speciation model (validation/data/idaes_mea_vle.json), so that the two agree; before 0.4 both were fitted to order-of-magnitude placeholder anchors, and the oracle comparison showed those were high by a factor of about 25 at a loading of 0.2.",
+  "_purpose": "Screening-level CO2 equilibrium partial pressure over aqueous MEA, sufficient for release 0.1 sizing and for exercising the solver, and NOT sufficient for design or publication of absolute performance.",
+  "_replacement_plan": "Superseded as the default in release 0.2. Retained as a fast analytic path for the transfer-unit absorber and as an independent cross-check on the speciation solve: since 0.4 both are calibrated to the same target, so a divergence between them is a coding error rather than a data disagreement, and tests/test_speciation.py asserts they agree within 35 %.",
+  "_anchor_provenance": "Release 0.4: taken directly from validation/data/idaes_mea_vle.json at 313.15 K and 30 wt% MEA -- the IDAES MEA_solvent property package, a MODEL and not experimental data. See validation/datasets.md, dataset D1, for provenance and for the checks applied before adopting it. The placeholder anchors these replace are recorded in src/occs/data/mea_chemistry.json under calibration._legacy_anchors_do_not_use.",
+  "mea_mass_fraction": 0.3,
+  "T_anchor_K": 313.15,
+  "anchors": [
+    {
+      "loading": 0.1,
+      "p_co2_Pa": 1.0947
+    },
+    {
+      "loading": 0.15,
+      "p_co2_Pa": 3.2078
+    },
+    {
+      "loading": 0.2,
+      "p_co2_Pa": 7.7274
+    },
+    {
+      "loading": 0.25,
+      "p_co2_Pa": 17.2593
+    },
+    {
+      "loading": 0.3,
+      "p_co2_Pa": 38.3194
+    },
+    {
+      "loading": 0.35,
+      "p_co2_Pa": 90.1698
+    },
+    {
+      "loading": 0.4,
+      "p_co2_Pa": 246.0761
+    },
+    {
+      "loading": 0.45,
+      "p_co2_Pa": 918.8716
+    },
+    {
+      "loading": 0.5,
+      "p_co2_Pa": 5689.2753
+    }
+  ],
+  "dh_abs_J_per_mol": 82532.0,
+  "_dh_abs_provenance": "Release 0.4: the best single constant dH_abs obtained by regressing ln p* against 1/T over the whole D1 surface at 30 wt%, with a free intercept per loading. It comes out at 82.5 kJ/mol, inside the 82-90 kJ/mol calorimetric band -- which is a check on the target, since nothing in that regression was told the calorimetric value. The residual scatter of that regression is 19 % rms in ln p*, and that is the price of holding dH_abs constant with loading and temperature: the speciation model, which does not, predicts 83 kJ/mol at low loading falling to 62 kJ/mol at a loading of 0.5. This is the main reason the screening model is no longer the default.",
+  "loading_valid": [
+    0.02,
+    0.58
+  ],
+  "loading_asymptote": 0.62,
+  "_form": "ln p* = a0 + a1*ln(alpha) + a2*(-ln(1 - alpha/alpha_max)) + (dH_abs/R)(1/T_a - 1/T). Both alpha terms are monotone increasing, so with a1>0 and a2>0 the correlation is monotone in loading BY CONSTRUCTION -- checked at fit time. The earlier logit form fitted the anchors more closely but was non-monotone below alpha = 0.124, which broke the pinch inversion (E11).",
+  "_alpha_max_provenance": "A capacity asymptote, not a measured quantity. Carbamate stoichiometry caps loading near 0.5 mol/mol; the bicarbonate route allows somewhat more. 0.62 places the pole safely outside the operating range while giving the steep rise near 0.5 that governs the pinch."
+}

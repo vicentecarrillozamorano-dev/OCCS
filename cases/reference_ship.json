@@ -1,0 +1,228 @@
+{
+  "name": "reference vessel, main engine at 75 % load",
+  "source": "Engine and utility figures are taken from the published US MARAD / META assessment of amine on-board capture on a 6.5 MW main engine (report, January 2025). Capture-side design choices are this project's own, so this case is NOT a reproduction of that study's system; see tests/ for the module-level comparisons that ARE reproductions.",
+  "notes": [
+    "SFOC is back-calculated from the published CO2 rate of 3650 kg/h and the MARPOL C_F for HFO: 3650 / 3.114 = 1172 kg/h at 6.5 MW gives 180 g/kWh.",
+    "The excess-air ratio is derived from the published exhaust mass flow of 64729 kg/h by mass balance (E3) rather than assumed.",
+    "The total allowable exhaust pressure drop of 30 mbar is representative of a marine exhaust train (E18). At this design point the absorber diameter is set by the packing's hydraulic capacity, not by that budget; the report states which constraint binds. Confirm the allowable against the engine maker's project guide for any real vessel.",
+    "From release 0.2 the absorber's reboiler duty is set to 'loop', so it is PREDICTED by the coupled stripper model rather than specified, and the lean loading is whatever the stripper can actually deliver.",
+    "The membrane_cascade section is the release 0.2 multicomponent model. The single-stage 'membrane' section is kept for comparison: it is binary and cannot see that the first stage permeate is mostly water.",
+    "From release 0.5 the spare economizer steam (steam_capacity) is credited as carbon-free heat (E46), bounded by what the exhaust can give above the 170 degC acid-dew-point limit. The MARAD/META accounting charges all heat to fuel; set utilities.waste_heat_credit to false to reproduce it.",
+    "From release 0.5 the net CO2 baseline is the physical exhaust CO2 unless baseline_co2 is given; here the published 3800 kg/h (which includes auxiliaries) is kept."
+  ],
+  "engine": {
+    "shaft_power": [
+      6.5,
+      "MW"
+    ],
+    "load_fraction": 0.75,
+    "sfoc": [
+      180.3,
+      "g/kWh"
+    ],
+    "fuel": "HFO",
+    "exhaust_mass_flow": [
+      64729,
+      "kg/h"
+    ],
+    "T_exhaust": [
+      340,
+      "degC"
+    ],
+    "P_exhaust": [
+      101325,
+      "Pa"
+    ],
+    "baseline_co2": [
+      3800,
+      "kg/h"
+    ]
+  },
+  "conditioning": {
+    "T_quench_out": [
+      40,
+      "degC"
+    ],
+    "dP_quench": [
+      500,
+      "Pa"
+    ],
+    "dP_ducting": [
+      300,
+      "Pa"
+    ],
+    "dP_polishing": [
+      400,
+      "Pa"
+    ],
+    "dP_total_allowable": [
+      30,
+      "mbar"
+    ],
+    "blower_efficiency": 0.7
+  },
+  "utilities": {
+    "sfoc_generator": [
+      210,
+      "g/kWh"
+    ],
+    "aux_fuel": "MGO",
+    "boiler_fuel": "MGO",
+    "boiler_efficiency": 0.85,
+    "dh_steam": [
+      2.1,
+      "MJ/kg"
+    ],
+    "electrical_margin": [
+      1280,
+      "kW"
+    ],
+    "steam_capacity": [
+      1000,
+      "kg/h"
+    ],
+    "extra_boiler_capacity": [
+      18000,
+      "kg/h"
+    ]
+  },
+  "storage": {
+    "specific_power": [
+      226,
+      "kWh/t"
+    ],
+    "rho_liquid": [
+      1150.0,
+      "kg/m3"
+    ],
+    "fill_limit": 0.95,
+    "voyage_duration": [
+      12,
+      "d"
+    ],
+    "storage_T": [
+      -49,
+      "degC"
+    ],
+    "storage_P": [
+      7,
+      "bar"
+    ]
+  },
+  "absorber": {
+    "capture_fraction": 0.6,
+    "lean_loading": 0.2,
+    "mea_mass_fraction": 0.3,
+    "T_solvent_in": [
+      40,
+      "degC"
+    ],
+    "approach_to_pinch": 0.75,
+    "kga": 0.0005,
+    "cp_solvent": [
+      3700.0,
+      "J/(kg K)"
+    ],
+    "dP_allowable": [
+      1800,
+      "Pa"
+    ],
+    "max_height": [
+      25,
+      "m"
+    ],
+    "freeboard": [
+      4,
+      "m"
+    ],
+    "q_reboiler_specific": "loop",
+    "packing": {
+      "name": "generic structured, 250 m2/m3",
+      "dp_c1": 43.1,
+      "dp_c2": 1.8,
+      "f_max": 2.8,
+      "area_density": 250.0
+    },
+    "design_flood_fraction": 0.75
+  },
+  "membrane": {
+    "recovery": 0.6,
+    "permeance_co2_GPU": 2000.0,
+    "selectivity": 30.0,
+    "feed_pressure": [
+      3.0,
+      "bar"
+    ],
+    "permeate_pressure": [
+      0.2,
+      "bar"
+    ],
+    "compressor_efficiency": 0.75,
+    "vacuum_efficiency": 0.7,
+    "purity_required": 0.95,
+    "module_height": [
+      2.5,
+      "m"
+    ]
+  },
+  "stripper": {
+    "pressure": [
+      1.9,
+      "bar"
+    ],
+    "T_reboiler": [
+      120,
+      "degC"
+    ],
+    "T_condenser": [
+      40,
+      "degC"
+    ],
+    "T_top_approach": [
+      15,
+      "K"
+    ],
+    "cross_exchanger_approach": [
+      10,
+      "K"
+    ],
+    "cp_solvent": [
+      3700.0,
+      "J/(kg K)"
+    ],
+    "mea_mass_fraction": 0.3,
+    "reboiler_efficiency": 1.0
+  },
+  "membrane_cascade": {
+    "stage_cuts": [
+      0.25,
+      0.25,
+      0.35
+    ],
+    "permeance": {
+      "co2_GPU": 2000.0,
+      "sel_co2_n2": 30.0,
+      "sel_co2_o2": 10.0,
+      "sel_h2o_co2": 10.0
+    },
+    "feed_pressure": [
+      3.0,
+      "bar"
+    ],
+    "permeate_pressure": [
+      0.2,
+      "bar"
+    ],
+    "interstage_residual_h2o": [
+      0.01,
+      0.001
+    ],
+    "recycle_retentate": true,
+    "purity_required": 0.95,
+    "target_recovery": "none",
+    "module_height": [
+      2.5,
+      "m"
+    ]
+  }
+}

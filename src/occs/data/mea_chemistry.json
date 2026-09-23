@@ -1,0 +1,174 @@
+{
+  "_model": "Speciation (pseudo-equilibrium) model for the MEA-CO2-H2O system, mole-fraction basis, IDEAL activities, with two calibrated offsets absorbing the non-ideality. This is the Kent-Eisenberg approach: a thermodynamically structured reaction network in which a small number of amine-specific constants are regressed against VLE data rather than derived.",
+  "_equilibrium_source": "Austgen (1989), as tabulated by Freguia (2002), 'Modeling of CO2 Removal from Flue Gases with Monoethanolamine', University of Texas at Austin, Table 2.1. Form: ln K = A + B/T + C ln T + D T, with T in K and all concentrations as MOLE FRACTIONS (water included on a mole-fraction basis).",
+  "_basis_check": "The mole-fraction basis was verified independently, not assumed. At 298.15 K the tabulated constants give: CO2 + 2H2O <-> HCO3- + H3O+ -> K = 7.9e-9, which equals the molarity-basis Ka1 of 4.45e-7 divided by 55.5 mol/L; and 2H2O <-> H3O+ + OH- -> K = 3.7e-18, equal to 1e-14/55.5^2. Both confirm the mole-fraction basis.",
+  "reactions": {
+    "carbamate_reversion": {
+      "stoichiometry": "MEACOO- + H2O <-> MEA + HCO3-",
+      "A": -0.52,
+      "B": -2545.53,
+      "C": 0.0,
+      "D": 0.0,
+      "calibrated": true
+    },
+    "co2_hydration": {
+      "stoichiometry": "CO2 + 2H2O <-> HCO3- + H3O+",
+      "A": 231.46,
+      "B": -12092.1,
+      "C": -36.78,
+      "D": 0.0,
+      "calibrated": false
+    },
+    "bicarbonate_dissociation": {
+      "stoichiometry": "HCO3- + H2O <-> CO3-- + H3O+",
+      "A": 216.05,
+      "B": -12431.7,
+      "C": -35.48,
+      "D": 0.0,
+      "calibrated": false
+    },
+    "mea_protonation": {
+      "stoichiometry": "MEAH+ + H2O <-> MEA + H3O+",
+      "A": -3.038,
+      "B": -7008.3,
+      "C": 0.0,
+      "D": -0.00313,
+      "calibrated": true
+    },
+    "water_dissociation": {
+      "stoichiometry": "2H2O <-> H3O+ + OH-",
+      "A": 132.89,
+      "B": -13445.9,
+      "C": -22.47,
+      "D": 0.0,
+      "calibrated": false
+    }
+  },
+  "henry_co2_water": {
+    "_comment": "Henry's constant for molecular CO2 in water, Pa per mole fraction: p_CO2 = H x_CO2. Same Austgen/Freguia table. Verified: at 298.15 K it gives 1.68e8 Pa, against 1.64e8 Pa from the measured solubility of CO2 in water at 25 degC and 1 bar (0.0339 mol/L, x = 6.1e-4).",
+    "A": 170.71,
+    "B": -8477.7,
+    "C": -21.95,
+    "D": 0.00578
+  },
+  "physical_solubility_n2o_analogy": {
+    "_comment": "Physical solubility of CO2 in the AMINE SOLUTION, needed by the rate-based model of release 0.3 for the enhancement factor. CO2 reacts, so its physical solubility in amine cannot be measured directly; the N2O analogy is the standard route. Source: Versteeg & van Swaaij (1988), J. Chem. Eng. Data; analogy attributed to Clarke (1964).",
+    "_form": "H = a exp(b/T), kPa m3 / kmol",
+    "co2_water": {
+      "a": 2825000.0,
+      "b": -2040.0
+    },
+    "n2o_water": {
+      "a": 8547000.0,
+      "b": -2284.0
+    },
+    "_analogy": "H_CO2,solution / H_N2O,solution = H_CO2,water / H_N2O,water",
+    "mea_solution": {
+      "_comment": "Physical solubility of CO2 in AQUEOUS MEA via the N2O analogy with a mass-fraction mixing rule and an excess term. Source: Jiru, Eimer & Wenjuan (2012), Ind. Eng. Chem. Res. 51, 6958-6966; coefficients as implemented in IDAES-PSE idaes.models_extra.column_models.properties.MEA_solvent (class N2OAnalogy, BSD-3-Clause, notice in LICENSE). Added in release 0.5: through 0.4 the rate-based absorber used the WATER value while its docstring claimed the solution value.",
+      "_form": "ln H = w_M ln H_CO2,MEA + w_W ln H_CO2,W + w_M w_W (c1 + c2 t + c3 t^2 + c4 w_W), H in Pa m3/mol, t in degC, w on a CO2-free basis; H_CO2,MEA = H_N2O,MEA H_CO2,W / H_N2O,W",
+      "h_n2o_mea": {
+        "a": 244800.0,
+        "b": -1348.0
+      },
+      "h_co2_water": {
+        "a": 3520000.0,
+        "b": -2113.0
+      },
+      "h_n2o_water": {
+        "a": 8449000.0,
+        "b": -2283.0
+      },
+      "lwm": [
+        1.70981,
+        0.03972,
+        -0.00043,
+        -2.20377
+      ]
+    }
+  },
+  "diffusivity": {
+    "_comment": "Source: Versteeg & van Swaaij (1988). NOTE: one secondary source reproduces the exponent with a POSITIVE sign, which is wrong -- it would make diffusivity fall with temperature and gives 2.9e-3 m2/s at 298 K. The negative sign reproduces 1.92e-9 m2/s at 298.15 K, which is the accepted value for CO2 in water. The sign was checked, not copied.",
+    "_form": "D = a exp(b/T), m2/s",
+    "co2_water": {
+      "a": 2.35e-06,
+      "b": -2119.0
+    },
+    "_stokes_einstein_exponent": 0.8,
+    "_stokes_einstein_comment": "D_CO2,solution = D_CO2,water (mu_water/mu_solution)^0.8, the modified Stokes-Einstein relation used for loaded amine solutions. Requires a solution viscosity correlation, which release 0.3 adds."
+  },
+  "kinetics": {
+    "_comment": "Second-order rate constant for CO2 + MEA -> carbamate, needed by release 0.3 for the Hatta number and the enhancement factor. Source: Hikita et al. (1977). Verified: gives 5.9e3 m3/kmol/s at 298.15 K, the accepted value.",
+    "_form": "log10(k2) = A + B/T,  k2 in m3/(kmol s)",
+    "A": 10.99,
+    "B": -2152.0
+  },
+  "calibration": {
+    "_status": "The two offsets below are added to ln K of the carbamate-reversion and MEA-protonation reactions. They absorb the activity coefficients that an ideal-solution model omits -- this is exactly what Kent & Eisenberg (1976) do, and it is why those two constants are the ones marked 'calibrated': they are the amine-specific reactions, while carbonate, water and Henry chemistry is taken as published.",
+    "_form": "d_ln_K(T) = a + b * (1000/T - 1000/T_ref), T in K, T_ref below. The 1/T term is an ENTHALPY correction to the excess Gibbs energy; a constant offset alone is an entropy/activity correction. Release 0.3 had constant offsets fitted at a single temperature, which is why its stripper-temperature behaviour was an extrapolation.",
+    "reference_T_K": 313.15,
+    "d_ln_K_carbamate_reversion": {
+      "a": 1.3869,
+      "b": 0.0082
+    },
+    "d_ln_K_mea_protonation": {
+      "a": 0.1049,
+      "b": 0.8545
+    },
+    "_target": "IDAES_MEA_SOLVENT",
+    "_target_file": "validation/data/idaes_mea_vle.json",
+    "_target_status": "MODEL-TO-MODEL. The target is the liquid property package shipped with IDAES-PSE (idaes.models_extra.column_models.properties.MEA_solvent), whose inherent-reaction equilibrium constants come from Morgan et al. (2015) regressed against the Hilliard (2008) data set, and whose rate-based column has been validated against the NCCC pilot plant. It is NOT experimental data and inherits that regression's uncertainty, which its own authors report as largest at low loading. See validation/datasets.md for the independent checks applied before adopting it.",
+    "_fit_domain": "243 points: mass fraction MEA 0.20 / 0.30 / 0.40, T 313.15-393.15 K in 10 K steps, loading 0.10-0.50 in 0.05 steps.",
+    "_fit_quality": "rms ln-residual 0.0561 (about 5.6 % rms in p*_CO2); worst point 30 % at 40 wt%, 120 degC, loading 0.50. Absorber-relevant corner (loading 0.10-0.25, 40-70 degC) rms 3.1 %.",
+    "_independent_corroboration": "dH_abs is a PREDICTION of this model by Gibbs-Helmholtz and was not fitted. With these offsets it gives 82-85 kJ/mol at low loading, inside the 82-90 kJ/mol calorimetric band, falling to about 62 kJ/mol at a loading of 0.5, slightly below the 65-80 kJ/mol band there. The old provisional calibration gave 87 -> 69 kJ/mol.",
+    "_supersedes": "Release 0.1-0.3 used constant offsets d_carb = 4.3261, d_prot = 0.5638 fitted at 313.15 K to five ANCHOR VALUES that were order-of-magnitude placeholders, not data. The IDAES-oracle comparison of release 0.4 showed those anchors were too high by a factor of 25 at a loading of 0.2 and a factor of 5 at 0.45, which pinched the absorber at 66 % capture where the IDAES rate-based column reached 98 %. Scaling both film coefficients by ten moved occs only to 71 %, which is how the error was localised to the equilibrium rather than to transport. The carbamate offset falls from a factor of 76 on K to a factor of 4.0, which is itself evidence the old anchors were wrong: an ideal-activity model should not need two orders of magnitude of correction.",
+    "_legacy_anchors_do_not_use": [
+      {
+        "loading": 0.1,
+        "p_co2_Pa": 30.0
+      },
+      {
+        "loading": 0.2,
+        "p_co2_Pa": 200.0
+      },
+      {
+        "loading": 0.35,
+        "p_co2_Pa": 1200.0
+      },
+      {
+        "loading": 0.45,
+        "p_co2_Pa": 5000.0
+      },
+      {
+        "loading": 0.5,
+        "p_co2_Pa": 11000.0
+      }
+    ]
+  },
+  "validity": {
+    "loading": [
+      0.005,
+      0.6
+    ],
+    "T_K": [
+      293.15,
+      403.15
+    ],
+    "mea_mass_fraction": [
+      0.15,
+      0.45
+    ],
+    "_fitted_range": "loading 0.10-0.50, T 313.15-393.15 K, mass fraction 0.20-0.40. Outside that the model extrapolates; the validity window above is deliberately wider so that a solver excursion warns rather than crashes.",
+    "_temperature_note": "Release 0.4 fits the offsets over 40-120 degC, so stripper temperatures are now INSIDE the fitted range. The release 0.3 warning that the model over-predicted p*_CO2 at 120 degC by a factor of 2-3, and therefore made the reboiler duty optimistic, no longer applies. The residual error at 120 degC is 15-30 % at 40 wt% and under 10 % at 30 wt%."
+  },
+  "calorimetric_reference": {
+    "_comment": "Differential heat of CO2 absorption in 30 wt% aqueous MEA, for comparison against the value this model PREDICTS by Gibbs-Helmholtz. Reported values cluster in 82-90 kJ/mol at low loading and fall towards 70-75 kJ/mol as loading approaches 0.5, as the bicarbonate route takes over from carbamate.",
+    "dh_abs_low_loading_kJ_per_mol": [
+      82.0,
+      90.0
+    ],
+    "dh_abs_high_loading_kJ_per_mol": [
+      65.0,
+      80.0
+    ]
+  }
+}

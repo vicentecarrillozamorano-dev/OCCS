@@ -1,0 +1,350 @@
+{
+  "name": "Oh et al. (2024) container ship, 18.2 MW two-stroke LNG, measured-exhaust map",
+  "source": "Exhaust conditions at 50-90 % load are Table 3 of Oh, Kim, Roussanaly, Anantharaman & Lim (2024), Chem. Eng. J. 483, 149136 (WinGD 6X72DF, 18 200 kW MCR, from the maker's GTD software). They are used here in the MEASURED-exhaust form of an engine-map point. The operating-profile hours are PLACEHOLDERS: the paper gives its load distribution only as a figure (Fig. 3), and only the 50-90 % range is tabulated. This case exercises the machinery on published inputs; it is NOT a reproduction of that study's results, whose column models, packing and solvent flows differ.",
+  "notes": [
+    "Fuel flow at each point is inferred from the exhaust CO2 and the LNG carbon content, since the table gives no SFOC.",
+    "LNG exhaust carries no sulphur, so the economizer outlet limit is set at 150 degC rather than the 170 degC default for sulphur-bearing fuels.",
+    "Oh et al. used a 2.5:1 distributor turndown and 90 % capture; both are kept."
+  ],
+  "engine_map": {
+    "mcr": [
+      18200,
+      "kW"
+    ],
+    "fuel": "LNG",
+    "source": "Oh et al. (2024) Table 3",
+    "points": [
+      {
+        "load": 0.5,
+        "exhaust": {
+          "mass_flow": [
+            90.59,
+            "t/h"
+          ],
+          "T": [
+            213,
+            "degC"
+          ],
+          "composition": {
+            "CO2": [
+              2.59,
+              "mol%"
+            ],
+            "H2O": [
+              5.15,
+              "mol%"
+            ],
+            "N2": [
+              77.04,
+              "mol%"
+            ],
+            "O2": [
+              15.22,
+              "mol%"
+            ]
+          }
+        }
+      },
+      {
+        "load": 0.6,
+        "exhaust": {
+          "mass_flow": [
+            104.88,
+            "t/h"
+          ],
+          "T": [
+            208,
+            "degC"
+          ],
+          "composition": {
+            "CO2": [
+              2.65,
+              "mol%"
+            ],
+            "H2O": [
+              5.28,
+              "mol%"
+            ],
+            "N2": [
+              76.99,
+              "mol%"
+            ],
+            "O2": [
+              15.08,
+              "mol%"
+            ]
+          }
+        }
+      },
+      {
+        "load": 0.7,
+        "exhaust": {
+          "mass_flow": [
+            118.45,
+            "t/h"
+          ],
+          "T": [
+            203,
+            "degC"
+          ],
+          "composition": {
+            "CO2": [
+              2.72,
+              "mol%"
+            ],
+            "H2O": [
+              5.42,
+              "mol%"
+            ],
+            "N2": [
+              76.93,
+              "mol%"
+            ],
+            "O2": [
+              14.92,
+              "mol%"
+            ]
+          }
+        }
+      },
+      {
+        "load": 0.8,
+        "exhaust": {
+          "mass_flow": [
+            129.51,
+            "t/h"
+          ],
+          "T": [
+            206,
+            "degC"
+          ],
+          "composition": {
+            "CO2": [
+              2.84,
+              "mol%"
+            ],
+            "H2O": [
+              5.66,
+              "mol%"
+            ],
+            "N2": [
+              76.84,
+              "mol%"
+            ],
+            "O2": [
+              14.66,
+              "mol%"
+            ]
+          }
+        }
+      },
+      {
+        "load": 0.9,
+        "exhaust": {
+          "mass_flow": [
+            138.77,
+            "t/h"
+          ],
+          "T": [
+            213,
+            "degC"
+          ],
+          "composition": {
+            "CO2": [
+              2.99,
+              "mol%"
+            ],
+            "H2O": [
+              5.96,
+              "mol%"
+            ],
+            "N2": [
+              76.72,
+              "mol%"
+            ],
+            "O2": [
+              14.33,
+              "mol%"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "operating_profile": {
+    "source": "PLACEHOLDER hours within the tabulated 50-90 % range",
+    "bins": [
+      {
+        "load": 0.5,
+        "hours": 400
+      },
+      {
+        "load": 0.6,
+        "hours": 250
+      },
+      {
+        "load": 0.7,
+        "hours": 150
+      },
+      {
+        "load": 0.8,
+        "hours": 120
+      },
+      {
+        "load": 0.9,
+        "hours": 80
+      }
+    ]
+  },
+  "off_design": {
+    "design_load": 0.7,
+    "target_capture": 0.9,
+    "turndown": 2.5,
+    "below_turndown": "shutdown",
+    "n_cells": 14,
+    "rate_packing": "onda",
+    "nominal_size": [
+      25,
+      "mm"
+    ],
+    "max_height": [
+      25,
+      "m"
+    ]
+  },
+  "conditioning": {
+    "T_quench_out": [
+      40,
+      "degC"
+    ],
+    "dP_quench": [
+      500,
+      "Pa"
+    ],
+    "dP_ducting": [
+      300,
+      "Pa"
+    ],
+    "dP_polishing": [
+      400,
+      "Pa"
+    ],
+    "dP_total_allowable": [
+      30,
+      "mbar"
+    ],
+    "blower_efficiency": 0.75
+  },
+  "utilities": {
+    "sfoc_generator": [
+      190,
+      "g/kWh"
+    ],
+    "aux_fuel": "MGO",
+    "boiler_fuel": "MGO",
+    "boiler_efficiency": 0.85,
+    "dh_steam": [
+      2.1,
+      "MJ/kg"
+    ],
+    "electrical_margin": [
+      3000,
+      "kW"
+    ],
+    "steam_capacity": [
+      20000,
+      "kg/h"
+    ],
+    "extra_boiler_capacity": [
+      20000,
+      "kg/h"
+    ],
+    "economizer_T_out_min": [
+      150,
+      "degC"
+    ]
+  },
+  "storage": {
+    "specific_power": [
+      226,
+      "kWh/t"
+    ],
+    "rho_liquid": [
+      1150,
+      "kg/m3"
+    ],
+    "fill_limit": 0.95,
+    "voyage_duration": [
+      14,
+      "d"
+    ],
+    "storage_T": [
+      -49,
+      "degC"
+    ],
+    "storage_P": [
+      7,
+      "bar"
+    ]
+  },
+  "absorber": {
+    "capture_fraction": 0.9,
+    "lean_loading": 0.2,
+    "mea_mass_fraction": 0.3,
+    "T_solvent_in": [
+      40,
+      "degC"
+    ],
+    "approach_to_pinch": 0.5,
+    "kga": 0.0005,
+    "cp_solvent": [
+      3700,
+      "J/(kg K)"
+    ],
+    "dP_allowable": [
+      1500,
+      "Pa"
+    ],
+    "max_height": [
+      30,
+      "m"
+    ],
+    "freeboard": [
+      4,
+      "m"
+    ],
+    "q_reboiler_specific": "loop",
+    "packing": {
+      "name": "generic random 25 mm, 250 m2/m3",
+      "dp_c1": 43.1,
+      "dp_c2": 1.8,
+      "f_max": 2.8,
+      "area_density": 250.0,
+      "void_fraction": 0.95
+    },
+    "design_flood_fraction": 0.75
+  },
+  "stripper": {
+    "pressure": [
+      1.9,
+      "bar"
+    ],
+    "T_reboiler": [
+      120,
+      "degC"
+    ],
+    "T_condenser": [
+      40,
+      "degC"
+    ],
+    "T_top_approach": [
+      15,
+      "K"
+    ],
+    "cross_exchanger_approach": [
+      10,
+      "K"
+    ],
+    "reboiler_efficiency": 1.0
+  }
+}

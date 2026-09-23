@@ -1,0 +1,207 @@
+# Changelog
+
+## 0.5.0 — load-profile evaluation, and a review of 0.4 (23 September 2026)
+
+### Why
+
+The ANILLO-CC target vessels are small craft with engines below about 750 kW
+that spend much of their time at low load. Every result through 0.4 was one
+operating point. And a release that adds capability on top of unreviewed code
+compounds its errors, so 0.5 began with an independent review of 0.4.
+
+### Added — the operating profile (`occs profile`, `occs.profile`, E110–E112)
+
+* **Engine map**: SFOC, excess-air ratio (or exhaust flow) and temperature per
+  load, or a **measured exhaust analysis** per load; interpolated, never
+  extrapolated.
+* **Design and off-design** after Oh et al. (2024, *Chem. Eng. J.* 483,
+  149136): size the column at a design load, then hold the geometry and vary
+  only the solvent flow across the profile; bypass exhaust above the design
+  load; respect the liquid distributor's turndown below it (`min_solvent` or
+  `shutdown`).
+* **Waste heat at every load** (E46), so the carbon-free share of the reboiler
+  duty falls as the exhaust cools at low load.
+* **Profile totals by mass** (E112) and a **design-load sweep**
+  (`--sweep 0.5 0.75 0.9`) — the capacity question.
+* Two cases: `small_vessel_500kW.json` (ILLUSTRATIVE — placeholder engine and
+  profile data, IMO Fourth GHG Study SFOC shape) and
+  `oh2024_container_lng.json` (Oh et al. Table 3 exhaust, measured form).
+* The rate-based absorber is now reachable from a case file, through this.
+
+### Changed — performance
+
+* The rate-based absorber is solved by **damped Newton with a coloured
+  finite-difference Jacobian** (18 residual evaluations per Jacobian, whatever
+  the number of cells); trust-region least squares is kept as a fallback. A
+  12 m column went from 35 s to 0.5 s cold and from 8 s to 0.1 s warm; the fast
+  test suite from 13 to under 6 minutes.
+* The property table uses **bicubic splines** (C², p* error 0.013 % instead of
+  0.7 %), and a `warm_start` argument reuses a neighbouring solution.
+
+### Fixed — confirmed by the review, each with a regression test
+
+Critical / major:
+* An absorber in loop mode with **no `stripper` section got regeneration heat
+  free** (net 48 % instead of 26 %). Now a `CaseError`.
+* Declared **spare economizer steam was never credited**; every joule of
+  reboiler heat burned boiler fuel. New E46 credit, bounded by the spare
+  capacity AND by the heat the exhaust can give above the acid-dew-point limit.
+  `waste_heat_credit = false` still reproduces the MARAD/META accounting.
+* **Bare numbers in a case file were read silently as SI.** Dimensional inputs
+  now require a unit; approach temperatures must be in K.
+* The ideal-gas **c_p polynomials had lost their cubic term** (and were
+  misattributed to NIST): CO₂ 7 % low, N₂ 4 % high at 800 K. Restored; now
+  within 0.7 % of NIST Shomate over 500–1200 K.
+* The rate-based column used **water's Henry constant** while documenting the
+  solution's. Now the N₂O analogy of Jiru et al. (2012), matching IDAES to
+  7×10⁻⁵.
+* **LNG was burned with the MGO composition** (exhaust CO₂ 15 % high);
+  **VLSFO raised KeyError**; unknown fuels fell back to MGO silently.
+* The **blower was sized on the 340 °C exhaust** instead of the quenched gas.
+* The rate-based **cooling duty** was 1.9× the solvent's heat gain; the loop's
+  **lean cooler** (E76) and **reflux reheating** were missing; `T_rich` was
+  ignored.
+* Membrane cascade: water knockout at the **permeate** pressure with **no
+  energy charged**, a **3× supersaturated** stage-1 feed, recompression charged
+  on the dried flow (E38 rewritten); `solve()` **mutated the caller's spec**; an
+  unreachable recovery target was dropped silently.
+* The property table mixed VLE models in a "screening" run and **clamped
+  silently** outside its grid.
+* The E82 adiabatic stage **left the gas out** of its energy balance.
+* The IDAES **BSD-3 notice was missing** from LICENSE.
+
+Minor: humid intake air (ISO 3046-1 default); screening VLE refuses other
+solvent strengths; validity checks in the inverse VLE; fresh solvent solvable;
+bottom-bulge warning by cell index; NaN residuals rejected; the lean-loading
+fixed point raises instead of returning its last iterate; MEA-loss bound at the
+column top; CLI `--only cascade`; report shows the case's VLE model and every
+default used; bounded warm-start cache; homotopy scaling as documented.
+
+Documentation: the stale "stripper 2–3× optimistic" warning on every result is
+gone; the Ma'mun check is corrected to 0.374 (7 % low, not "under 4 %"); a
+bulge-convention story quoting figures no committed case reproduces is
+corrected; theory.md §6.6 lists every finding.
+
+### Changed — results
+
+| | 0.4 | 0.5 |
+|---|---|---|
+| reference absorber net reduction | 25.8 % | **30.5 %** (waste-heat credit, blower, baseline) |
+| reference specific reboiler duty | 4.36 GJ/t | 4.50 GJ/t (reflux reheating) |
+| oracle cross-check, lumped / Onda capture | 0.860 / 0.824 | 0.857 / 0.820 (Henry) |
+| membrane cascade net | −45.5 % | −44.0 % |
+
+### Known limitations
+
+* The VLE calibration target is still a model (IDAES), not measurement.
+* Pump and fan power other than the blower are not charged — more significant
+  on a 500 kW vessel than on a 6.5 MW one.
+* The small-vessel case is illustrative; it needs the partner's engine data and
+  load record.
+* The load profile is a sequence of steady states.
+
+---
+
+## 0.4.0 — external validation and a recalibrated VLE (22 September 2026)
+
+### The finding
+
+Release 0.4 ran the occs rate-based absorber and the IDAES-PSE `MEAColumn`
+through the same marine duty for the first time. occs captured 66 % where IDAES
+reached 98 %.
+
+Scaling both film coefficients by three and then by ten moved occs to 70 % and
+71 %. That settled the diagnosis: the column was **equilibrium-pinched, not
+transport-limited**. The release 0.3 VLE put the CO₂ back-pressure over lean
+solvent at 185 Pa, and 98 % capture from a 3.6 kPa marine exhaust needs an
+outlet below 83 Pa — the target was unreachable with any amount of packing.
+
+The cause was the calibration target: five order-of-magnitude anchor values
+invented in release 0.1 and carried forward, which the data file had flagged as
+provisional and which turned out to be high by a factor of **25** at the lean
+end and **23** at reboiler conditions.
+
+### Changed
+
+* **VLE calibration (E67).** The two `ln K` offsets are now temperature
+  dependent, `a + b(1000/T − 1000/T_ref)`, fitted over 243 points spanning
+  313–393 K, 20–40 wt % MEA and loadings 0.10–0.50. rms ln-residual 0.056
+  against 0.104 before, over a domain 50× larger. The carbamate offset falls
+  from a factor of 76 on K to a factor of 4.0.
+* **Screening correlation** recalibrated to the same target, so the two VLE
+  models now agree within 19 % rather than agreeing because they shared a bad
+  input. Its constant `ΔH_abs` is now 82.5 kJ/mol, regressed from the target's
+  own temperature dependence.
+* **Stripper.** Predicted lean loading at 1.9 bar and 120 °C moves from 0.068 —
+  which no MEA plant achieves — to **0.240**. Specific reboiler duty 4.24 →
+  4.36 GJ/t, now reached from a physical lean loading.
+* **Reference case.** Net CO₂ reduction 26.4 % → 25.8 %; rate-based absorber
+  capture 0.66 → 0.86; bulge 51 °C at 54 % → 53 °C at 48 %.
+* **`mea_speciation.calibration` now takes a temperature.** The only breaking
+  API change.
+
+### Added
+
+* `validation/reference/extract_idaes_vle.py` and `validation/data/idaes_mea_vle.json`
+  — the calibration target, regenerable and committed.
+* `validation/reference/idaes_oracle.py`, `validation/oracle_comparison.py`,
+  `validation/results/oracle_comparison.json` — the cross-check and its record.
+* `validation/datasets.md` — a register of every external target, stating for
+  each whether it is **measured** or **modelled**.
+* `tests/test_oracle.py` — skips cleanly without IDAES; the checks on the
+  committed record still run.
+* `mea_speciation.calibration_residuals()` — error against the target broken
+  down by operating region, because the average hides the corner that matters.
+* `idaes-pse` as an optional `[validation]` extra. It is never imported at
+  runtime.
+* A `slow` pytest marker.
+
+### Verified
+
+* Capture gap against the oracle: 31 points → **12–15**.
+* Bulge reproduced to **2.4 K and 5 percentage points of height** (Onda run),
+  for a quantity neither model was fitted to.
+* `ΔH_abs`, a prediction and not part of the fit objective, moved **into** the
+  calorimetric band: 82–85 kJ/mol at low loading against a reported 82–90. At
+  α = 0.5 it is 62 kJ/mol, about 3 kJ/mol below the reported band — recorded,
+  not explained away.
+* 267 tests pass.
+
+### Known limitations
+
+* **The calibration target is a model, not a measurement.** Agreement with the
+  IDAES oracle on the equilibrium is now close to a check that the fit
+  converged, because both share that lineage. This is stated in
+  `validation/datasets.md` D2 and in `docs/theory.md` §6.5. Replacing the
+  target with the measured isotherms of Aronu et al. (2011) is the highest-value
+  outstanding item in the project.
+* The residual 12–15 points of capture gap are transport-side: occs uses Onda
+  random-packing correlations and DeCoursey enhancement, the oracle uses Tsai
+  area and Billet–Schultes films.
+* Liquid density, viscosity and surface tension are still constants, not
+  Weiland-type correlations.
+* The rate-based absorber is still API-only, not reachable from a case file.
+
+---
+
+## 0.3.0 — rate-based absorber
+
+Finite-volume counter-current column with film resistances in series,
+`E_∞`-bounded reaction enhancement with regime diagnostics, a closed water
+balance and two coupled energy balances. Packing interface with Onda and lumped
+implementations; three enhancement models; tabulated liquid properties.
+Verification gates: analytic gas-film limit to 1 %, discrete conservation
+invariant, observed order of accuracy 0.98–0.99 by Richardson extrapolation,
+interior temperature bulge with a position.
+
+## 0.2.0 — speciation VLE and a closed solvent loop
+
+Reaction-network property package replacing the anchor-fitted correlation, with
+`ΔH_abs` predicted rather than specified. Solvent regeneration loop predicting
+reboiler duty and achievable lean loading. Multicomponent cross-flow membrane
+cascade with interstage water knockout and retentate recycle.
+
+## 0.1.0 — screening model
+
+Transfer-unit absorber, Weller–Steiner single-stage permeator, ship energy and
+CO₂ accounting, storage and voyage model, case files and reporting.
