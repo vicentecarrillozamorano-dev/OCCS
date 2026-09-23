@@ -176,7 +176,7 @@ def mea_pfd(case, r, out):
         s.p.append(f'<line x1="1120" y1="{728+i*20}" x2="1160" y2="{728+i*20}" stroke="{c}" stroke-width="3"/>')
         s.text(1170, 732 + i * 20, n, 11, INK, anchor="start")
     s.text(1120, 830, f"Generado por occs.pfd desde resultados de occs {__version__}.", 11, MUTED, anchor="start")
-    s.text(1120, 846, "Bombas, lavado con agua y reclaimer no modelados (no se muestran).", 11, MUTED, anchor="start")
+    s.text(1120, 846, "Bombas cargadas en la demanda eléctrica (E47–E48), no dibujadas; lavado y reclaimer no modelados.", 11, MUTED, anchor="start")
     s.save(out)
 
 
