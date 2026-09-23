@@ -52,6 +52,23 @@ E12  Number of overall gas-phase transfer units, from the log-mean driving
      References: Colburn (1939); the equivalent stage form is Kremser (1930).
      A = L/(m G) is still computed and reported as a diagnostic, because
      A <= 1 means no finite height can reach the target.
+E12c [0.6] Integrated N_OG for CURVED operating and equilibrium lines. The
+     log-mean form E12 is exact only when both lines are straight; over MEA
+     neither is (the equilibrium is strongly curved in loading and the liquid
+     heats up along the column). On a solute-free basis, with G' the inert gas
+     flow and Y = y/(1-y), the CO2 balance on a slice gives exactly
+         G' dY = K_G a P (y - y*) A_c dz
+     so that
+         Z = H'_OG N'_OG,  H'_OG = G'_m/(K_G a P),
+         N'_OG = integral_{y_out}^{y_in} dy / [(1-y)^2 (y - y*(alpha(y), T(alpha)))]
+     with the operating line from the CO2 balance between the top and any
+     section,  alpha(y) = alpha_lean + (G'/n_MEA)(Y - Y_out),  and the liquid
+     temperature linear in the absorbed CO2 (the adiabatic E15 profile),
+         T(alpha) = T_L,in + (T_L,out - T_L,in)(alpha - alpha_lean)/(alpha_rich - alpha_lean).
+     It reduces to E12 in the dilute, straight-line limit (asserted in a
+     test) and, unlike E12, detects an INTERNAL pinch -- a curved equilibrium
+     line can touch the operating line between two positive ends. Selected by
+     AbsorberSpec.ntu_method = "integral" (default from 0.6) or "logmean".
 E12b Absorption factor, reported as a diagnostic: A = L / (m G) with m the
      secant slope of the equilibrium line between the lean and rich states.
      A > 1 is the Kremser feasibility criterion and applies only to an
@@ -148,10 +165,13 @@ class AbsorberSpec:
     vle_model: str | None = None           # None -> properties.vle.DEFAULT
     shell_mass_per_volume: float = 120.0  # kg/m3 of vessel, PLACEHOLDER
     packing: PackingSpec = None
+    ntu_method: str = "integral"          # E12c [0.6]; "logmean" = E12
 
     def __post_init__(self) -> None:
         if self.packing is None:
             self.packing = PackingSpec()
+        if self.ntu_method not in ("integral", "logmean"):
+            raise ValueError("ntu_method must be 'integral' or 'logmean'")
         if not 0.0 < self.capture_fraction < 1.0:
             raise ValueError("capture_fraction must lie in (0, 1)")
         if not 0.0 < self.approach_to_pinch <= 1.0:
@@ -271,6 +291,36 @@ class ScreeningAbsorber(CaptureUnit):
         return (y_in - y_out) / dy_lm
 
     @staticmethod
+    def n_og_integral(y_in: float, y_out: float, y_star, n_grid: int = 400):
+        """N'_OG by quadrature on a solute-free basis, E12c [0.6].
+
+        ``y_star(y)`` returns the equilibrium gas mole fraction over the liquid
+        that the operating line puts opposite gas of composition ``y``. Returns
+        ``(N'_OG, min_driving_force, y_at_min)``; raises on a pinch anywhere
+        in the column, naming where.
+        """
+        import numpy as np
+        from scipy.integrate import quad
+
+        ys = np.linspace(y_out, y_in, n_grid)
+        dfs = np.array([y - y_star(y) for y in ys])
+        i_min = int(np.argmin(dfs))
+        if dfs[i_min] <= 0.0:
+            where = ("TOP" if i_min == 0 else "BOTTOM" if i_min == n_grid - 1
+                     else f"INTERIOR (y = {ys[i_min]:.5f})")
+            raise ValueError(
+                f"pinch at the column {where}: the equilibrium line touches the "
+                f"operating line (y - y* = {dfs[i_min]:.2e}). Circulate more "
+                f"solvent, lower the lean loading or reduce the capture target."
+            )
+
+        def f(y: float) -> float:
+            return 1.0 / ((1.0 - y) ** 2 * (y - y_star(y)))
+
+        val, _ = quad(f, y_out, y_in, limit=200, epsabs=0.0, epsrel=1e-8)
+        return val, float(dfs[i_min]), float(ys[i_min])
+
+    @staticmethod
     def n_og_colburn(
         y_in: float, y_out: float, x_in: float, m: float, L: float, G: float
     ) -> float:
@@ -324,7 +374,30 @@ class ScreeningAbsorber(CaptureUnit):
 
         L_avg = 0.5 * (lean.n_total + rich.n_total)
         G_avg = 0.5 * (exhaust.n + n_gas_out)
-        n_og = self.n_og_logmean(y_in, y_out, y_star_rich, y_star_lean)
+        n_og_lm = self.n_og_logmean(y_in, y_out, y_star_rich, y_star_lean)
+        Y_out = y_out / (1.0 - y_out)
+        n_mea = info["n_mea"]
+        T_in_l, T_out_l = s.T_solvent_in, info["T_liquid_out"]
+        a_lean = s.lean_loading
+
+        def alpha_of_y(y: float) -> float:                      # E12c
+            return a_lean + (n_inert / n_mea) * (y / (1.0 - y) - Y_out)
+
+        def y_star_of_y(y: float) -> float:                     # E12c
+            a = alpha_of_y(y)
+            frac = (a - a_lean) / (alpha_rich - a_lean)
+            T = T_in_l + (T_out_l - T_in_l) * frac
+            return vle.p_co2_equilibrium(
+                a, T, s.mea_mass_fraction, model=s.vle_model, strict=False
+            ) / P
+
+        if s.ntu_method == "integral":
+            n_og, df_min, y_df_min = self.n_og_integral(
+                y_in, y_out, y_star_of_y)
+            g_flow = n_inert                  # solute-free basis, E12c
+        else:
+            n_og, df_min, y_df_min = n_og_lm, float("nan"), float("nan")
+            g_flow = None
 
         # Absorption-factor diagnostic (E12b). A = L/(mG) < 1 means the
         # operating line is less steep than the equilibrium secant, so the
@@ -344,9 +417,11 @@ class ScreeningAbsorber(CaptureUnit):
         rho_g = exhaust.density
         v_dot = exhaust.volumetric_flow
 
+        G_hog = G_avg if g_flow is None else g_flow
+
         def dp_of_diameter(D: float) -> float:
             area = math.pi * D * D / 4.0
-            g_m = G_avg / area                       # mol/(m2 s)
+            g_m = G_hog / area                       # mol/(m2 s)
             h_og = g_m / (s.kga * P)                 # E13
             Z = h_og * n_og                          # E14
             f = gas.f_factor(v_dot / area, rho_g)
@@ -379,7 +454,7 @@ class ScreeningAbsorber(CaptureUnit):
         area = math.pi * D * D / 4.0
         u_s = v_dot / area
         f_factor = gas.f_factor(u_s, rho_g)
-        g_m = G_avg / area
+        g_m = G_hog / area
         h_og = g_m / (s.kga * P)
         Z = h_og * n_og
         dP = s.packing.dp_per_metre(f_factor) * Z
@@ -460,6 +535,10 @@ class ScreeningAbsorber(CaptureUnit):
                 "absorption_factor_A": A_factor,
                 "equilibrium_slope_m": m_slope,
                 "N_OG": n_og,
+                "N_OG_logmean": n_og_lm,
+                "ntu_method": s.ntu_method,
+                "min_driving_force": df_min,
+                "y_at_min_driving_force": y_df_min,
                 "H_OG": h_og,
                 "packed_height": Z,
                 "diameter": D,

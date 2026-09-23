@@ -133,6 +133,11 @@ def report(res: ChainResult, case_name: str = "",
     L.append(f"  feasible                "
              f"{'yes' if res.dP_feasible else 'NO':>9s}")
     L.append(f"  blower power            {res.blower_power / 1e3:9.0f} kW")
+    ax = getattr(res, "auxiliaries", None)
+    if ax is not None and ax.total > 0.0:                          # [0.6]
+        L.append(f"  solvent pumps           {(ax.rich_pump + ax.lean_pump) / 1e3:9.1f} kW   (E47)")
+        L.append(f"  sea-water pumps         {ax.cooling_water / 1e3:9.1f} kW   "
+                 f"({ax.cw_flow * 3600:.0f} m3/h, E48)")
 
     if res.loop is not None:
         lp = res.loop

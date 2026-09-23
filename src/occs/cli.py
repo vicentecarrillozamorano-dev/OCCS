@@ -35,9 +35,45 @@ def main(argv: list[str] | None = None) -> int:
         help="design loads to compare (fractions of MCR), e.g. 0.5 0.75 0.9",
     )
 
+    # --- release 0.6 commands ---------------------------------------------
+    p_map = sub.add_parser("map", help="export a load map for Simulink "
+                           "(.mat or .csv), E115")
+    p_map.add_argument("case")
+    p_map.add_argument("out", help="output file, .mat or .csv")
+    p_map.add_argument("--technology", default="mea",
+                       choices=["mea", "cascade", "membrane"])
+    p_map.add_argument("--loads", nargs="+", type=float, metavar="LOAD")
+
+    p_ser = sub.add_parser("series", help="quasi-steady run of a recorded "
+                           "time series (CSV), E113-E114")
+    p_ser.add_argument("case")
+    p_ser.add_argument("csv")
+    p_ser.add_argument("--window", type=float, default=600.0,
+                       help="averaging window, s (default 600)")
+    p_ser.add_argument("--tau", type=float, default=None,
+                       help="loop-inventory lag for display, s (E114)")
+    p_ser.add_argument("--out", help="write the window series to this CSV")
+
+    p_pfd = sub.add_parser("pfd", help="draw draft PFDs (SVG) from a run")
+    p_pfd.add_argument("case")
+    p_pfd.add_argument("out_dir")
+
+    p_eco = sub.add_parser("econ", help="techno-economic screening, E120-E125")
+    p_eco.add_argument("case")
+    p_eco.add_argument("--sensitivity", action="store_true")
+
+    p_lca = sub.add_parser("lca", help="screening LCA, E130-E133")
+    p_lca.add_argument("case")
+
+    p_dia = sub.add_parser("diagnose", help="screening vs rate-based K_G a "
+                           "(E116) and Henry's-law check (E102)")
+    p_dia.add_argument("case")
+
     args = ap.parse_args(argv)
     if args.cmd == "profile":
         return _profile(args)
+    if args.cmd in ("map", "series", "pfd", "econ", "lca", "diagnose"):
+        return _v06(args)
     if args.cmd != "run":                      # pragma: no cover
         ap.error("unknown command")
 
@@ -104,6 +140,66 @@ def _profile(args) -> int:
     if case.source:
         print(f"\ncase source: {case.source}")
     return 0
+
+
+def _v06(args) -> int:
+    case = Case.from_json(args.case)
+    if args.cmd == "map":
+        from .export import mea_map, membrane_map, write_map
+
+        m = (mea_map(case, args.loads) if args.technology == "mea"
+             else membrane_map(case, args.technology, args.loads))
+        print(f"wrote {write_map(m, args.out)}  ({len(m['load'])} loads, "
+              f"{m['meta']['technology']})")
+        return 0
+    if args.cmd == "series":
+        from .timeseries import evaluate_series, read_csv, report_series
+
+        res = evaluate_series(case, read_csv(args.csv), window=args.window,
+                              tau=args.tau)
+        print(report_series(res, case.name))
+        if args.out:
+            res.to_csv(args.out)
+            print(f"wrote {args.out}")
+        return 0
+    if args.cmd == "pfd":
+        from .pfd import write_pfds
+
+        for p in write_pfds(case, args.out_dir):
+            print(f"wrote {p}")
+        return 0
+    if args.cmd == "econ":
+        from .economics import EconomicsSpec, evaluate_chain, report, sensitivity
+
+        spec = case.economics or EconomicsSpec()
+        for key, r in run(case).items():
+            print(report(evaluate_chain(r, spec)))
+            if args.sensitivity:
+                print("  sensitivity of the cost per t avoided (E125), USD/t:")
+                for k, lo, base, hi in sensitivity(r, spec):
+                    print(f"    {k:20s} {lo:9,.0f} {base:9,.0f} {hi:9,.0f}")
+                print()
+        return 0
+    if args.cmd == "lca":
+        from .lca import LCASpec, evaluate_chain, report
+
+        spec = case.lca or LCASpec()
+        for key, r in run(case).items():
+            print(report(evaluate_chain(r, case, spec)))
+        return 0
+    if args.cmd == "diagnose":
+        from .diagnostics import compare_screening_rate, henry_check
+
+        results = run(case)
+        if "absorber" in results:
+            q = results["absorber"].quench.gas_out
+            y = {k: v for k, v in q.y.items() if k != "H2O"}
+            print(henry_check(y, T=q.T, P=q.P).summary())
+            print()
+        if case.engine_map is not None and case.off_design is not None:
+            print(compare_screening_rate(case).summary())
+        return 0
+    return 2                                  # pragma: no cover
 
 
 if __name__ == "__main__":       # pragma: no cover

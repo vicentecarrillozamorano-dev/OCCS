@@ -70,6 +70,14 @@ E38  Water knockout, after compression [0.5]. Each stream entering a stage has
      with no energy charged, and recompression was charged on the dried flow.
 E39  Cascade with retentate recycle: stage n's retentate returns to stage n-1's
      feed, solved as a damped fixed point on the recycle streams at FIXED AREA.
+E39b [0.6] The fixed point x = G(x) on the flattened recycle vector is
+     accelerated by Anderson mixing of depth m (default 5):
+         x_{k+1} = x_k + b f_k - (dX_k + b dF_k) gamma_k,
+         gamma_k = argmin || f_k - dF_k gamma ||_2,   f = G(x) - x,
+     with plain damped Picard, x_{k+1} = x_k + b f_k, as the fallback and as
+     the 0.5 behaviour (recycle_accelerator = "picard"). Flows are clipped at
+     zero. The converged answer is the same fixed point; only the path to it
+     changes, which a test asserts.
 
      Note on closure: this is the one balance in the package that does NOT close
      to machine precision. The overall cascade balance
@@ -341,6 +349,8 @@ class CascadeSpec:
     max_recycle_iterations: int = 600
     recycle_damping: float = 1.0
     recycle_tolerance: float = 1e-9   # relative to total feed molar flow
+    recycle_accelerator: str = "anderson"   # E39b [0.6]; "picard" = 0.5 behaviour
+    anderson_depth: int = 5
     chiller_cop: float = 3.0          # E38, drying below cooling-water saturation
 
     def __post_init__(self) -> None:
@@ -442,15 +452,15 @@ class ScreeningMembraneCascade(CaptureUnit):
                 current = perm
 
         # --- pass 2: fixed areas, converge the recycle ----------------------
-        recycle = [np.zeros_like(n_feed) for _ in range(s.n_stages)]
-        stages: list[StageResult] = []
-        iterations = 0
-        for iterations in range(1, s.max_recycle_iterations + 1):
-            stages = []
-            new_recycle = [np.zeros_like(n_feed) for _ in range(s.n_stages)]
-            current = n_feed + recycle[0]
+        n_st = s.n_stages
+        n_sp = len(species)
 
-            for k in range(s.n_stages):
+        def sweep(recycle: list[np.ndarray]):
+            """One pass through the cascade for a given recycle estimate."""
+            stages: list[StageResult] = []
+            new_recycle = [np.zeros_like(n_feed) for _ in range(n_st)]
+            current = n_feed + recycle[0]
+            for k in range(n_st):
                 feed_stream = _stream(current, species, T, s.feed_pressure)
                 ret, perm = crossflow_stage(
                     feed_stream, species, q,
@@ -458,7 +468,7 @@ class ScreeningMembraneCascade(CaptureUnit):
                 )
                 dried, removed = perm, 0.0
                 q_ch, t_dew = 0.0, float("nan")
-                if k + 1 < s.n_stages:
+                if k + 1 < n_st:
                     dr = dry_after_compression(
                         perm, species, residual_h2o(k), T, s.feed_pressure
                     )
@@ -485,22 +495,58 @@ class ScreeningMembraneCascade(CaptureUnit):
                 if s.recycle_retentate and k > 0:
                     new_recycle[k - 1] = ret.copy()
                 current = dried
-                if k + 1 < s.n_stages:
+                if k + 1 < n_st:
                     current = current + recycle[k + 1]
+            return stages, current, new_recycle
 
-            product = current
-            scale = max(float(n_feed.sum()), 1e-30)
-            delta = max(
-                float(np.max(np.abs(new_recycle[i] - recycle[i]))) / scale
-                for i in range(s.n_stages)
-            )
-            recycle = [
-                (1.0 - s.recycle_damping) * recycle[i]
-                + s.recycle_damping * new_recycle[i]
-                for i in range(s.n_stages)
-            ]
+        def flat(rs):
+            return np.concatenate(rs)
+
+        def unflat(v):
+            v = np.maximum(v, 0.0)          # molar flows cannot go negative
+            return [v[i * n_sp:(i + 1) * n_sp].copy() for i in range(n_st)]
+
+        scale = max(float(n_feed.sum()), 1e-30)
+        recycle = [np.zeros_like(n_feed) for _ in range(n_st)]
+        x = flat(recycle)
+        # E39b [0.6]: Anderson acceleration of the recycle fixed point (the
+        # tear-stream method of flowsheet simulators), with a plain damped
+        # Picard step as fallback. Through 0.5 only Picard was available, and
+        # at higher selectivities its contraction rate approached 1: 600
+        # iterations did not converge at CO2/N2 selectivity 100.
+        hist_x: list[np.ndarray] = []
+        hist_f: list[np.ndarray] = []
+        stages: list[StageResult] = []
+        product = n_feed
+        delta = float("inf")
+        iterations = 0
+        for iterations in range(1, s.max_recycle_iterations + 1):
+            stages, product, new_recycle = sweep(unflat(x))
+            gx = flat(new_recycle)
+            f = gx - x
+            delta = float(np.max(np.abs(f))) / scale
             if delta < s.recycle_tolerance:
                 break
+            if s.recycle_accelerator == "anderson" and s.anderson_depth > 0:
+                hist_x.append(x.copy())
+                hist_f.append(f.copy())
+                if len(hist_x) > s.anderson_depth + 1:
+                    hist_x.pop(0)
+                    hist_f.pop(0)
+                if len(hist_f) >= 2:
+                    dF = np.array([hist_f[i + 1] - hist_f[i]
+                                   for i in range(len(hist_f) - 1)]).T
+                    dX = np.array([hist_x[i + 1] - hist_x[i]
+                                   for i in range(len(hist_x) - 1)]).T
+                    gamma, *_ = np.linalg.lstsq(dF, f, rcond=None)
+                    x_new = x + s.recycle_damping * f - (
+                        dX + s.recycle_damping * dF) @ gamma
+                    if np.all(np.isfinite(x_new)):
+                        x = np.maximum(x_new, 0.0)
+                        continue
+                    hist_x.clear()
+                    hist_f.clear()
+            x = x + s.recycle_damping * f
         else:   # pragma: no cover
             raise RuntimeError(
                 f"cascade recycle did not converge after "

@@ -1,7 +1,7 @@
 # OCCS theory and equation register
 
 **Project:** ANILLO-CC, open-source simulation of on-board carbon capture and storage
-**Release:** 0.5 (load-profile evaluation; review and hardening of 0.4) — supersedes 0.4
+**Release:** 0.6 (ship-side integration: pumps, measured exhaust, time series, Simulink maps, costs and LCA hooks; curved-line NTU) — supersedes 0.5
 **Date:** 23 September 2026
 
 ---
@@ -21,6 +21,37 @@ in the register in §4 below with:
 
 If you find an equation in the code without a tag, or a tag without a register
 entry, that is a bug — please open an issue.
+
+### What changed in release 0.6
+
+Release 0.6 turns the model outward, towards the vessel and the rest of the
+project, and answers two questions raised in the 23 September review.
+
+* **E12 was an approximation, and is now refined (E12c).** The log-mean driving
+  force is exact only for straight operating and equilibrium lines; over MEA
+  neither is. The screening absorber now integrates `N′_OG` numerically on a
+  solute-free basis with the curved equilibrium and the adiabatic temperature
+  profile, and detects a pinch *inside* the column, which E12 cannot. On the
+  shipped cases `N_OG` changes by less than 8 % and the height by 4–10 %.
+* **How accurate is Henry's law at 6 % CO₂? (E102).** To 0.2 %: the gas
+  fugacity coefficient is 0.997 and the Poynting factor 1.001, and the
+  dissolved CO₂ is at a mole fraction of 3×10⁻⁵, deep in the law's own regime.
+  The real uncertainty is the Henry constant *of the electrolyte solution*
+  (E64), which differs from water's by ~5 % at 30 wt % and 40 °C, and which the
+  calibration of E67 absorbs.
+* **The 3.6 m vs 10.6 m discrepancy is explained (E116).** The lumped
+  `K_G a = 5×10⁻⁴` of the screening absorber is 2.5 times the effective value
+  of the rate-based column with Onda correlations (2.0×10⁻⁴). With the
+  effective value, the screening height becomes 8.7 m against 10.6 m.
+* **Pumps are charged (E47–E48)**: solvent and sea-water pumps, which cost
+  ~2 points of net reduction on the 500 kW case.
+* **Measured exhaust in a single operating point (E4b)**, **quasi-steady
+  time series with a display lag (E113–E114)**, **load maps for Simulink
+  (E115)**, **Anderson-accelerated cascade recycle (E39b)**, a **techno-economic
+  screening layer (E120–E125)** and **screening LCA hooks (E130–E133)**, all
+  with placeholder reference data flagged as such.
+* **A public API** for the design column (`column_profile`, `rate_spec`,
+  `solve_column`, `run_operating_points`) and a PFD generator (`occs.pfd`).
 
 ### What changed in release 0.3
 
@@ -183,6 +214,13 @@ src/occs/
 ├── energy.py           utilities, waste-heat credit, NET result      E40–E46
 ├── storage.py          liquefaction, tank sizing, voyage coupling    E50–E54
 ├── profile.py          engine map, design + off-design, load profile E110–E112 [0.5]
+├── auxiliaries.py      solvent and sea-water pumps                  E47–E48 [0.6]
+├── timeseries.py       quasi-steady time series, display lag       E113–E114 [0.6]
+├── export.py           load maps for Simulink (.mat / .csv)        E115 [0.6]
+├── diagnostics.py      Henry's-law check, effective K_G a          E102, E116 [0.6]
+├── economics.py        CAPEX, OPEX, cost per tonne, sensitivity    E120–E125 [0.6]
+├── lca.py              screening LCA, climate change               E130–E133 [0.6]
+├── pfd.py              draft PFDs (SVG) from a run                  [0.6]
 ├── case.py             validated case-file loading (units enforced)
 ├── chain.py            wiring; no physics
 └── reporting.py        text output; no physics
@@ -301,6 +339,7 @@ than a silent assumption.
 | **E2** | `ṁ_CO₂ = C_F · ṁ_fuel` | **IMO MARPOL Annex VI / EEDI–EEXI fuel carbon factors**, `constants.CF_FUEL` (HFO 3.114, MDO/MGO 3.206, LNG 2.750 kg CO₂/kg) | statutory values | `EngineOperatingPoint.co2_statutory` |
 | **E3** | `AFR = λ · AFR_stoich`; and inversely `λ = [(ṁ_exh − ṁ_fuel)/ṁ_fuel] / AFR_stoich` | mass balance | λ > 1 | `lambda_from_exhaust_flow` |
 | **E4** | `n_O₂,st = n_C + n_H/4 + n_S`; products `CO₂ = n_C`, `H₂O = n_H/2 + n_air,dry y_w/(1−y_w)`, `SO₂ = n_S`, `O₂ = (λ−1) n_O₂,st`, `N₂ = λ n_O₂,st (x_N₂/x_O₂)` | standard lean combustion stoichiometry; humid intake air from 0.5, default ISO 3046-1 reference (25 °C, 100 kPa, 30 % RH) | λ > 1; argon lumped into N₂ (error < 0.1 % absolute on CO₂ mole fraction) | `exhaust_composition`, `Ambient` |
+| **E4b** | measured exhaust [0.6]: the stream is taken as given; `ṁ_fuel = SFOC·P` if an SFOC is known, else `n_CO₂/n_C`; `λ = 1 + n_O₂/n_O₂,st` | mass balance | the analysis must sum to 100 % (±2 %) | `measured_operating_point` — shared by the engine map, the single-point `engine` section and the time series |
 
 **Why the statutory `C_F` rather than a stoichiometric factor:** it keeps model
 output directly comparable with CII and EEXI reporting, which is the arithmetic
@@ -370,6 +409,7 @@ and `test_chain.py::test_marine_quench_is_evaporative`.
 | **E11** | `α_pinch = α_eq(p_CO₂,in, T_L,out)`; `α_rich = α_lean + f (α_pinch − α_lean)`; `n_MEA = n_CO₂,cap/(α_rich − α_lean)` | equilibrium pinch | `f ∈ (0,1]` | `_rich_loading_and_solvent` |
 | **E12** | `Δy₁ = y_in − y*(α_rich,T_L,out)`; `Δy₂ = y_out − y*(α_lean,T_L,in)`; `Δy_lm = (Δy₁−Δy₂)/ln(Δy₁/Δy₂)`; `N_OG = (y_in − y_out)/Δy_lm` | **log-mean driving force**; equivalent to **Colburn (1939)** / **Kremser (1930)** when `y* = m x` | straight operating and equilibrium lines | `n_og_logmean` |
 | **E12b** | `A = L/(m G)` | Kremser absorption factor | **diagnostic only** — see below | reported in `detail` |
+| **E12c** | [0.6] `Z = H′_OG N′_OG`, `H′_OG = G′_m/(K_G a P)`, `N′_OG = ∫_{y_out}^{y_in} dy / [(1−y)² (y − y*(α(y), T(α)))]`, operating line `α(y) = α_lean + (G′/n_MEA)(Y − Y_out)`, `T(α)` linear in absorbed CO₂ (the E15 profile) | exact CO₂ balance on a solute-free basis; replaces E12 as the default (`ntu_method = "integral"`) | reduces to E12 for straight dilute lines (test); detects interior pinches | `n_og_integral` |
 | **E13** | `H_OG = G_m/(K_G a · P)` | definition of a transfer unit | `K_G a` lumped | `solve` |
 | **E14** | `Z = H_OG · N_OG` | definition | — | `solve` |
 | **E15** | `ΔT_L = n_CO₂,abs ΔH_abs/(ṁ_L c_p,L)` | adiabatic liquid energy balance | magnitude only, no position | `_rich_loading_and_solvent` |
@@ -436,6 +476,19 @@ limit used as the analytic verification case (§6.1). Unit conversion:
 | **E44** | `ṁ_steam = Q/Δh_steam` | definition | `account` |
 | **E45** | `penalty = (ṁ_fuel,e LHV_aux + ṁ_fuel,q LHV_boiler)/(ṁ_fuel,prop LHV_prop)` — energy basis from 0.5 (was a mass ratio of different fuels) | definition | `account` |
 | **E46** | waste-heat credit: `Q_wh = min(ṁ_steam,spare Δh_steam, n_exh [h(T_exh) − h(T_econ,min)], Q)`; only `Q − Q_wh` burns boiler fuel. `waste_heat_credit = false` reproduces the MARAD/META accounting, which charges all heat to fuel | [0.5]; `T_econ,min` (default 170 °C) is the acid-dew-point limit | `account`, `exhaust_waste_heat` |
+
+### 4.6b Pumps — `auxiliaries.py`  [0.6]
+
+| Tag | Equation | Source | Implementation |
+|---|---|---|---|
+| **E47** | solvent pumps `W = (ṁ_L/ρ_L) ΔP/η`; rich `ΔP = (P_strip − P_abs) + ρ_L g H_lift + ΔP_line`; lean `ΔP = max(ρ_L g H_abs + ΔP_line − (P_strip − P_abs), ΔP_line)` | incompressible liquid | `solvent_pumps` |
+| **E48** | sea water `V̇ = Q_cool/(ρ_sw c_p,sw ΔT_cw)`, `W = V̇ ΔP_cw/η` on every cooling duty booked (quench, lean cooler, condenser, aftercoolers) | definition | `cooling_water` |
+
+Defaults (case section `auxiliaries`): η = 0.65 solvent, 0.70 sea water;
+`ΔP_line` = 1 bar; `H_lift` = the absorber height; ΔT_cw = 10 K; ΔP_cw = 2.5
+bar. They are representative engineering values, not data for a named
+vessel. On the 500 kW case the pumps draw 4.4 kW (8 % of the plant's
+electrical demand) and lower the profile net reduction from 60.7 to 58.9 %.
 
 ### 4.7 Storage — `storage.py`
 
@@ -654,6 +707,7 @@ not show.
 | **E37** | `dn_i/dA = −J_i`, `J_i = Q_i(p_h x_i − p_l y_i)`, integrated over the stage area | cross-flow permeator, after **Shindo et al. (1985)**, generalised to multicomponent | `crossflow_stage` |
 | **E38** | water knockout AFTER compression: condense at `T_cw` to `y_sat = p_sat(T_cw)/p_h` (free); drying below that is chilled to the dew point and charged `Q_chill/COP`. Applied to the compressed feed as well (aftercooler) | [0.5]: through 0.4 the knockout sat at the permeate pressure with no energy charged, and the stage-1 feed was 3× supersaturated | `dry_after_compression`, `knock_out_water` |
 | **E39** | cascade with stage-*n* retentate recycled to stage-*(n−1)*, as a fixed point at **fixed area** | — | `_run_cascade` |
+| **E39b** | [0.6] Anderson acceleration of that fixed point, depth 5: `x_{k+1} = x_k + β f_k − (ΔX_k + β ΔF_k) γ_k`, `γ_k = argmin ‖f_k − ΔF_k γ‖`, `f = G(x) − x`; damped Picard as fallback and as the 0.5 behaviour | tear-stream acceleration as in flowsheet simulators | same fixed point as Picard (test, 1e-6) in 16 instead of 274 sweeps; converges at selectivity 100–200 where Picard did not | `_run_cascade`, `recycle_accelerator` |
 
 #### Why binary was not merely less accurate
 
@@ -982,6 +1036,82 @@ vessel than on a 6.5 MW one.
 
 ---
 
+### 4.16 Time series — `timeseries.py`  [0.6]
+
+| Tag | Equation | Implementation |
+|---|---|---|
+| **E113** | rows grouped into windows of length Δt_w; species **molar flows** time-averaged (the mixture stays exact), temperature flow-weighted, load time-averaged; each window is one steady state of E111, weighted by its duration in E112 | `windows_from_rows`, `evaluate_series` |
+| **E114** | display lag `y_f,k = y_f,k−1 + (1 − e^{−Δt_k/τ})(y_k − y_f,k−1)`, the exact discretisation of `τ dy_f/dt = y − y_f` for an input held over each window | `lag` |
+
+The lag is a **display filter** on the outputs, with a user-supplied τ and no
+validated default; it does not feed back into the column. The evaluation is a
+sequence of steady states and inherits the limits of §7.2.
+
+### 4.17 Load maps for Simulink — `export.py`  [0.6]
+
+| Tag | Equation | Implementation |
+|---|---|---|
+| **E115** | for loads `l_1 … l_n`: the fixed design column of E110 operated per E111, tabulating `P_el`, `Q_reb`, `Q_wh`, `Q_boiler`, CO₂ flows, capture, net reduction, solvent flow and mode against load; membranes: each load sized on its own (an envelope, flagged) | `mea_map`, `membrane_map`, `write_map` |
+
+The map is meant for a masked subsystem in `Lib_NHB_v1` that draws
+`i = P_el/V_bus` from its DC node — a current sink that depends on a state,
+hence no algebraic loop under NHB's integral nodal causality — interpolating
+linearly and clipping outside the grid.
+
+### 4.18 Diagnostics — `diagnostics.py`  [0.6]
+
+| Tag | Equation | Implementation |
+|---|---|---|
+| **E102** | Henry's-law check: `ln φ_i = (2 Σ_j y_j B_ij − B_mix) P/(RT)` with Tsonopoulos `B_ij` and Prausnitz combining rules; Poynting `exp(v̄∞ (P − p_sat)/(RT))`, `v̄∞ = 3.3×10⁻⁵ m³/mol`; and the ratio `H_CO₂,solution/H_CO₂,water` of E64 | `henry_check`, `fugacity_coefficient_co2`, `second_virial` |
+| **E116** | effective `K_G a` of a rate-based column, `Σ N_CO₂ a_e Δz / Σ (p − p*) Δz`, with the node range; the screening height it implies, `Z_screen K_Ga,lumped/K_Ga,eff` | `effective_kga`, `compare_screening_rate` |
+
+**Results on the shipped cases.** At the 500 kW design point (6.2 % CO₂ after
+the quench, 40 °C): `φ_CO₂ = 0.9972`, Poynting 1.0012, so `p = Hx` holds to
+**0.17 %**; `x_CO₂` in water 2.6×10⁻⁵. `H_sol/H_w = 1.045` at 30 wt %. The
+second virial coefficient of CO₂ at 313 K comes out at −110 cm³/mol. For
+`K_G a`: lumped 5.0×10⁻⁴, effective 2.0×10⁻⁴ mol/(m³ s Pa) (nodes 1.4–2.6×10⁻⁴);
+screening height 3.48 m, rate-based 10.57 m, screening with the effective
+value 8.73 m. The remaining 1.8 m come from what the screening model leaves
+out: the non-linear temperature profile with its bulge, and water transfer.
+
+**Consequence.** The screening absorber's default `kga` is optimistic by a
+factor of ~2.5 for 25 mm random packing with Onda transfer. It is left
+unchanged in 0.6 so that all earlier results stay reproducible; any
+dimensioning quoted from the screening absorber should use a `kga` from E116.
+
+### 4.19 Techno-economic screening — `economics.py`  [0.6]
+
+| Tag | Equation | Implementation |
+|---|---|---|
+| **E120** | purchased cost by capacity scaling, `C_p = C_ref (S/S_ref)^n · CEPCI/CEPCI_ref` (Williams' six-tenths rule, 1947) | `scaled_cost` |
+| **E121** | installed CAPEX `= (1 + contingency) f_inst Σ C_p` (in the spirit of Lang, 1948) | `evaluate` |
+| **E122** | `CRF = i(1+i)^N/((1+i)^N − 1)` | `crf` |
+| **E123** | OPEX per year: plant fuel (E40–E41) at its price, solvent make-up per tonne captured, membrane replacement over its life, maintenance as a fraction of CAPEX, CO₂ offloading; a carbon credit on the net CO₂ avoided reported separately | `evaluate` |
+| **E124** | `c_captured = (CRF·CAPEX + OPEX)/M_captured`, `c_avoided = (CRF·CAPEX + OPEX)/M_net` = the break-even carbon price | `evaluate` |
+| **E125** | one-at-a-time sensitivity of `c_avoided` (tornado) | `sensitivity` |
+
+Every reference cost shipped is a **placeholder of the right order**, not a
+quotation, and every report says so. Items and their capacity attributes:
+absorber (packed volume), stripper package (reboiler duty), heat exchangers
+(duty), pumps and blower (power), liquefaction (t CO₂/d), storage tank (m³),
+compressors (power), waste-heat unit (duty), membranes (area, linear).
+
+### 4.20 Screening LCA — `lca.py`  [0.6]
+
+| Tag | Equation | Implementation |
+|---|---|---|
+| **E130** | well-to-tank emissions of the fuel the plant burns, `Σ m_f EF_WTT,f` | `evaluate_chain` |
+| **E131** | solvent supply, `m_MEA,makeup EF_MEA` | `evaluate_chain` |
+| **E132** | embodied, `(m_steel EF_steel + A_mem EF_mem)/N_life`, steel mass from the chain's added dry mass | `evaluate_chain` |
+| **E133** | net climate benefit `B = M_captured − M_par,TTW − M_WTT − M_solv − M_emb` and `B/M_baseline` | `evaluate_chain` |
+
+Boundary: on-board plant, raw materials to liquid CO₂ at the quay; CO₂ fate
+ashore outside it. Emission factors are placeholders to be replaced with
+inventory data. On the 500 kW case the MEA plant's benefit is 544 t CO₂e/y
+for 4000 h, 54 % of the tank-to-wake baseline, against 61 % on a tank-to-wake
+basis alone: the well-to-tank term of the plant's own fuel is the largest
+addition.
+
 ## 5. Provisional elements — full disclosure
 
 Every `CaptureResult` carries a `provisional` list, and it is printed in every
@@ -1057,6 +1187,13 @@ allowances. They are labelled placeholders, and they feed the deadweight
 penalty (E54), so treat added-mass figures as indicative only.
 
 ---
+
+### 5.4 Placeholder reference data of release 0.6
+
+The pump defaults (E47–E48), every reference cost of E120–E123 and every
+emission factor of E130–E132 are placeholders of the right order of magnitude
+and are reported as such with every result. They are there so that the
+machinery runs end to end; they are not results.
 
 ## 6. Verification
 
@@ -1305,6 +1442,17 @@ captured / baseline is the capture fraction; and the published MARAD/META
 accounting, which charges all heat to fuel, is still reproduced exactly with
 `waste_heat_credit = false`.
 
+### 6.8 The release 0.6 gates  [0.6]
+
+Every new tag has a test in `tests/test_release_06.py`, and three of them are
+equivalence tests rather than smoke tests: E12c reproduces E12 for straight
+dilute lines to 0.5 % and raises on an interior pinch that E12 cannot see;
+Anderson (E39b) and Picard reach the same cascade fixed point to 1×10⁻⁶; a
+measured single-point exhaust (E4b) fed with the combustion model's own
+exhaust reproduces the combustion result to 1×10⁻⁹. The time series (E113) is
+asserted to conserve species moles through the windowing and, at constant
+load, to equal a one-bin profile. The lag (E114) is asserted exact for a step.
+
 ### 6.7 What verification at this level cannot do
 
 None of the above says the model is *right about the world*. §6.5 compares it
@@ -1458,6 +1606,6 @@ here, so that there is one place to update them.)*
 | **0.3** | **Done:** rate-based packed column (§4.13) with film transfer, `E_∞`-bounded enhancement and regime diagnostics, closed water balance, two energy balances, homotopy continuation; packing interface with Onda and lumped implementations (§4.11); three enhancement models (§4.12); tabulated liquid properties (§4.14); thermodynamic test harness. Gates 1–4 passed (§6.4). **Remaining:** the IDAES oracle comparison, which needs IDAES installed alongside; structured-packing correlations (Tsai, Billet–Schultes); rate-based absorber reachable from a case file rather than only the API | Analytic limit ✓; invariant ✓; observed order 0.98–0.99 ✓; bulge position ✓; **IDAES oracle outstanding** |
 | **0.4** | **Done:** IDAES cross-check of the rate-based absorber on capture, rich loading and bulge magnitude *and position* (§6.5), with the axial convention derived from the solved profile rather than assumed; the VLE calibration replaced — temperature-dependent offsets (E67) fitted over 243 points spanning 40–120 °C, 20–40 wt % and loadings 0.10–0.50 — after the cross-check localised a 31-point capture deficit to the equilibrium rather than to transport; the screening correlation recalibrated to the same target so the two models are a meaningful cross-check; validation dataset register (`validation/datasets.md`) separating *measured* from *modelled* targets. **Remaining:** the calibration target is still a model, not measurement — replacing it with Aronu et al. (2011) is now the highest-value item; Weiland density/viscosity/surface-tension correlations; structured-packing correlations (Tsai, Billet–Schultes); rate-based absorber reachable from a case file | Capture gap vs oracle 31 → **12–15 points** ✓; bulge to **2.4 K and 5 points of height** ✓; `ΔH_abs` moved *into* the calorimetric band (83 kJ/mol) as an unfitted prediction ✓; **validation against measurement still outstanding** |
 | **0.5** | **Done:** load-profile evaluation (§4.15, E110–E112): engine map from combustion inputs or measured exhaust, design at one load, fixed-geometry off-design operation with bypass and distributor turndown, waste heat at every load, profile totals by mass, design-load sweep; the rate-based absorber reachable from a case file through it; coloured-Jacobian Newton solver (~50× faster) and bicubic property table; the 0.4 review (§6.6) — waste-heat credit (E46), lean cooler and reflux (E73, E76), unit enforcement, fuel table, `c_p` cubic term, Henry's constant in the solution, membrane drying after compression (E38), and more. **Remaining:** measured VLE target (Aronu et al. 2011); pump and fan power; structured-packing correlations; engine and profile data for the partner's vessels | Profile totals asserted as mass sums ✓; design height reaches target ✓; turndown and bypass logic ✓; every review finding has a regression test ✓ |
-| **0.6** | Real-vessel inputs: the partner's engine project-guide or measured exhaust per load, and a load record; pump/fan power; measured VLE calibration; techno-economic layer (CAPEX/OPEX per tonne) and LCA hooks the project plan calls for | A study-grade result for one named vessel |
+| **0.6** | **Done:** integrated N_OG for curved lines (E12c); Henry's-law check (E102); screening–rate-based K_G a diagnosis (E116); solvent and sea-water pumps (E47–E48); measured exhaust in a single point (E4b); quasi-steady time series with display lag (E113–E114); Simulink load maps (E115); Anderson-accelerated cascade recycle (E39b); techno-economic screening (E120–E125); screening LCA (E130–E133); public design-column API; PFD generator. **Remaining:** the partner's engine and load data (real-vessel case); measured VLE calibration (Aronu et al. 2011); vendor or tool-based cost data; inventory-based emission factors; a membrane design sweep at 500 kW | Every 0.6 equation has a test; the E12c/E12 and Anderson/Picard equivalences asserted; 340 fast tests pass |
 | **0.7** | Offline Simulink coupling: validated maps or a surrogate generated from the load-profile machinery, plus the quasi-steady + loop-inventory dynamic model, for the group's `Lib_NHB_v1` ship simulator | A map drives the existing ship model over a load transient |
 | **1.0** | Stable API, constrained optimisation over the operating profile, full documentation, DOI release | — |

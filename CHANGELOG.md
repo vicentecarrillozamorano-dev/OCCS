@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.6.0 — ship-side integration (23 September 2026)
+
+### Why
+
+The week-6 review against the project Gantt found the model ahead of plan and
+the integration behind it: no Simulink blocks, no costs, no LCA, and a
+screening absorber that disagreed with the rate-based one by a factor of
+three in height. It also raised two questions: whether the log-mean driving
+force of E12 was good enough for curved lines, and how accurate Henry's law is
+at 6 % CO₂.
+
+### Added
+
+* **E12c — integrated N_OG** for curved operating and equilibrium lines on a
+  solute-free basis; the default (`absorber.ntu_method = "integral"`), with
+  E12 kept as `"logmean"` and reported alongside. Detects interior pinches.
+* **E102 — Henry's-law check** (`occs diagnose`): virial fugacity coefficient
+  (Tsonopoulos), Poynting factor, and the solution/water Henry ratio of E64.
+* **E116 — effective K_G a** of a rate-based column and the screening height
+  it implies (`occs diagnose`).
+* **E47–E48 — solvent and sea-water pumps**, charged in the chain and the load
+  profile; case section `auxiliaries`.
+* **E4b — measured exhaust in the single-point `engine` section**, shared with
+  the engine map and the time series.
+* **E113–E114 — quasi-steady time series** (`occs series`): CSV of load or of
+  measured exhaust, windowed on molar flows; optional first-order display lag.
+* **E115 — load maps for Simulink** (`occs map`, `.mat` or `.csv`) for a masked
+  NHB block drawing `i = P_el/V_bus`.
+* **E120–E125 — techno-economic screening** (`occs econ`): capacity-scaled
+  CAPEX, OPEX, CRF, cost per tonne captured and avoided, tornado sensitivity;
+  case section `economics`. Reference costs are PLACEHOLDERS.
+* **E130–E133 — screening LCA** (`occs lca`): well-to-tank fuel, solvent supply,
+  embodied steel and membrane; case section `lca`. Factors are PLACEHOLDERS.
+* **Public design-column API**: `ProfileEvaluator.quenched_gas`, `rate_spec`,
+  `solve_column`, `column_profile` (→ `ColumnProfile`), `run_operating_points`.
+* **`occs.pfd`** (`occs pfd`): draft PFDs with stream tables, drawn from a run.
+* `examples/load_record_illustrative.csv`.
+
+### Changed
+
+* **E39b — the cascade recycle is Anderson-accelerated** (depth 5), Picard kept
+  as `recycle_accelerator = "picard"`. Same fixed point; 16 instead of 274
+  sweeps on the 500 kW case, and convergence at CO₂/N₂ selectivity 100–200
+  where 0.5 failed after 600.
+
+### Results
+
+| | 0.5 | 0.6 |
+|---|---|---|
+| reference absorber net reduction | 30.5 % | **29.3 %** (pumps 69 kW) |
+| reference screening packed height | 1.65 m | 1.49 m (E12c) |
+| 500 kW absorber net reduction, single point | 61.8 % | **60.5 %** |
+| 500 kW profile net reduction, design at 50 / 75 / 90 % | 56.6 / 60.7 / 62.3 % | **54.9 / 58.9 / 60.5 %** |
+| 500 kW screening height (lumped K_G a) | 3.61 m | 3.48 m; **8.73 m** with the effective K_G a of E116 |
+| cascade recycle sweeps, 500 kW exploratory case | 274 | **16** |
+
+### Known limitations
+
+* Cost and emission factors are placeholders; they make the machinery run,
+  they are not results.
+* The screening `kga` default is left at 5×10⁻⁴ for reproducibility, although
+  E116 shows it is ~2.5× optimistic for 25 mm random packing.
+* The time series is a sequence of steady states; the lag is a display filter.
+* Membrane maps size each load on its own (an envelope, not a fixed plant).
+* Still no measured VLE calibration and no partner engine or load data.
+
+---
+
 ## 0.5.0 — load-profile evaluation, and a review of 0.4 (23 September 2026)
 
 ### Why

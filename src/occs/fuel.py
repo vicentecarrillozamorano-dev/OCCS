@@ -299,3 +299,32 @@ def engine_exhaust(
         fuel=fuel,
         ambient=amb,
     )
+
+
+def measured_operating_point(
+    fuel: Fuel,
+    shaft_power: float,
+    exhaust: GasStream,
+    *,
+    sfoc: float | None = None,
+    ambient: Ambient | None = None,
+) -> EngineOperatingPoint:
+    """An operating point from a MEASURED exhaust analysis. E4b [0.6].
+
+    The exhaust is taken as given. The fuel flow is ``sfoc * shaft_power``
+    when an SFOC is known, and otherwise inferred from the exhaust CO2 and the
+    fuel's carbon content, ``m_fuel = n_CO2 / n_C``; the excess-air ratio is
+    then backed out of the exhaust O2, ``lambda = 1 + n_O2 / n_O2,st``.
+    Shared by the engine map (0.5), the single-point ``engine`` section and
+    the time-series evaluation (0.6).
+    """
+    if sfoc is not None:
+        m_fuel = sfoc * shaft_power
+    else:
+        m_fuel = exhaust.species_molar_flow("CO2") / fuel.n_c
+    n_o2_st = fuel.n_o2_stoich * m_fuel
+    lam = 1.0 + exhaust.species_molar_flow("O2") / max(n_o2_st, 1e-30)
+    return EngineOperatingPoint(
+        shaft_power=shaft_power, m_fuel=m_fuel, lam=lam, exhaust=exhaust,
+        fuel=fuel, ambient=ambient or Ambient(),
+    )

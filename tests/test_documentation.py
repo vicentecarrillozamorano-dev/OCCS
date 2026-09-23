@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "occs"
 THEORY = ROOT / "docs" / "theory.md"
 
-TAG = re.compile(r"\bE(\d{1,3}b?)\b")
+TAG = re.compile(r"\bE(\d{1,3}[a-c]?)\b")
 
 
 def _tags(text: str) -> set[str]:
@@ -36,7 +36,7 @@ def code_tags() -> dict[str, set[str]]:
 def theory_tags() -> set[str]:
     text = THEORY.read_text(encoding="utf-8")
     # only count tags that appear in bold, i.e. as register entries
-    return set(re.findall(r"\*\*E(\d{1,3}b?)\*\*", text))
+    return set(re.findall(r"\*\*E(\d{1,3}[a-c]?)\*\*", text))
 
 
 def test_theory_document_exists():

@@ -119,6 +119,7 @@ class EngineSpec:
     load_fraction: float | None = None  # metadata for a single point
     baseline_co2: float | None = None   # kg/s including auxiliaries
     ambient: Ambient = field(default_factory=Ambient)
+    exhaust: Any = None                 # measured GasStream [0.6]
 
 
 @dataclass
@@ -153,6 +154,9 @@ class Case:
     engine_map: Any = None              # profile.EngineMap   [0.5]
     profile: Any = None                 # profile.OperatingProfile
     off_design: Any = None              # profile.OffDesignSpec
+    auxiliaries: Any = None             # auxiliaries.AuxiliarySpec [0.6]
+    economics: Any = None               # economics.EconomicsSpec [0.6]
+    lca: Any = None                     # lca.LCASpec [0.6]
 
     @classmethod
     def from_json(cls, path: str | Path) -> "Case":
@@ -190,10 +194,16 @@ class Case:
 
         has_mdot = "exhaust_mass_flow" in eng
         has_lam = "excess_air_ratio" in eng
-        if eng and has_mdot == has_lam:
+        has_meas = "exhaust" in eng                                   # [0.6]
+        if eng and not has_meas and has_mdot == has_lam:
             raise CaseError(
                 "engine needs exactly one of 'exhaust_mass_flow' or "
-                "'excess_air_ratio'"
+                "'excess_air_ratio', or a measured 'exhaust'"
+            )
+        if eng and has_meas and (has_mdot or has_lam):
+            raise CaseError(
+                "engine: a measured 'exhaust' replaces 'exhaust_mass_flow' "
+                "and 'excess_air_ratio'; give one or the other"
             )
 
         amb = raw.get("ambient", {})
@@ -205,16 +215,22 @@ class Case:
 
         engine = None
         if eng:
+            meas = (read_measured_exhaust(r, "engine.exhaust", eng["exhaust"])
+                    if has_meas else None)
             engine = EngineSpec(
                 shaft_power=r.q("engine", eng, "shaft_power"),
-                sfoc=r.q("engine", eng, "sfoc"),
+                sfoc=(r.q("engine", eng, "sfoc") if not has_meas or "sfoc" in eng
+                      else None),
                 fuel=fuel,
                 exhaust_mass_flow=(
                     r.q("engine", eng, "exhaust_mass_flow") if has_mdot else None
                 ),
                 lam=float(eng["excess_air_ratio"]) if has_lam else None,
-                T_exhaust=r.q("engine", eng, "T_exhaust"),
-                P_exhaust=r.q("engine", eng, "P_exhaust", [101325.0, "Pa"]),
+                T_exhaust=(meas.T if has_meas
+                           else r.q("engine", eng, "T_exhaust")),
+                P_exhaust=(meas.P if has_meas
+                           else r.q("engine", eng, "P_exhaust", [101325.0, "Pa"])),
+                exhaust=meas,
                 load_fraction=(
                     float(eng["load_fraction"]) if "load_fraction" in eng else None
                 ),
@@ -429,6 +445,29 @@ class Case:
             raw, r, fuel, ambient
         )
 
+        from .auxiliaries import AuxiliarySpec                        # [0.6]
+        ax = raw.get("auxiliaries", {})
+        S = "auxiliaries"
+        auxiliaries = AuxiliarySpec(
+            charge_pumps=bool(ax.get("charge_pumps", True)),
+            pump_efficiency=r.num(S, ax, "pump_efficiency", 0.65),
+            line_losses=r.q(S, ax, "line_losses", [1.0, "bar"]),
+            lift_height=(r.q(S, ax, "lift_height") if "lift_height" in ax
+                         else None),
+            rho_solvent=r.q(S, ax, "rho_solvent", [1050.0, "kg/m3"]),
+            cw_temperature_rise=r.q(S, ax, "cw_temperature_rise", [10.0, "K"],
+                                    delta_T=True),
+            cw_pressure_rise=r.q(S, ax, "cw_pressure_rise", [2.5, "bar"]),
+            cw_pump_efficiency=r.num(S, ax, "cw_pump_efficiency", 0.70),
+        )
+        economics = lca = None
+        if "economics" in raw:
+            from .economics import read_economics
+            economics = read_economics(r, raw["economics"])
+        if "lca" in raw:
+            from .lca import read_lca
+            lca = read_lca(r, raw["lca"])
+
         if absorber is None and membrane is None and cascade is None:
             raise CaseError(
                 "case file defines no capture technology: add an 'absorber', "
@@ -451,7 +490,37 @@ class Case:
             engine_map=engine_map,
             profile=profile,
             off_design=off_design,
+            auxiliaries=auxiliaries,
+            economics=economics,
+            lca=lca,
         )
+
+
+def read_measured_exhaust(r: "_Reader", where: str, e: dict):
+    """A measured exhaust analysis: mass flow, T, (P) and composition. [0.6]
+
+    Shared by engine-map points, the single-point ``engine`` section and the
+    time-series reader. Composition may be given in mol% or as fractions; it
+    must sum to 1 within 2 % and is renormalised exactly.
+    """
+    from .constants import MW as _MW
+    from .streams import GasStream
+
+    comp = e.get("composition")
+    if not comp:
+        raise CaseError(f"{where} needs a 'composition'")
+    y = {k: r.num(where + ".composition", comp, k, 0.0) for k in comp}
+    unknown = [k for k in y if k not in _MW]
+    if unknown:
+        raise CaseError(f"{where}.composition: unknown species {unknown}")
+    tot = sum(y.values())
+    if not 0.98 <= tot <= 1.02:
+        raise CaseError(f"{where}.composition sums to {tot:.4f}, not 1")
+    y = {k: v / tot for k, v in y.items() if v > 0.0}
+    m_mix = sum(v * _MW[k] for k, v in y.items())
+    m_dot = r.q(where, e, "mass_flow")
+    return GasStream(n=m_dot / m_mix, y=y, T=r.q(where, e, "T"),
+                     P=r.q(where, e, "P", [101325.0, "Pa"]))
 
 
 # --------------------------------------------------------------------------
@@ -462,9 +531,6 @@ def _read_profile_sections(raw: dict, r: _Reader, fuel: Fuel, ambient: Ambient):
     from .profile import (
         EngineMap, EngineMapPoint, OffDesignSpec, OperatingProfile, ProfileBin,
     )
-    from .streams import GasStream
-    from .constants import MW as _MW
-
     engine_map = profile = off_design = None
     if "engine_map" in raw:
         em = raw["engine_map"]
@@ -475,24 +541,7 @@ def _read_profile_sections(raw: dict, r: _Reader, fuel: Fuel, ambient: Ambient):
             if "load" not in p:
                 raise CaseError(f"{P} needs a 'load'")
             if "exhaust" in p:
-                e = p["exhaust"]
-                comp = e.get("composition")
-                if not comp:
-                    raise CaseError(f"{P}.exhaust needs a 'composition'")
-                y = {k: r.num(P + ".exhaust.composition", comp, k, 0.0)
-                     for k in comp}
-                tot = sum(y.values())
-                if not 0.98 <= tot <= 1.02:
-                    raise CaseError(
-                        f"{P}.exhaust.composition sums to {tot:.4f}, not 1")
-                y = {k: v / tot for k, v in y.items() if v > 0.0}
-                m_mix = sum(v * _MW[k] for k, v in y.items())
-                m_dot = r.q(P + ".exhaust", e, "mass_flow")
-                ex = GasStream(
-                    n=m_dot / m_mix, y=y,
-                    T=r.q(P + ".exhaust", e, "T"),
-                    P=r.q(P + ".exhaust", e, "P", [101325.0, "Pa"]),
-                )
+                ex = read_measured_exhaust(r, P + ".exhaust", p["exhaust"])
                 pts.append(EngineMapPoint(
                     load=float(p["load"]), exhaust=ex,
                     sfoc=r.q(P, p, "sfoc") if "sfoc" in p else None,

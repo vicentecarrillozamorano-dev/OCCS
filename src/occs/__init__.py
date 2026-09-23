@@ -1,5 +1,10 @@
 """occs -- open-source simulation of on-board carbon capture and storage.
 
+Release 0.6: ship-side integration -- pumps, measured exhaust, recorded time
+series, Simulink load maps, techno-economic and LCA screening layers, an
+integrated N_OG for curved lines and a public design-column API. See
+CHANGELOG.md. The 0.5 notes follow.
+
 Release 0.5: load-profile evaluation, and a hardening pass on 0.4.
 
 The question this release answers is the one the ANILLO-CC target vessels pose:
@@ -58,8 +63,11 @@ from .loop import LoopResult, StripperSpec, solve_loop  # noqa: F401
 from .properties import vle  # noqa: F401
 from .reporting import compare, report       # noqa: F401
 from . import profile                        # noqa: F401
+from . import (  # noqa: F401  [0.6]
+    auxiliaries, diagnostics, economics, export, lca, timeseries,
+)
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __all__ = [
     "Case", "run", "ChainResult", "CaptureUnit", "CaptureResult",
     "ScreeningAbsorber", "ScreeningMembrane", "report", "compare",
@@ -69,5 +77,6 @@ __all__ = [
     "Packing", "LumpedPacking", "OndaPacking",
     "ConstantEnhancement", "DeCourseyEnhancement",
     "PseudoFirstOrderEnhancement", "profile",
+    "auxiliaries", "diagnostics", "economics", "export", "lca", "timeseries",
     "__version__",
 ]

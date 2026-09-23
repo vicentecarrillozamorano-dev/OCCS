@@ -79,7 +79,10 @@ from .capture.absorber_rate import (
     RateAbsorberSpec,
     RateBasedAbsorber,
 )
-from .fuel import Ambient, EngineOperatingPoint, Fuel, engine_exhaust
+from .fuel import (
+    Ambient, EngineOperatingPoint, Fuel, engine_exhaust, measured_operating_point,
+)
+from .auxiliaries import auxiliary_power
 from .packing import LumpedPacking, OndaPacking
 from .packing.base import PackingGeometry
 from .streams import GasStream
@@ -174,16 +177,10 @@ class EngineMap:
             tot = sum(flows.values())
             ex = GasStream(n=n, y={s: v / tot for s, v in flows.items()},
                            T=lerp(ea.T, eb.T), P=lerp(ea.P, eb.P))
-            if a.sfoc is not None and b.sfoc is not None:
-                m_fuel = lerp(a.sfoc, b.sfoc) * shaft
-            else:
-                m_fuel = ex.species_molar_flow("CO2") / self.fuel.n_c
-            n_o2_st = self.fuel.n_o2_stoich * m_fuel
-            lam = 1.0 + ex.species_molar_flow("O2") / max(n_o2_st, 1e-30)
-            return EngineOperatingPoint(
-                shaft_power=shaft, m_fuel=m_fuel, lam=lam, exhaust=ex,
-                fuel=self.fuel, ambient=self.ambient,
-            )
+            sfoc = (lerp(a.sfoc, b.sfoc)
+                    if a.sfoc is not None and b.sfoc is not None else None)
+            return measured_operating_point(
+                self.fuel, shaft, ex, sfoc=sfoc, ambient=self.ambient)
         sfoc = lerp(a.sfoc, b.sfoc)
         T = lerp(a.T_exhaust, b.T_exhaust)
         if a.lam is not None:
@@ -304,6 +301,59 @@ class ProfileResult:
     warnings: list[str] = field(default_factory=list)
 
 
+@dataclass
+class ColumnProfile:
+    """Axial profiles of a solved rate-based column, as plain lists. [0.6]
+
+    ``z`` is measured upward from the bottom, where the gas enters. Temperatures
+    in K, pressures in Pa, fluxes in mol/(m2 s).
+    """
+
+    load: float
+    capture: float
+    z: list[float]
+    y_co2: list[float]
+    p_co2: list[float]
+    p_co2_eq: list[float]
+    loading: list[float]
+    T_gas: list[float]
+    T_liquid: list[float]
+    co2_flux: list[float]
+    h2o_flux: list[float]
+    hatta: list[float]
+    enhancement: list[float]
+    e_infinity: list[float]
+    kg_overall: list[float]
+    a_e: list[float]
+    regime: list[str]
+    detail: dict = field(default_factory=dict)
+
+    @classmethod
+    def from_result(cls, res, *, load: float, capture: float) -> "ColumnProfile":
+        nodes = res.detail["nodes"]
+
+        def col(k):
+            return [float(getattr(n, k)) for n in nodes]
+
+        return cls(
+            load=load, capture=capture, z=col("z"), y_co2=col("y_co2"),
+            p_co2=col("p_co2"), p_co2_eq=col("p_co2_eq"),
+            loading=col("loading"), T_gas=col("T_g"), T_liquid=col("T_l"),
+            co2_flux=col("n_co2_flux"), h2o_flux=col("n_h2o_flux"),
+            hatta=col("hatta"), enhancement=col("enhancement"),
+            e_infinity=col("e_infinity"), kg_overall=col("kg_overall"),
+            a_e=col("a_e"), regime=[n.regime for n in nodes],
+            detail={k: v for k, v in res.detail.items()
+                    if k not in ("nodes", "solution", "property_table")},
+        )
+
+    def as_columns(self) -> dict[str, list]:
+        keys = ("z", "y_co2", "p_co2", "p_co2_eq", "loading", "T_gas",
+                "T_liquid", "co2_flux", "h2o_flux", "hatta", "enhancement",
+                "e_infinity", "kg_overall", "a_e")
+        return {k: getattr(self, k) for k in keys}
+
+
 # --------------------------------------------------------------------------
 # the evaluator
 # --------------------------------------------------------------------------
@@ -377,6 +427,42 @@ class ProfileEvaluator:
         res = ab.solve(gas, table=self._table, warm_start=self._warm)
         self._warm = res.detail["solution"]
         return res.co2_captured / res.detail["co2_in_mass"], res
+
+    # --- public API [0.6] -----------------------------------------------------
+    # Through 0.5 the notebook had to reach into _quenched/_rate_spec/_capture
+    # to look inside the design column. These are the supported entry points.
+    def quenched_gas(self, load: float):
+        """``(EngineOperatingPoint, QuenchResult)`` at an engine load."""
+        return self._quenched(load)
+
+    def rate_spec(self, design: ColumnDesign, solvent: float | None = None, *,
+                  height: float | None = None,
+                  n_cells: int | None = None) -> RateAbsorberSpec:
+        """The rate-based column of ``design`` at a solvent flow (kg/s;
+        default the design flow), optionally re-gridded."""
+        spec = self._rate_spec(
+            design, design.solvent_design if solvent is None else solvent,
+            height)
+        return spec if n_cells is None else replace(spec, n_cells=n_cells)
+
+    def solve_column(self, spec: RateAbsorberSpec, gas: GasStream):
+        """``(capture fraction of the treated gas, CaptureResult)``."""
+        return self._capture(spec, gas)
+
+    def column_profile(self, design: ColumnDesign | None = None, *,
+                       load: float | None = None,
+                       solvent: float | None = None,
+                       n_cells: int = 40) -> "ColumnProfile":
+        """Axial profiles of the design column at a load (default: the design
+        load) and solvent flow (default: the design flow). E90-E101 nodes."""
+        design = design or self.design()
+        load = design.design_load if load is None else load
+        _, q = self._quenched(load)
+        treated = min(q.gas_out.n, design.gas_design)
+        gas = _scale_gas(q.gas_out, treated)
+        spec = self.rate_spec(design, solvent, n_cells=n_cells)
+        cap, res = self._capture(spec, gas)
+        return ColumnProfile.from_result(res, load=load, capture=cap)
 
     # --- E110 ---------------------------------------------------------------
     def design(self) -> ColumnDesign:
@@ -466,12 +552,21 @@ class ProfileEvaluator:
 
     # --- the whole evaluation ------------------------------------------------
     def run(self, design: ColumnDesign | None = None) -> ProfileResult:
-        case, s = self.case, self.spec
         design = design or self.design()
+        pts = [(b, self.map.operating_point(b.load)) for b in self.profile.bins]
+        return self.run_operating_points(design, pts)
 
+    def run_operating_points(self, design: ColumnDesign, points) -> ProfileResult:
+        """E111-E112 over arbitrary ``(ProfileBin, EngineOperatingPoint)``
+        pairs -- engine-map loads (``run``) or measured time-series rows
+        (``occs.timeseries``). [0.6]"""
+        s = self.spec
         prepared = []
-        for b in self.profile.bins:
-            op, q = self._quenched(b.load)
+        for b, op in points:
+            q = conditioning.quench(
+                op.exhaust, self.case.conditioning.T_quench_out,
+                dP=self.case.conditioning.dP_quench, strict=False,
+            )
             n_q = q.gas_out.n
             treated_n = min(n_q, design.gas_design)
             bypass = 1.0 - treated_n / n_q
@@ -482,12 +577,12 @@ class ProfileEvaluator:
         L_max = max([p[5] for p in prepared] + [design.solvent_design])
         L_min = L_max / s.turndown
 
-        points = []
+        out = []
         for b, op, q, gas, bypass, L_req in prepared:
-            points.append(self._rate_point(design, b, op, q, gas, bypass,
-                                           L_req, L_min))
+            out.append(self._rate_point(design, b, op, q, gas, bypass,
+                                        L_req, L_min))
 
-        return self._aggregate(design, points, L_max, L_min)
+        return self._aggregate(design, out, L_max, L_min)
 
     def _rate_point(self, design, b, op, q, gas, bypass, L_req, L_min):
         case, s = self.case, self.spec
@@ -541,9 +636,16 @@ class ProfileEvaluator:
             gas, dP, case.conditioning.blower_efficiency
         )
         st = storage.size_storage(case.storage, res.co2_captured)
+        aux = auxiliary_power(                                    # E47-E48
+            case.auxiliaries,
+            cooling_duty=lp.condenser_duty + lp.lean_cooler_duty + q.cooling_duty,
+            solvent_mass_flow=L,
+            absorber_height=design.packed_height + case.absorber.freeboard,
+            P_absorber=gas.P, P_stripper=case.stripper.pressure,
+        )
         en = energy.account(
             utilities=case.utilities,
-            electrical_duty=w_blower + st.liquefaction_power,
+            electrical_duty=w_blower + st.liquefaction_power + aux.total,
             thermal_duty=lp.reboiler_duty,
             cooling_duty=lp.condenser_duty + lp.lean_cooler_duty,
             co2_captured=res.co2_captured,
@@ -724,6 +826,7 @@ def minimum_operable_load(res: ProfileResult) -> float:
 __all__ = [
     "EngineMap", "EngineMapPoint", "OperatingProfile", "ProfileBin",
     "OffDesignSpec", "ColumnDesign", "LoadPointResult", "ProfileResult",
+    "ColumnProfile",
     "ProfileEvaluator", "evaluate", "sweep_design_load", "report_profile",
     "report_sweep", "minimum_operable_load",
 ]

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "occs"
-version = "0.5.0"
+version = "0.6.0"
 description = "Open-source simulation of on-board carbon capture and storage (OCCS) for ships"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -5,8 +5,9 @@ gas-separation membranes, coupled to the ship's fuel, utilities and storage.
 
 Part of the **ANILLO-CC** project. BSD-3-Clause.
 
-**Release 0.5 — load-profile evaluation, and a review of 0.4.** Steady state,
-evaluated across the vessel's operating profile. See
+**Release 0.6 — ship-side integration.** Steady state, evaluated across the
+vessel's operating profile or a recorded time series, with pumps charged,
+load maps for the Simulink ship model, and screening cost and LCA layers. See
 [`docs/theory.md`](docs/theory.md) for the equation register, the source of
 every correlation, and an explicit statement of what does and does not close,
 and [`CHANGELOG.md`](CHANGELOG.md) for what changed.
@@ -33,6 +34,39 @@ roughly a factor of two.
 **2. Which constraint actually binds.** Column diameter is set by the *larger*
 of the pressure-drop budget and the packing capacity limit, and the model says
 which one it was — because those have different fixes.
+
+### What release 0.6 added
+
+```
+occs run      cases/reference_ship.json            # one operating point
+occs profile  cases/small_vessel_500kW.json        # design + load profile
+occs series   cases/small_vessel_500kW.json examples/load_record_illustrative.csv --tau 3000
+occs map      cases/small_vessel_500kW.json map.mat # Simulink / Lib_NHB_v1
+occs pfd      cases/small_vessel_500kW.json pfd/    # draft PFDs (SVG)
+occs econ     cases/small_vessel_500kW.json --sensitivity
+occs lca      cases/small_vessel_500kW.json
+occs diagnose cases/small_vessel_500kW.json         # Henry's law, K_G a
+```
+
+* **Curved lines in the screening absorber (E12c).** `N_OG` is integrated on a
+  solute-free basis with the curved MEA equilibrium and the adiabatic liquid
+  temperature profile, and a pinch *inside* the column is detected.
+* **Why screening said 3.6 m and rate-based 10.6 m (E116).** The lumped
+  `K_G a` is 2.5× the effective value of the Onda rate-based column; with the
+  effective value the screening column is 8.7 m.
+* **Henry's law at 6 % CO₂ holds to 0.2 % (E102)**; the real uncertainty is the
+  Henry constant of the electrolyte solution, ~5 % from water's.
+* **Pumps (E47–E48)**, **measured exhaust in one point (E4b)**, **recorded time
+  series with a display lag (E113–E114)**, **Simulink maps (E115)**, **Anderson
+  cascade recycle (E39b)**, **CAPEX/OPEX/cost per tonne (E120–E125)** and a
+  **screening LCA (E130–E133)** — reference costs and emission factors are
+  placeholders, and every report says so.
+* **A public API** for the design column: `ProfileEvaluator.column_profile`,
+  `rate_spec`, `solve_column`, `run_operating_points`.
+
+On the illustrative 500 kW case the column designed at 75 % load now nets
+**58.9 %** over the profile (60.7 % in 0.5, the difference being the pumps),
+and costs a placeholder **~560 USD per tonne avoided** at 4000 h/year.
 
 ### What release 0.5 added
 

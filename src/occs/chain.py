@@ -38,7 +38,7 @@ from .capture.absorber_ntu import ScreeningAbsorber
 from .capture.membrane_cascade import ScreeningMembraneCascade
 from .capture.membrane_ws import ScreeningMembrane
 from .case import Case
-from .fuel import EngineOperatingPoint, engine_exhaust
+from .fuel import EngineOperatingPoint, engine_exhaust, measured_operating_point
 
 
 @dataclass
@@ -57,6 +57,7 @@ class ChainResult:
     warnings: list[str] = field(default_factory=list)
     provisional: list[str] = field(default_factory=list)
     storage_conditions: tuple[float, float] | None = None
+    auxiliaries: object = None          # auxiliaries.AuxiliaryPower [0.6]
 
     @property
     def dP_feasible(self) -> bool:
@@ -68,7 +69,10 @@ def _run_one(case: Case, unit: CaptureUnit, label: str) -> ChainResult:
 
     # 1. engine and raw exhaust -- from the single operating point if the case
     # gives one, otherwise from the engine map at the design load [0.5]
-    if e is not None:
+    if e is not None and e.exhaust is not None:                  # [0.6]
+        op = measured_operating_point(
+            e.fuel, e.shaft_power, e.exhaust, sfoc=e.sfoc, ambient=e.ambient)
+    elif e is not None:
         op = engine_exhaust(
             e.fuel, e.shaft_power, e.sfoc,
             lam=e.lam, m_exhaust=e.exhaust_mass_flow,
@@ -159,30 +163,47 @@ def run_operating_point(
         thermal = loop_res.reboiler_duty
         cooling += loop_res.condenser_duty + loop_res.lean_cooler_duty
 
+    from .auxiliaries import auxiliary_power
     from .energy import exhaust_waste_heat
 
     q_exhaust = exhaust_waste_heat(
         op.exhaust, case.utilities.economizer_T_out_min
     )
-    en = energy.account(
-        utilities=case.utilities,
-        electrical_duty=cap.electrical_duty + w_blower + st.liquefaction_power,
-        thermal_duty=thermal,
-        cooling_duty=cooling,
-        co2_captured=cap.co2_captured,
-        co2_baseline=baseline,
-        propulsion_fuel=op.m_fuel,
-        propulsion_lhv=op.fuel.lhv,
-        waste_heat_available=q_exhaust,
-    )
+    solvent_flow = (cap.detail.get("solvent_mass_flow", 0.0)
+                    if loop_res is not None else 0.0)
+    P_strip = case.stripper.pressure if case.stripper is not None else q.gas_out.P
 
+    def books(quench_duty: float):
+        aux = auxiliary_power(
+            case.auxiliaries, cooling_duty=cooling + quench_duty,
+            solvent_mass_flow=solvent_flow, absorber_height=cap.height,
+            P_absorber=q.gas_out.P, P_stripper=P_strip,
+        )                                                            # E47-E48
+        en = energy.account(
+            utilities=case.utilities,
+            electrical_duty=(cap.electrical_duty + w_blower
+                             + st.liquefaction_power + aux.total),
+            thermal_duty=thermal,
+            cooling_duty=cooling,
+            co2_captured=cap.co2_captured,
+            co2_baseline=baseline,
+            propulsion_fuel=op.m_fuel,
+            propulsion_lhv=op.fuel.lhv,
+            waste_heat_available=q_exhaust,
+        )
+        return aux, en
+
+    aux, en = books(q.cooling_duty)
     # the economizer duty actually used comes out of the gas before the
-    # quench, so the quench rejects correspondingly less
+    # quench, so the quench rejects correspondingly less; the sea-water pumps
+    # are then re-sized on the final cooling duty (one pass is enough: the
+    # pump power moves the economizer credit by nothing)
     if en.thermal_from_waste_heat > 0.0:
         q = conditioning.quench(
             _economizer_outlet(op.exhaust, en.thermal_from_waste_heat),
             c.T_quench_out, dP=c.dP_quench, strict=False,
         )
+        aux, en = books(q.cooling_duty)
     en.cooling_duty = cooling + q.cooling_duty
 
     res = ChainResult(
@@ -201,6 +222,7 @@ def run_operating_point(
         + (list(loop_res.warnings) if loop_res else []),
         provisional=list(cap.provisional),
         storage_conditions=(case.storage.storage_T, case.storage.storage_P),
+        auxiliaries=aux,
     )
     if not res.dP_feasible:
         res.warnings.insert(
