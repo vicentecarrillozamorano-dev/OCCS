@@ -30,6 +30,12 @@ partly by cancellation. See `docs/theory.md` §6.9.
   every report and in the defaults list when not given. Up to 5 K above the
   data (real sumps run at 121–125 °C) E68 is extrapolated with a warning.
 * `calibration_target("measured" | "idaes")`: the IDAES target stays selectable.
+* **V10 — published marine studies** (`validation/marine_literature_comparison.py`,
+  `tests/test_marine_literature.py`, datasets D9–D10, theory.md §6.10): Luo &
+  Wang (2017) and Güler & Ergin (2021), model-to-model. Exhaust CO₂ within 2 %;
+  SRD at Luo & Wang's loadings within 2 % with E68; their Case 1 (73 % capture,
+  71 % reported) is a **60 % net reduction** once its 2.18 MWe shortfall is
+  charged. Their published books, and what cannot be compared, are recorded.
 * `validation/measured_vle_comparison.py`, `validation/loop_plant_comparison.py`
   and their records; `tests/test_measured_vle.py`, `tests/test_loop_plants.py`.
 * `validation/verification_matrix.md`, `docs/PLAN_0.7_mientras_cliente.md`,

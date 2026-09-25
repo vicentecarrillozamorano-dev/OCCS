@@ -185,6 +185,23 @@ The two corrections move the result in **opposite directions**, and the heat-of-
 | **Not available in the paper** | Desorber temperatures (figures only; the 47-experiment tables are in the supplementary data, not in hand). The reboiler temperature is therefore solved so that the equilibrium lean loading equals the measured one — the equilibrium-bottom assumption the authors make. |
 | **Used for** | Case V8 with D7: the loop duty, term by term, and the stripper-top approach each plant implies (9 and 14 K here; ≤ 20 K at TCM). |
 
+## D9 — Luo & Wang (2017), cargo ship  *(modelled)*
+
+| | |
+|---|---|
+| **Source** | Luo, X., Wang, M. (2017). Study of solvent-based carbon capture for cargo ships through process modelling and simulation. *Applied Energy* 195, 402–413 (accepted manuscript, White Rose eprint 114402). Tables 2, 3, 6, 8, 9. |
+| **Kind** | **Model output** (Aspen Plus, rate-based MEA 35 wt %, Mellapak 250Y). Two Wärtsilä 9L46 at 85 % load on diesel; Case 1 73 % capture on the ship's own utilities, Case 2 90 % with an added diesel gas turbine. |
+| **Used for** | Case V10a (`validation/marine_literature_comparison.py`): exhaust, published balances, exhaust heat, loop SRD at their loadings, net reduction on the occs basis, specific energies. The column itself is not re-solved (structured packing is task 0.8-T4). |
+| **What it showed** | Exhaust CO₂ 5.57 % (occs) vs 5.69 %; SRD 3.84 GJ/t with E68 (extrapolated to 35 wt %) vs 3.77, 3.20 with E63; Case 1 needs the exhaust cooled to 144 °C to supply its 7.8 MW reboiler; **Case 1's 73 % capture is a 60 % net reduction** once its 2.18 MWe shortfall is charged (published 71 %); loadings × L/G miss the captured CO₂ by ±10 %. |
+
+## D10 — Güler & Ergin (2021), VLCC  *(modelled)*
+
+| | |
+|---|---|
+| **Source** | Güler, E., Ergin, S. (2021). An investigation on the solvent based carbon capture and storage system by process modeling and comparisons with another carbon control methods for different ships. *IJGGC* 110, 103438. Tables 2, 4, 5. |
+| **Kind** | **Model output** (Aspen HYSYS, equilibrium stages, MEA 35 wt %). MAN 8S70ME-C10.5 at 75 % MCR on HFO 380. Mostly a cost study: capture fraction, loadings and reboiler duty for the VLCC are not stated. |
+| **Used for** | Case V10b: the capture fraction its numbers imply (58.5 %), the economizer heat available (13.2 MW, i.e. 7.8 GJ/t at their capture — inconsistent with a waste-heat-limited capture unless most of it is used elsewhere), and per-tonne pump (7.3 kWh/t) and liquefaction (134.5 kWh/t at 17.5 bar / −24 °C) energies. |
+
 ---
 
 ## References
@@ -194,6 +211,13 @@ The two corrections move the result in **opposite directions**, and the heat-of-
   60 mass % MEA from 40 to 120 °C and model representation using the extended
   UNIQUAC framework. *Chemical Engineering Science* 66(24), 6393–6406.
   Corrigendum: *Chemical Engineering Science* 78 (2012) 246–247.
+- Güler, E., Ergin, S. (2021). An investigation on the solvent based carbon
+  capture and storage system by process modeling and comparisons with
+  another carbon control methods for different ships. *International
+  Journal of Greenhouse Gas Control* 110, 103438.
+- Luo, X., Wang, M. (2017). Study of solvent-based carbon capture for cargo
+  ships through process modelling and simulation. *Applied Energy* 195,
+  402–413.
 - Faramarzi, L., et al. (2017). Results from MEA
   testing at the CO₂ Technology Centre Mongstad: verification of baseline
   results in 2015. *Energy Procedia* 114, 1128–1145.

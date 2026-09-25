@@ -1514,6 +1514,36 @@ With E63 instead of E68 the TCM duty at the default top is +6 %: right for
 the wrong reason, the low heat cancelling the excess steam — which is how the
 0.6 figures came to look close to plant data.
 
+### 6.10 Published marine studies  [0.7, 25 Sep 2026]
+
+Luo & Wang (2017, cargo ship, 2 × 9L46 on diesel) and Güler & Ergin (2021,
+VLCC on HFO) are compared in `validation/marine_literature_comparison.py`
+(datasets D9–D10; tests `tests/test_marine_literature.py`). Both are models,
+so this is consistency, not validation, and their columns are not re-solved.
+
+* **Exhaust (E1–E4).** From Luo & Wang's fuel and exhaust flows occs predicts
+  5.57 % CO₂ wet against their 5.69 %, and the CO₂ flow to 1.5 %.
+* **Regeneration (E70–E76, E68).** At their loadings (35 wt %, 0.308/0.481,
+  2 bar) the loop gives 3.84 GJ/t with E68 against their 3.77 (5 K exchanger
+  approach), 3.20 with E63. E68 is extrapolated from 30 to 35 wt % here and
+  says so.
+* **Net, not capture (E43).** Their Case 1 captures 73 % and reports 71 %
+  less CO₂ with the same fuel, but leaves the plant 2.18 MWe short. Charged at
+  the propulsion SFOC, the net reduction is **60 %**. Their Case 2 closes.
+* **Heat.** Case 1 supplies its 7.8 MW reboiler from exhaust that holds only
+  6.9 MW above 170 °C (the occs economizer limit); it needs 144 °C, which a
+  diesel exhaust allows and an HFO one would not.
+* **Their own books.** Loadings × L/G miss the captured CO₂ by +11 % and −9 %;
+  Güler & Ergin's economizer heat (13.2 MW) would support ~7.8 GJ/t at their
+  implied 58.5 % capture, at odds with their statement that waste heat limits
+  it.
+* **Conditioning energy per tonne:** 88–102 kWh/t to 100 bar dense (Luo),
+  134.5 at 17.5 bar / −24 °C (Güler), against the occs input of 226 at
+  7 bar / −49 °C — the order the storage temperatures predict. The occs sea-
+  water pumping, 26.8 kWh/t on the reference case, is 4× Güler & Ergin's total
+  pumps: occs rejects all cooling duty to sea water at 2.5 bar head, while
+  they recover the condenser heat into the reboiler.
+
 ### 6.7 What verification at this level cannot do
 
 None of the above says the model is *right about the world*. §6.5 compares it
