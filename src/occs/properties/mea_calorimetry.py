@@ -17,7 +17,9 @@ on the PLATEAU branch of each isotherm, where the heat is nearly independent of
 loading. Past carbamate saturation the measured differential heat falls
 steeply (to 10-50 kJ/mol); those points are excluded by a stated rule -- below
 80 % of the isotherm median -- and the validity window stops at the highest
-plateau loading measured at 120 degC. A loading term was tried and rejected:
+plateau loading measured at 120 degC. The data are for 30 mass % only; 28-32 wt% is admitted as a stated
+ASSUMPTION so that the nominal-30 % solutions plants run (28.8-31 wt% in the
+V8 plants) are not refused. A loading term was tried and rejected:
 it lowered the residual standard error from 3.80 to 3.76 kJ/mol, well inside
 the run-to-run scatter.
 

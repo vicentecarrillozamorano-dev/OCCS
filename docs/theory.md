@@ -512,7 +512,7 @@ electrical demand) and lower the profile net reduction from 60.7 to 58.9 %.
 | **E65** | `D_CO₂,w = 2.35×10⁻⁶ exp(−2119/T)` m²/s; `D_sol = D_w (μ_w/μ_sol)^0.8` | **Versteeg & van Swaaij (1988)**; modified Stokes–Einstein | for release 0.3 | `diffusivity_co2_water`, `diffusivity_co2_solution` |
 | **E66** | `log₁₀ k₂ = 10.99 − 2152/T`, k₂ in m³/(kmol·s) | **Hikita et al. (1977)** | for release 0.3 | `k2_mea` |
 | **E67** | `δ_ln K(T) = a + b (1000/T − 1000/T_ref)`, added to `ln K` of carbamate reversion and MEA protonation. `T_ref = 313.15 K`; `a` is an entropy/activity correction, `b` an enthalpy one | calibrated against the **measured** p\*<sub>CO₂</sub> of datasets **D4–D5** (Aronu et al. 2011; Jou et al. 1995) since 0.7; against the IDAES surface D1 in 0.4–0.6 | 313–393 K, loading 0.10–0.50, **30 wt % MEA** (other strengths carry a bias, §6.9) | `calibration`, `fit_offsets`, `calibration_target` |
-| **E68** | `ΔH_abs(T) = c₀ + c₁ t + c₂ t²`, `t = (T − 313.15 K)/80 K`, independent of loading on the plateau branch; points below 80 % of their isotherm median (carbamate saturation) excluded | fitted to the calorimetry of **Kim & Svendsen (2007)**, dataset D6 [0.7] | 313–393 K, loading 0.04–0.44, 30 wt % MEA | `mea_calorimetry.dh_absorption`, `fit` |
+| **E68** | `ΔH_abs(T) = c₀ + c₁ t + c₂ t²`, `t = (T − 313.15 K)/80 K`, independent of loading on the plateau branch; points below 80 % of their isotherm median (carbamate saturation) excluded | fitted to the calorimetry of **Kim & Svendsen (2007)**, dataset D6 [0.7] | 313–393 K (up to 398 K in the loop, with a warning), loading 0.04–0.44, 30 wt % measured; 28–32 wt % admitted as an assumption | `mea_calorimetry.dh_absorption`, `fit` |
 
 #### Three transcription checks that were run, not assumed
 
@@ -1486,18 +1486,33 @@ per case (`stripper.dh_desorption = "gibbs_helmholtz"`). The statement of §5.1
 and `datasets.md` C3 that ΔH<sub>abs</sub> lies inside the calorimetric band
 holds at 40 °C only.
 
-**The loop against a plant (V8, dataset D7).** Driven with the measured
-loadings, flows and temperatures of the TCM 2015 MEA baseline (3.7 vol % CO₂,
-measured 3.62 GJ/t), the loop gives 3.79 GJ/t (+4.6 %) with E68 and the
-measured stripper-top temperature. With the default `T_top_approach = 15 K`
-the packing top sits at 106 °C against 96 °C measured, the overhead carries
-1.32 mol H₂O/mol CO₂ against the ≥ 0.90 the reflux implies, and the duty is
-+23 %. With E63 and the default top the duty is +6 % — right for the wrong
-reason, the low heat cancelling the excess steam. The 0.6 SRD figures were
-therefore close to plant data by cancellation; the remaining optimism-in-one-
-term, pessimism-in-another is now in the top approach, which is a case input.
-Record: `validation/results/tcm_loop_comparison.json`; tests:
-`tests/test_tcm_loop.py`.
+**The loop against two plants (V8, datasets D7–D8).** The loop is driven with
+measured loadings, flows and pressures of the TCM 2015 MEA baseline (3.7 vol %
+CO₂, 3.62 GJ/t) and of the two Kaiserslautern reference experiments of Notz et
+al. (2012) (5.01 and 3.98 GJ/t, split by the authors into desorption, stripping
+steam and the rest). Record: `validation/results/loop_plant_comparison.json`;
+tests: `tests/test_loop_plants.py`.
+
+* **Kaiserslautern, occs defaults:** within 5 % of both measured duties at one
+  end of the stated 5–10 K exchanger approach (+4.5 % and +0.8 %). The
+  desorption term is 5–8 % above the authors' balance (E68 is evaluated at the
+  sump, desorption happens over the column); the stripping steam of the harder
+  experiment 1 (lean 0.267) is ~40 % low (1.03 vs 1.76 GJ/t), because E72 sets
+  the steam from the pinch at the stripper *top* only.
+* **TCM, occs defaults:** +23 %, the overhead carrying 1.32 mol H₂O/mol CO₂
+  against the ≥ 0.90 the reflux implies. With the measured sump-to-overhead
+  difference (25 K) the duty is +4.6 %, but only by compensation: the overhead
+  water then falls to 0.67, below what the reflux alone shows.
+* **The one free parameter.** Solving for the top approach that reproduces
+  each plant's overhead water gives ~9 K (Notz 1), ~14 K (Notz 2) and ≤ 20 K
+  (TCM). It is a plant property — stripper height, feed preheat and flash —
+  not a constant, and it falls as the stripping gets harder. The default
+  **stays at 15 K**, inside that band; 25 K is outside it. The band 9–20 K is
+  carried as an input uncertainty for the Monte Carlo of task 0.9-T3.
+
+With E63 instead of E68 the TCM duty at the default top is +6 %: right for
+the wrong reason, the low heat cancelling the excess steam — which is how the
+0.6 figures came to look close to plant data.
 
 ### 6.7 What verification at this level cannot do
 

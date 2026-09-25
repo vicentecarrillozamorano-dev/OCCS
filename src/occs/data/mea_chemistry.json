@@ -219,10 +219,11 @@
         0.44
       ],
       "mea_mass_fraction": [
-        0.3,
-        0.3
+        0.28,
+        0.32
       ]
     },
-    "_fit_quality": "62 plateau points, residual standard error 3.80 kJ/mol; highest plateau loading by T: {'40 C': 0.535, '80 C': 0.545, '120 C': 0.439}"
+    "_fit_quality": "62 plateau points, residual standard error 3.80 kJ/mol; highest plateau loading by T: {'40 C': 0.535, '80 C': 0.545, '120 C': 0.439}",
+    "_mass_fraction_note": "Kim & Svendsen (2007) measured 30 mass % only. The window 0.28-0.32 admits the NOMINAL 30 wt% solutions plants actually run (28.8 and 30.3 wt% in Notz et al. 2012, 30-31 wt% at TCM) and is an ASSUMPTION that the differential heat per mole of CO2 does not change measurably over +/-2 points of amine concentration; it is not supported by data in this range."
   }
 }

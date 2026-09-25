@@ -17,19 +17,21 @@ partly by cancellation. See `docs/theory.md` §6.9.
   status on every row: CO₂ solubility of Aronu et al. (2011, with the 2012
   corrigendum) and Jou et al. (1995) in `validation/data/measured_mea_vle.csv`;
   the calorimetry of Kim & Svendsen (2007) in `measured_mea_dh_abs.csv`; the
-  TCM 2015 MEA baseline (Faramarzi et al. 2017) in
-  `validation/tcm_loop_comparison.py`.
+  TCM 2015 MEA baseline (Faramarzi et al. 2017) and the Kaiserslautern
+  reference experiments (Notz et al. 2012) in `validation/loop_plant_comparison.py`
+  (datasets D7–D8).
 * **E68 — calorimetric heat of absorption** (`occs.properties.mea_calorimetry`):
   `ΔH(T) = 83.15 + 12.80 t + 12.68 t²` kJ/mol, `t = (T − 313.15)/80`, fitted to
   the plateau branch of Kim & Svendsen; residual 3.8 kJ/mol; strict validity
-  313–393 K, loading 0.04–0.44, 30 wt %.
+  313–393 K, loading 0.04–0.44, 30 wt % measured (28–32 wt % admitted as a
+  stated assumption, for the nominal-30 % solutions plants run).
 * **`stripper.dh_desorption`** case option: `"calorimetric"` (E68, default) or
   `"gibbs_helmholtz"` (E63, the 0.6 behaviour). Reported in the loop section of
   every report and in the defaults list when not given. Up to 5 K above the
   data (real sumps run at 121–125 °C) E68 is extrapolated with a warning.
 * `calibration_target("measured" | "idaes")`: the IDAES target stays selectable.
-* `validation/measured_vle_comparison.py`, `validation/tcm_loop_comparison.py`
-  and their records; `tests/test_measured_vle.py`, `tests/test_tcm_loop.py`.
+* `validation/measured_vle_comparison.py`, `validation/loop_plant_comparison.py`
+  and their records; `tests/test_measured_vle.py`, `tests/test_loop_plants.py`.
 * `validation/verification_matrix.md`, `docs/PLAN_0.7_mientras_cliente.md`,
   `docs/data_request_client.md`.
 
@@ -57,6 +59,7 @@ partly by cancellation. See `docs/theory.md` §6.9.
 | MAN D2676 LE425 profile, design 75 %: net | 64.7 % | **62.8 %** |
 | TCM baseline SRD (measured 3.62 GJ/t), default top approach | 4.02 (+11 %) | 4.45 (+23 %) |
 | TCM baseline SRD, measured stripper top | 3.33 (−8 %) | **3.79 (+4.6 %)** |
+| Notz exp 1 / exp 2 SRD (measured 5.01 / 3.98), defaults, exchanger 5–10 K | — | 4.43–5.24 / 4.01–4.59 |
 
 The two changes pull in opposite directions (the refit alone would have raised
 the reference figure to 30.5 %); the heat of desorption is the larger.
@@ -74,9 +77,12 @@ the reference figure to 30.5 %); the heat of desorption is the larger.
 
 ### Known limitations
 
-* **The default stripper-top approach (15 K) overstates the stripping steam**:
-  TCM measures 25 K, and with it the duty is within 5 %. Changing the default
-  would move every figure again, so it is left for a decision.
+* **The stripper-top approach (E72) is plant-specific.** The overhead water
+  of the V8 plants implies ~9 K (Notz 1), ~14 K (Notz 2) and ≤ 20 K (TCM);
+  the default stays at 15 K, and 9–20 K goes to the Monte Carlo (0.9-T3).
+  TCM's sump-to-overhead 25 K reproduces its duty only by compensation.
+* E72 sets the stripping steam from the top pinch only: at hard stripping
+  (Notz exp 1, lean 0.267) the steam is ~40 % below the authors' balance.
 * E68 covers 30 wt % only, and the loading plateau only to 0.44 at 120 °C.
 * The absorber keeps the E63 heat, which is 4–6 kJ/mol high below α = 0.3.
 * The occs half of `validation/results/oracle_comparison.json` was produced

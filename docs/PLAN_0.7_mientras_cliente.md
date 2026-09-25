@@ -103,6 +103,8 @@ Gates per case (to write in `verification_matrix.md`): V1 within data scatter or
 | No measured absorber data at 4–6 % CO₂ | extrapolation from coal pilots | V7 as validity envelope |
 | Engine map, profile hours (placeholders) | drives 54.9–60.5 % net | V12 proxy → client data |
 | Starts/yr, inventory (25–75 min), τ_Q, turndown | 5–17 % capture; small for load following | MC inputs (0.9-T3) |
+| Stripper-top approach (E72) | implied 9–20 K by Notz 2012 and TCM (default 15 K); ±~10 % on SRD | MC input (0.9-T3); V8 |
+| Heat of desorption E68 | ±3.8 kJ/mol fit error; 28–32 wt % assumed | MC input (0.9-T3) |
 | Waste-heat credit / EGHRU assumption | up to ⅔ of reboiler heat | reported both ways |
 | Henry constant of solution | ~5 % | absorbed in E67; propagate |
 | Mass allowances (E54) | added-mass indicative | declared placeholder |

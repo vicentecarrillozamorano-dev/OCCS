@@ -171,9 +171,19 @@ The two corrections move the result in **opposite directions**, and the heat-of-
 |---|---|
 | **Source** | Faramarzi, L., et al. (2017). Results from MEA testing at the CO₂ Technology Centre Mongstad: verification of baseline results in 2015. *Energy Procedia* 114, 1128–1145. Table 12 (period C3-4 process data), Table 5 (SRD, eight periods), Table 7. |
 | **Kind** | **Plant measurement**, 30 wt % MEA, 24 m structured packing, CHP flue gas at **3.7 vol % CO₂** dry — the closest public analogue of marine diesel exhaust at scale. |
-| **Content used** | lean/rich loading 0.20/0.48; lean flow 57 434 kg/h; stripper overhead 0.91 barg and 96.1 °C; sump 121.0 °C; rich to stripper 110.7 °C, lean from stripper 121.3 °C (hot-end approach 10.6 K); reflux 1 227 kg/h; product CO₂ 3 325 kg/h; SRD 3.62 GJ/t (3.58–3.66). Held as constants in `validation/tcm_loop_comparison.py`. |
+| **Content used** | lean/rich loading 0.20/0.48; lean flow 57 434 kg/h; stripper overhead 0.91 barg and 96.1 °C; sump 121.0 °C; rich to stripper 110.7 °C, lean from stripper 121.3 °C (hot-end approach 10.6 K); reflux 1 227 kg/h; product CO₂ 3 325 kg/h; SRD 3.62 GJ/t (3.58–3.66). Held as constants in `validation/loop_plant_comparison.py`. |
 | **Used for** | Case V8: the loop duty model (E70–E76) with measured boundary conditions. The absorber axial temperature profile in Table 12 is kept for V7. |
 | **Caveat** | The loadings are plant analyses; `n_MEA (α_rich − α_lean)` gives 3 480 kg/h of CO₂ against 3 325 kg/h of product, a 5 % inconsistency in the source that bounds how precisely the duty can be checked. |
+
+## D8 — Kaiserslautern pilot, reference experiments 1 and 2  *(measured, pilot; energy split modelled)*
+
+| | |
+|---|---|
+| **Source** | Notz, R., Mangalapally, H. P., Hasse, H. (2012). Post combustion CO₂ capture by reactive absorption: pilot plant description and results of systematic studies with MEA. *IJGGC* 6, 84–112. Table 5 and Section 4.3. |
+| **Content used** | 200 kg/h solvent, 28.8 / 30.3 wt % MEA (CO₂-free), lean/rich 1.26/1.81 and 1.53/2.30 mol CO₂ per kg CO₂-free solvent (α 0.267/0.384 and 0.308/0.464), desorber 2.0 bar, rich–lean exchanger hot side "about 5–10 K"; SRD after heat-loss correction 5.01 and 3.98 GJ/t. |
+| **Modelled part** | The split into desorption (2.35 / 2.27 GJ/t) and stripping steam (1.76 / 0.94 GJ/t) is the authors' desorber energy balance, not a direct measurement. |
+| **Not available in the paper** | Desorber temperatures (figures only; the 47-experiment tables are in the supplementary data, not in hand). The reboiler temperature is therefore solved so that the equilibrium lean loading equals the measured one — the equilibrium-bottom assumption the authors make. |
+| **Used for** | Case V8 with D7: the loop duty, term by term, and the stripper-top approach each plant implies (9 and 14 K here; ≤ 20 K at TCM). |
 
 ---
 
@@ -187,6 +197,10 @@ The two corrections move the result in **opposite directions**, and the heat-of-
 - Faramarzi, L., et al. (2017). Results from MEA
   testing at the CO₂ Technology Centre Mongstad: verification of baseline
   results in 2015. *Energy Procedia* 114, 1128–1145.
+- Notz, R., Mangalapally, H. P., Hasse, H. (2012). Post combustion CO₂
+  capture by reactive absorption: pilot plant description and results of
+  systematic studies with MEA. *International Journal of Greenhouse Gas
+  Control* 6, 84–112.
 - Jou, F.-Y., Mather, A. E., Otto, F. D. (1995). The solubility of CO₂ in a
   30 mass percent monoethanolamine solution. *Canadian Journal of Chemical
   Engineering* 73(1), 140–147.
