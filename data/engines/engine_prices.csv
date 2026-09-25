@@ -1,0 +1,6 @@
+price_id,manufacturer,model,rating_kW,speed_rpm,variant,condition,price,currency,vat,date,source_id,notes
+PR1,Scania,DI16 070M,405,1800,marine (Lloyd's classed),new (0 h; never installed),72000,EUR,not_stated,2026-09-16,P1,bare engine; warranty to Jan 2028; monitoring displays extra
+PR2,Caterpillar,C18,559,,industrial (750 hp; Tier 4; 2023 model),new,85000,USD,not_stated,2026-09-25,P2,not marine
+PR3,Caterpillar,C18,,,industrial surplus with radiator (2021),new,110000,USD,not_stated,2026-09-25,P2,not marine
+PR4,Caterpillar,C18,470,,industrial (630 hp; 2013; ~8000 h),used,59500,USD,not_stated,2026-09-25,P2,not marine
+PR5,Caterpillar,C18,,,range of new units listed,new,85000-115500,USD,not_stated,2026-09-25,P2,range across listings; marine units price on request

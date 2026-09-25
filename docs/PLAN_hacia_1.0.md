@@ -16,6 +16,8 @@
 | `cases/*.json` | Casos: `reference_ship.json` (6,5 MW), `small_vessel_500kW.json` (ilustrativo), `oh2024_container_lng.json` |
 | `OCCS/notebooks/occs_demo_es.ipynb` | Recorrido del API 0.6, en español (fuera del repositorio) |
 | `prototypes/loop_dynamics/` | Prototipo de dinámica del lazo (25 sep); ver su `README.md` |
+| `data/engines/` | Fichas públicas de motores de 200–600 kW (MAN, Cat, Scania, Cummins), precios, fuentes y chequeos (25 sep); ver su `README.md` |
+| `cases/man_d2676_le425_478kW.json` | Caso con el punto nominal publicado del MAN D2676 LE425 y cargas parciales ESTIMADAS |
 
 **Instalación y pruebas:**
 
@@ -165,7 +167,7 @@ La versión 1.0 completa es ambiciosa para ese plazo; si no alcanza, lo que se p
 
 | Tarea | Prioridad | Qué hacer | Horas |
 |---|---|---|---|
-| **0.8-T1** Caso del buque real | D | Con los datos del socio (mapa de motor, registro de carga, servicios, espacio): `cases/<buque>.json` y un registro CSV real. Si no llegan, dejar el caso ilustrativo declarado como tal. | 3 |
+| **0.8-T1** Caso del buque real | D | Con los datos del socio (mapa de motor, registro de carga, servicios, espacio): `cases/<buque>.json` y un registro CSV real. Mientras no lleguen, usar `cases/man_d2676_le425_478kW.json` (datos públicos; ver `data/engines/README.md` §6 para lo que falta). | 3 |
 | **0.8-T2** Familia de casos por escala (E150–E153) | D | Casos de 250, 500 y 750 kW y de 2 y 6,5 MW con el mismo tipo de motor. Comando `occs scale` que barre la potencia del motor y reporta reducción neta, kW, calor, masa, altura y diámetro, y USD/t en función del MCR. | 5 |
 | **0.8-T3** Reglas de escala en el absorbedor | D | Chequear que D/d_relleno ≥ 10–15 (a 0,65 m con relleno de 25 mm es 26, pero el diámetro baja con la escala) y elegir el tamaño nominal automáticamente; imponer diámetro mínimo y turndown del distribuidor por escala; hacer que el K_Ga del screening dependa del relleno usando E116, en vez del valor fijo. | 4 |
 | **0.8-T4** Relleno estructurado | C | Área efectiva de Tsai y coeficientes de Billet–Schultes, como segunda implementación de la interfaz de relleno. Es necesario sobre ~2 MW, y el oráculo IDAES ya usa Tsai. | 4 |

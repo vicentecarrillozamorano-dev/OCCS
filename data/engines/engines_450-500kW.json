@@ -1,0 +1,610 @@
+{
+ "schema": "occs.engine_datasheets/1",
+ "note": "published = as stated in the document; derived = derive.py with the assumptions named there (FUEL, RHO_FUEL, SFOC_ASSUMED)",
+ "assumptions": {
+  "fuel": "MGO",
+  "rho_fuel_kg_L": 0.84,
+  "sfoc_assumed_g_kWh": {
+   "MAN_5L1624_1200": 195.0,
+   "MAN_5L1624_1000": 195.0
+  },
+  "intake_reference": "25 degC, 100 kPa (ISO 3046-1)"
+ },
+ "engines": [
+  {
+   "engine_id": "MAN_5L1624_1200",
+   "published": {
+    "engine_id": "MAN_5L1624_1200",
+    "manufacturer": "MAN Energy Solutions",
+    "model": "5L16/24",
+    "speed_class": "medium_speed",
+    "application": "auxiliary_genset",
+    "cylinders": "5",
+    "displacement_L": [
+     24.1,
+     "L"
+    ],
+    "rating_kW": [
+     500.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     1200.0,
+     "rpm"
+    ],
+    "duty_rating": "genset_MCR",
+    "operation_profile": "continuous",
+    "intake_air_m3_h": [
+     3169.0,
+     "m3/h"
+    ],
+    "exhaust_mass_flow_kg_h": [
+     3600.0,
+     "kg/h"
+    ],
+    "exhaust_T_C": [
+     356.0,
+     "degC"
+    ],
+    "exhaust_T_location": "turbine_outlet",
+    "exhaust_heat_kW": [
+     178.0,
+     "kW"
+    ],
+    "dry_mass_kg": [
+     9500.0,
+     "kg"
+    ],
+    "emissions": "IMO Tier II",
+    "source_id": "S1",
+    "data_quality": "rated_point_published",
+    "notes": "heat content to 190 degC; dry mass is the complete GenSet; displacement computed from 160x240 mm; part-load and SFOC tables exist in the guide but were not extracted"
+   },
+   "derived": {
+    "rating_kW": 500.0,
+    "sfoc_g_kWh": 195.0,
+    "sfoc_basis": "ASSUMED",
+    "m_fuel_kg_h": 97.5,
+    "exhaust_mass_flow_kg_h": 3600,
+    "exhaust_basis": "published",
+    "excess_air_ratio": 2.469,
+    "y_CO2_wet_pct": 5.61,
+    "y_H2O_wet_pct": 6.11,
+    "y_O2_wet_pct": 12.05,
+    "y_N2_wet_pct": 76.22,
+    "closure_exh_over_air_plus_fuel": 0.947
+   },
+   "sources": [
+    {
+     "source_id": "S1",
+     "publisher": "MAN Energy Solutions (Everllence)",
+     "title": "L16/24 Project Guide - Marine; Four-stroke GenSet compliant with IMO Tier II",
+     "doc_type": "project_guide",
+     "doc_date": "2019-03-22 (list of capacities D 10 05 0 dated 2017-03-15)",
+     "url": "https://www.man-es.com/applications/projectguides/4stroke/manualcontent/PG_M-II_L1624.pdf",
+     "accessed": "2026-09-25",
+     "contains": "capacities at rated load for 5L-9L at 1000/1200 rpm; SFOC tables in section B 11 01 0 not extracted"
+    }
+   ]
+  },
+  {
+   "engine_id": "MAN_5L1624_1000",
+   "published": {
+    "engine_id": "MAN_5L1624_1000",
+    "manufacturer": "MAN Energy Solutions",
+    "model": "5L16/24",
+    "speed_class": "medium_speed",
+    "application": "auxiliary_genset",
+    "cylinders": "5",
+    "displacement_L": [
+     24.1,
+     "L"
+    ],
+    "rating_kW": [
+     450.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     1000.0,
+     "rpm"
+    ],
+    "duty_rating": "genset_MCR",
+    "operation_profile": "continuous",
+    "exhaust_mass_flow_kg_h": [
+     3100.0,
+     "kg/h"
+    ],
+    "exhaust_T_C": [
+     375.0,
+     "degC"
+    ],
+    "exhaust_T_location": "turbine_outlet",
+    "dry_mass_kg": [
+     9500.0,
+     "kg"
+    ],
+    "emissions": "IMO Tier II",
+    "source_id": "S1",
+    "data_quality": "rated_point_published",
+    "notes": "displacement computed from 160x240 mm"
+   },
+   "derived": {
+    "rating_kW": 450.0,
+    "sfoc_g_kWh": 195.0,
+    "sfoc_basis": "ASSUMED",
+    "m_fuel_kg_h": 87.8,
+    "exhaust_mass_flow_kg_h": 3100,
+    "exhaust_basis": "published",
+    "excess_air_ratio": 2.359,
+    "y_CO2_wet_pct": 5.87,
+    "y_H2O_wet_pct": 6.34,
+    "y_O2_wet_pct": 11.66,
+    "y_N2_wet_pct": 76.13
+   },
+   "sources": [
+    {
+     "source_id": "S1",
+     "publisher": "MAN Energy Solutions (Everllence)",
+     "title": "L16/24 Project Guide - Marine; Four-stroke GenSet compliant with IMO Tier II",
+     "doc_type": "project_guide",
+     "doc_date": "2019-03-22 (list of capacities D 10 05 0 dated 2017-03-15)",
+     "url": "https://www.man-es.com/applications/projectguides/4stroke/manualcontent/PG_M-II_L1624.pdf",
+     "accessed": "2026-09-25",
+     "contains": "capacities at rated load for 5L-9L at 1000/1200 rpm; SFOC tables in section B 11 01 0 not extracted"
+    }
+   ]
+  },
+  {
+   "engine_id": "MAN_D2676LE425",
+   "published": {
+    "engine_id": "MAN_D2676LE425",
+    "manufacturer": "MAN Truck & Bus",
+    "model": "D2676 LE425",
+    "speed_class": "high_speed",
+    "application": "main_propulsion",
+    "cylinders": "6",
+    "displacement_L": [
+     12.42,
+     "L"
+    ],
+    "rating_kW": [
+     478.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     2100.0,
+     "rpm"
+    ],
+    "duty_rating": "medium_duty",
+    "operation_profile": "up to 3000 h/y; max 50 % of time at full load; average load < 70 %",
+    "sfoc_rated_g_kWh": [
+     224.0,
+     "g/kWh"
+    ],
+    "sfoc_min_g_kWh": [
+     205.0,
+     "g/kWh"
+    ],
+    "fuel_rate_L_h": [
+     127.0,
+     "L/h"
+    ],
+    "intake_air_m3_h": [
+     2190.0,
+     "m3/h"
+    ],
+    "exhaust_mass_flow_kg_h": [
+     2540.0,
+     "kg/h"
+    ],
+    "exhaust_volume_flow_m3_h": [
+     6350.0,
+     "m3/h"
+    ],
+    "exhaust_T_C": [
+     585.0,
+     "degC"
+    ],
+    "exhaust_T_location": "not_stated",
+    "exhaust_heat_kW": [
+     420.0,
+     "kW"
+    ],
+    "dry_mass_kg": [
+     1215.0,
+     "kg"
+    ],
+    "emissions": "IMO Tier II; EPA Tier 3 commercial; RCD 2013/53/EC",
+    "source_id": "S2",
+    "data_quality": "rated_point_published",
+    "notes": "rating printed as 478 kW (650 PS): checked against torque 2174 Nm x 2100 rpm and 224 g/kWh x 478 kW = 127 L/h; sfoc_min is on the propeller curve (load not stated); 585 degC is high for turbine outlet - verify location"
+   },
+   "derived": {
+    "rating_kW": 478.0,
+    "sfoc_g_kWh": 224.0,
+    "sfoc_basis": "published",
+    "m_fuel_kg_h": 107.1,
+    "exhaust_mass_flow_kg_h": 2540,
+    "exhaust_basis": "published",
+    "excess_air_ratio": 1.562,
+    "y_CO2_wet_pct": 8.74,
+    "y_H2O_wet_pct": 8.98,
+    "y_O2_wet_pct": 7.18,
+    "y_N2_wet_pct": 75.09,
+    "closure_exh_over_air_plus_fuel": 0.953,
+    "vol_check_published_over_implied": 1.023
+   },
+   "sources": [
+    {
+     "source_id": "S2",
+     "publisher": "MAN Truck & Bus / Nanni Industries",
+     "title": "Technical data sheet Marine diesel engine D2676LE425",
+     "doc_type": "data_sheet",
+     "doc_date": "2017-01-26 (version 1)",
+     "url": "https://nannienergy.com/wp-content/uploads/2023/08/D2676-LE425.pdf",
+     "accessed": "2026-09-25",
+     "contains": "rated-point exhaust and fuel; heat balance; dimensions"
+    }
+   ]
+  },
+  {
+   "engine_id": "MAN_D2676LE451",
+   "published": {
+    "engine_id": "MAN_D2676LE451",
+    "manufacturer": "MAN Truck & Bus",
+    "model": "D2676 LE451",
+    "speed_class": "high_speed",
+    "application": "main_propulsion",
+    "cylinders": "6",
+    "displacement_L": [
+     12.42,
+     "L"
+    ],
+    "rating_kW": [
+     210.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     1800.0,
+     "rpm"
+    ],
+    "duty_rating": "continuous_unlimited",
+    "operation_profile": "unlimited h/y at up to 100 % of time at full load",
+    "sfoc_rated_g_kWh": [
+     213.0,
+     "g/kWh"
+    ],
+    "sfoc_min_g_kWh": [
+     209.0,
+     "g/kWh"
+    ],
+    "fuel_rate_L_h": [
+     53.0,
+     "L/h"
+    ],
+    "intake_air_m3_h": [
+     1210.0,
+     "m3/h"
+    ],
+    "exhaust_mass_flow_kg_h": [
+     1390.0,
+     "kg/h"
+    ],
+    "exhaust_volume_flow_m3_h": [
+     2500.0,
+     "m3/h"
+    ],
+    "exhaust_T_C": [
+     345.0,
+     "degC"
+    ],
+    "exhaust_T_location": "not_stated",
+    "exhaust_heat_kW": [
+     130.0,
+     "kW"
+    ],
+    "dry_mass_kg": [
+     1215.0,
+     "kg"
+    ],
+    "emissions": "IMO Tier II; 97/68/EC",
+    "source_id": "S3",
+    "data_quality": "rated_point_published",
+    "notes": "rating 210 kW (286 PS) checked against 213 g/kWh x 210 kW = 53 L/h; kept as the continuous-duty rating of the same block"
+   },
+   "derived": {
+    "rating_kW": 210.0,
+    "sfoc_g_kWh": 213.0,
+    "sfoc_basis": "published",
+    "m_fuel_kg_h": 44.7,
+    "exhaust_mass_flow_kg_h": 1390,
+    "exhaust_basis": "published",
+    "excess_air_ratio": 2.067,
+    "y_CO2_wet_pct": 6.67,
+    "y_H2O_wet_pct": 7.08,
+    "y_O2_wet_pct": 10.41,
+    "y_N2_wet_pct": 75.84,
+    "closure_exh_over_air_plus_fuel": 0.953,
+    "vol_check_published_over_implied": 1.021
+   },
+   "sources": [
+    {
+     "source_id": "S3",
+     "publisher": "MAN Truck & Bus / Nanni Industries",
+     "title": "Technical data sheet Marine diesel engine D2676LE451",
+     "doc_type": "data_sheet",
+     "doc_date": "2017-01-26 (version 1)",
+     "url": "https://nannienergy.com/wp-content/uploads/2023/08/D2676-LE451.pdf",
+     "accessed": "2026-09-25",
+     "contains": "rated-point exhaust and fuel; heat balance; dimensions"
+    }
+   ]
+  },
+  {
+   "engine_id": "CAT_C18_A_447",
+   "published": {
+    "engine_id": "CAT_C18_A_447",
+    "manufacturer": "Caterpillar",
+    "model": "C18 ACERT DITA-SCAC",
+    "speed_class": "high_speed",
+    "application": "main_propulsion",
+    "cylinders": "6",
+    "displacement_L": [
+     18.1,
+     "L"
+    ],
+    "rating_kW": [
+     447.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     1800.0,
+     "rpm"
+    ],
+    "duty_rating": "A_rating_unrestricted_continuous",
+    "operation_profile": "unrestricted continuous",
+    "fuel_rate_L_h": [
+     140.0,
+     "L/h"
+    ],
+    "intake_air_m3_h": [
+     2166.0,
+     "m3/h"
+    ],
+    "exhaust_volume_flow_m3_h": [
+     3810.0,
+     "m3/h"
+    ],
+    "exhaust_T_C": [
+     394.1,
+     "degC"
+    ],
+    "exhaust_T_location": "stack",
+    "dry_mass_kg": "1539-1861",
+    "emissions": "IMO Tier II; EU Stage IIIA IWW; CCNR II",
+    "source_id": "S4",
+    "data_quality": "rated_point_published_at_max_limits",
+    "notes": "data published at maximum limits (not nominal); 140 L/h implies ~263 g/kWh at 0.84 kg/L (implausibly high - treat as a limit); published exhaust volume is inconsistent with intake air + fuel (see derived.csv); displacement 18.1 L from Cat catalogue (not in this sheet)"
+   },
+   "derived": {
+    "rating_kW": 447.0,
+    "sfoc_g_kWh": 263.1,
+    "sfoc_basis": "from fuel_rate x RHO_FUEL",
+    "m_fuel_kg_h": 117.6,
+    "exhaust_mass_flow_kg_h": 2648,
+    "exhaust_basis": "intake air + fuel",
+    "excess_air_ratio": 1.479,
+    "y_CO2_wet_pct": 9.21,
+    "y_H2O_wet_pct": 9.41,
+    "y_O2_wet_pct": 6.45,
+    "y_N2_wet_pct": 74.92,
+    "closure_exh_over_air_plus_fuel": 1.0,
+    "vol_check_published_over_implied": 0.757
+   },
+   "sources": [
+    {
+     "source_id": "S4",
+     "publisher": "Caterpillar / Pon (Zeppelin) Cat",
+     "title": "Cat C18 ACERT DITA-SCAC Marine Propulsion Engine 447 bkW A-Rating (DDS)",
+     "doc_type": "dealer_data_sheet",
+     "doc_date": "2015-07-13 (EM0075-06; FBC C18MW19)",
+     "url": "https://www.zeppelin-cat.com/application/files/8415/8469/8212/0-DDS-C18A-MP3-10007.pdf",
+     "accessed": "2026-09-25",
+     "contains": "rated point published at maximum limits"
+    }
+   ]
+  },
+  {
+   "engine_id": "SCANIA_DI16091M_1500",
+   "published": {
+    "engine_id": "SCANIA_DI16091M_1500",
+    "manufacturer": "Scania",
+    "model": "DI16 091M",
+    "speed_class": "high_speed",
+    "application": "marine_genset_or_propulsion",
+    "cylinders": "8",
+    "displacement_L": [
+     16.4,
+     "L"
+    ],
+    "rating_kW": [
+     480.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     1500.0,
+     "rpm"
+    ],
+    "duty_rating": "PRP_prime_power",
+    "operation_profile": "continuous operation at varying load",
+    "sfoc_rated_g_kWh": [
+     203.0,
+     "g/kWh"
+    ],
+    "sfoc_min_g_kWh": [
+     199.0,
+     "g/kWh"
+    ],
+    "sfoc_75pct_g_kWh": [
+     199.0,
+     "g/kWh"
+    ],
+    "sfoc_50pct_g_kWh": [
+     201.0,
+     "g/kWh"
+    ],
+    "dry_mass_kg": [
+     1670.0,
+     "kg"
+    ],
+    "emissions": "IMO Tier III (SCR); IMO Tier II",
+    "source_id": "S5",
+    "data_quality": "sfoc_only",
+    "notes": "heat to coolant 359 kW; urea 16 g/kWh; mass 1600 kg keel-cooled"
+   },
+   "derived": {
+    "rating_kW": 480.0,
+    "sfoc_g_kWh": 203.0,
+    "sfoc_basis": "published",
+    "m_fuel_kg_h": 97.4
+   },
+   "sources": [
+    {
+     "source_id": "S5",
+     "publisher": "Scania CV AB",
+     "title": "DI16 091M 480-596 kW (SCR) marine engine specification",
+     "doc_type": "spec_sheet",
+     "doc_date": "edition 02 (undated)",
+     "url": "https://www.scania.com/content/dam/scanianoe/market/master/products-and-services/engines/pdf/specs/marine/DI16091M_480-596kW_SCR.pdf",
+     "accessed": "2026-09-25",
+     "contains": "SFOC at full/3-4/1-2 load; heat to coolant; urea; no exhaust flow"
+    }
+   ]
+  },
+  {
+   "engine_id": "SCANIA_DI16091M_1800",
+   "published": {
+    "engine_id": "SCANIA_DI16091M_1800",
+    "manufacturer": "Scania",
+    "model": "DI16 091M",
+    "speed_class": "high_speed",
+    "application": "marine_genset_or_propulsion",
+    "cylinders": "8",
+    "displacement_L": [
+     16.4,
+     "L"
+    ],
+    "rating_kW": [
+     596.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     1800.0,
+     "rpm"
+    ],
+    "duty_rating": "PRP_prime_power",
+    "operation_profile": "continuous operation at varying load",
+    "sfoc_rated_g_kWh": [
+     210.0,
+     "g/kWh"
+    ],
+    "sfoc_min_g_kWh": [
+     203.0,
+     "g/kWh"
+    ],
+    "sfoc_75pct_g_kWh": [
+     203.0,
+     "g/kWh"
+    ],
+    "sfoc_50pct_g_kWh": [
+     206.0,
+     "g/kWh"
+    ],
+    "dry_mass_kg": [
+     1670.0,
+     "kg"
+    ],
+    "emissions": "IMO Tier III (SCR); IMO Tier II",
+    "source_id": "S5",
+    "data_quality": "sfoc_only",
+    "notes": "heat to coolant 457 kW; urea 15 g/kWh"
+   },
+   "derived": {
+    "rating_kW": 596.0,
+    "sfoc_g_kWh": 210.0,
+    "sfoc_basis": "published",
+    "m_fuel_kg_h": 125.2
+   },
+   "sources": [
+    {
+     "source_id": "S5",
+     "publisher": "Scania CV AB",
+     "title": "DI16 091M 480-596 kW (SCR) marine engine specification",
+     "doc_type": "spec_sheet",
+     "doc_date": "edition 02 (undated)",
+     "url": "https://www.scania.com/content/dam/scanianoe/market/master/products-and-services/engines/pdf/specs/marine/DI16091M_480-596kW_SCR.pdf",
+     "accessed": "2026-09-25",
+     "contains": "SFOC at full/3-4/1-2 load; heat to coolant; urea; no exhaust flow"
+    }
+   ]
+  },
+  {
+   "engine_id": "CUMMINS_QSK19M_492",
+   "published": {
+    "engine_id": "CUMMINS_QSK19M_492",
+    "manufacturer": "Cummins",
+    "model": "QSK19-M",
+    "speed_class": "high_speed",
+    "application": "main_propulsion",
+    "cylinders": "6",
+    "displacement_L": [
+     18.9,
+     "L"
+    ],
+    "rating_kW": [
+     492.0,
+     "kW"
+    ],
+    "speed_rpm": [
+     1800.0,
+     "rpm"
+    ],
+    "duty_rating": "continuous",
+    "operation_profile": "continuous",
+    "dry_mass_kg": [
+     2189.0,
+     "kg"
+    ],
+    "emissions": "IMO Tier III (aftertreatment +49 kg)",
+    "source_id": "S6;S7",
+    "data_quality": "ratings_only",
+    "notes": "fuel and exhaust listed as TBA on the public sheet; request the FR performance curve from a distributor"
+   },
+   "derived": {
+    "rating_kW": 492.0
+   },
+   "sources": [
+    {
+     "source_id": "S6",
+     "publisher": "Cummins Inc.",
+     "title": "QSK19 IMO III Marine Spec Sheet (5600414)",
+     "doc_type": "spec_sheet",
+     "doc_date": "undated",
+     "url": "https://mart.cummins.com/imagelibrary/data/assetfiles/0060799.pdf",
+     "accessed": "2026-09-25",
+     "contains": "ratings; dimensions; fuel/exhaust listed TBA"
+    },
+    {
+     "source_id": "S7",
+     "publisher": "Cummins Inc. (via machinery.fi)",
+     "title": "QSK19 IMO Tier II and EPA Tier 3 certified ratings spec sheet",
+     "doc_type": "spec_sheet",
+     "doc_date": "undated",
+     "url": "https://machinery.fi/wp-content/uploads/qsk19.pdf",
+     "accessed": "2026-09-25",
+     "contains": "ratings; dimensions; no fuel/exhaust"
+    }
+   ]
+  }
+ ]
+}
