@@ -41,9 +41,13 @@ swept up. The consequence is that the SPECIATION should be read as approximate
 even at loadings where the CO2 partial pressure fits well. Do not present
 computed species concentrations as though they were measured.
 
-Validated against measurement. The offsets are calibrated against another
-MODEL -- the IDAES MEA property package -- and agreement with it is
-consistency, not truth. See ``validation/datasets.md`` D1.
+Exact where it matters most. Since 0.7 the offsets are calibrated against
+MEASURED p*_CO2 (Aronu et al. 2011; Jou et al. 1995; datasets D4-D5), but two
+offsets on ideal activities leave the lean absorber end about 20 % low in p*
+and a bias with solvent strength (-0.36 in ln p* at 15 wt%, +0.25 at 45 wt%);
+the fit is for 30 wt%. From 0.4 to 0.6 the target was the IDAES model surface
+D1, which turned out to carry the same bias as the model did
+(docs/theory.md 6.9).
 
 Release 0.4 changed the calibration
 -----------------------------------
@@ -78,7 +82,8 @@ E64  Physical solubility of CO2 in the amine solution via the N2O analogy.
 E65  Diffusivity of CO2 in water, Versteeg & van Swaaij (1988), with the
      modified Stokes-Einstein correction to solution viscosity. For release 0.3.
 E66  Second-order kinetics of CO2 with MEA, Hikita et al. (1977). For 0.3.
-E67  The calibrated ln K offsets and their temperature dependence. [0.4]
+E67  The calibrated ln K offsets and their temperature dependence. [0.4;
+     refitted to measured data in 0.7]
 """
 
 from __future__ import annotations
@@ -99,10 +104,11 @@ _DATA = Path(__file__).resolve().parents[1] / "data" / "mea_chemistry.json"
 #: Species carried by the speciation solve, in solver order.
 SPECIES = ("CO2", "HCO3", "CO3", "MEA", "MEAH", "MEACOO", "H3O", "OH")
 
-#: Still True after the release 0.4 recalibration, for one reason only: the
-#: calibration target is another MODEL (the IDAES MEA property package), not
-#: measurement. The structure, the published constants and the predicted heat
-#: of absorption are not provisional. See validation/datasets.md D1.
+#: Still True after the 0.7 recalibration to MEASURED p*_CO2, for a different
+#: reason than in 0.4-0.6 (when the target was the IDAES model surface): two
+#: offsets on an ideal-activity network leave p* about 20 % low at the lean
+#: absorber end, and the heat of absorption it predicts is ~16 kJ/mol low at
+#: 120 degC. See docs/theory.md 6.9 and validation/datasets.md D4-D6.
 IS_PROVISIONAL = True
 
 
@@ -531,25 +537,63 @@ def k2_mea(T: float) -> float:
 # --------------------------------------------------------------------------
 # calibration utilities
 # --------------------------------------------------------------------------
-def calibration_target() -> list[dict]:
+#: The two calibration targets E67 can be fitted to [0.7]. "measured" is the
+#: default since 0.7; "idaes" is the model surface D1 used in 0.4-0.6.
+CALIBRATION_TARGETS = ("measured", "idaes")
+
+
+def calibration_target(source: str | None = None) -> list[dict]:
     """The VLE points the offsets are fitted to.
 
-    Loaded from ``validation/data/idaes_mea_vle.json``, which is produced by
-    ``validation/reference/extract_idaes_vle.py`` and committed, so the fit is
-    reproducible without IDAES installed. Raises if the file is missing rather
-    than silently falling back to something else.
+    ``source`` is ``"measured"`` or ``"idaes"``; by default, the target the
+    stored calibration was fitted to (``calibration._target`` in the data
+    file), so that ``fit_offsets()`` reproduces the stored numbers.
+
+    * ``"measured"`` (0.7): the p*_CO2 MEASUREMENTS of Aronu et al. (2011) and
+      Jou et al. (1995), ``validation/data/measured_mea_vle.csv``, restricted by
+      ``calibration._target_selection``. Rows whose p_CO2 is the source
+      authors' model output are not in that column and cannot be selected.
+    * ``"idaes"`` (0.4-0.6): ``validation/data/idaes_mea_vle.json``, produced by
+      ``validation/reference/extract_idaes_vle.py`` -- a MODEL surface.
+
+    Both files are committed, so the fit is reproducible offline. Raises if a
+    file is missing rather than silently falling back to the other.
     """
-    path = (
-        Path(__file__).resolve().parents[3]
-        / "validation" / "data" / "idaes_mea_vle.json"
-    )
+    cal = chemistry()["calibration"]
+    if source is None:
+        source = "measured" if cal["_target"] == "MEASURED_VLE" else "idaes"
+    if source not in CALIBRATION_TARGETS:
+        raise ValueError(f"calibration target {source!r}; use one of {CALIBRATION_TARGETS}")
+    base = Path(__file__).resolve().parents[3] / "validation" / "data"
+    if source == "idaes":
+        path = base / "idaes_mea_vle.json"
+        if not path.exists():
+            raise FileNotFoundError(
+                f"calibration target not found at {path}; regenerate it with "
+                f"validation/reference/extract_idaes_vle.py (needs IDAES)"
+            )
+        with open(path, "r", encoding="utf-8") as fh:
+            return json.load(fh)["points"]
+
+    import csv
+
+    path = base / "measured_mea_vle.csv"
     if not path.exists():
-        raise FileNotFoundError(
-            f"calibration target not found at {path}; regenerate it with "
-            f"validation/reference/extract_idaes_vle.py (needs IDAES)"
-        )
-    with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)["points"]
+        raise FileNotFoundError(f"calibration target not found at {path}")
+    sel = cal["_target_selection"]
+    out = []
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["measured"] != "p_co2" or r["source_id"] not in sel["sources"]:
+                continue
+            w, a = float(r["w_mea"]), float(r["loading"])
+            if not (sel["w_mea"][0] - 1e-9 <= w <= sel["w_mea"][1] + 1e-9
+                    and sel["loading"][0] <= a <= sel["loading"][1]):
+                continue
+            out.append({"T_K": float(r["T_C"]) + 273.15, "w_mea": w, "loading": a,
+                        "p_co2_Pa": 1e3 * float(r["p_co2_kPa"]),
+                        "source": r["source_id"]})
+    return out
 
 
 def _offsets_from_params(p: np.ndarray, T: float, t_ref: float) -> tuple[float, float]:
@@ -667,7 +711,7 @@ def model_info() -> dict:
         "d_ln_K_mea_protonation": cal["d_ln_K_mea_protonation"],
         "d_ln_K_at_reference_T": {"carbamate": d_carb, "protonation": d_prot},
         "calibration_target": cal["_target"],
-        "calibration_target_is_experimental": False,
+        "calibration_target_is_experimental": cal["_target"] == "MEASURED_VLE",
         "fit_domain": cal["_fit_domain"],
         "fit_quality": cal["_fit_quality"],
     }

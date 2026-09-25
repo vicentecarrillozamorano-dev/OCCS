@@ -163,7 +163,9 @@ def report(res: ChainResult, case_name: str = "",
         L.append(f"  lean cooler duty        "
                  f"{lp.lean_cooler_duty / 1e3:9.0f} kW")
         L.append(f"  dH_abs at mean loading  "
-                 f"{lp.dh_absorption / 1e3:9.1f} kJ/mol")
+                 f"{lp.dh_absorption / 1e3:9.1f} kJ/mol   ("
+                 + ("E68, calorimetry" if lp.dh_source == "calorimetric"
+                    else "E63, Gibbs-Helmholtz") + ")")
         L.append(f"  coupling iterations     {res.loop_iterations:9d}")
 
     L.append(_h("5. Storage and voyage  (E50-E54)").rstrip())

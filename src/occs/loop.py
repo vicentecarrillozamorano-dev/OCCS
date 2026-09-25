@@ -69,7 +69,9 @@ E70  Reboiler equilibrium:  p_CO2,reb = P_strip - p_H2O(T_reb); lean loading is
 E71  Cross exchanger: net sensible duty = m_L cp dT_approach.
 E72  Overhead water-to-CO2 ratio from the partial pressures at the stripper top.
 E73  Reboiler duty as the sum of sensible, desorption, stripping-steam and
-     reflux-reheating terms.
+     reflux-reheating terms. The heat of desorption is the calorimetric E68
+     by default from 0.7, or the Gibbs-Helmholtz E63 prediction on request
+     (``StripperSpec.dh_desorption``).
 E74  Specific reboiler duty, q = Q_reb / m_CO2 -- the number the literature
      quotes in GJ per tonne, and now a prediction.
 E75  Condenser duty: latent heat of the overhead water plus the sensible heat
@@ -93,7 +95,14 @@ from dataclasses import dataclass, field
 
 from .conditioning import dhvap_h2o
 from .constants import MW
-from .properties import gas, mea_speciation, vle
+from .properties import gas, mea_calorimetry, mea_speciation, vle
+
+#: Where the heat of desorption in E73 comes from [0.7]
+DH_DESORPTION_SOURCES = ("calorimetric", "gibbs_helmholtz")
+
+#: How far above the calorimetric data E68 may be used, with a warning, K.
+#: At 5 K the quadratic adds ~1.8 kJ/mol, half the fit's residual error.
+E68_T_MARGIN = 5.0
 
 #: Liquid water heat capacity near 60-100 degC, J/(mol K). NIST WebBook
 #: (75.3 at 298 K, 75.9 at 373 K); the mean is used for reflux reheating.
@@ -114,10 +123,18 @@ class StripperSpec:
     reboiler_efficiency: float = 1.0     # heat actually delivered to the liquid
     vle_model: str | None = None
     T_lean_in: float = 313.15            # K, solvent temperature into the absorber
+    #: heat of desorption in E73: "calorimetric" (E68, Kim & Svendsen 2007) or
+    #: "gibbs_helmholtz" (E63, predicted by the VLE; the behaviour through 0.6)
+    dh_desorption: str = "calorimetric"
 
     def __post_init__(self) -> None:
         if self.T_reboiler <= self.T_condenser:
             raise ValueError("reboiler must be hotter than the condenser")
+        if self.dh_desorption not in DH_DESORPTION_SOURCES:
+            raise ValueError(
+                f"dh_desorption = {self.dh_desorption!r}; use one of "
+                f"{', '.join(DH_DESORPTION_SOURCES)}"
+            )
         if self.cross_exchanger_approach <= 0.0:
             raise ValueError("cross-exchanger approach must be positive")
 
@@ -138,6 +155,7 @@ class LoopResult:
     steam_rate: float                 # kg/s of stripping steam raised
     dh_absorption: float              # J/mol, at the stripper mean loading
     warnings: list[str] = field(default_factory=list)
+    dh_source: str = "calorimetric"   # which heat E73 used [0.7]
 
     @property
     def specific_duty_gj_per_t(self) -> float:
@@ -240,10 +258,30 @@ def solve_loop(
 
     # --- heat of desorption at the stripper mean loading -------------------
     alpha_mean = 0.5 * (rich_loading + lean)
-    dh_abs = vle.dh_absorption(
-        alpha_mean, spec.T_reboiler, spec.mea_mass_fraction,
-        model=spec.vle_model,
-    )
+    if spec.dh_desorption == "calorimetric":
+        # E68: measured. Through 0.6 the E63 prediction was used here, which
+        # is ~14 kJ/mol low at 120 degC (docs/theory.md 6.9)
+        t_hi = mea_calorimetry.validity()["T_K"][1]
+        if t_hi < spec.T_reboiler <= t_hi + E68_T_MARGIN:
+            # real reboilers run at 120-125 degC and the data end at 120; a
+            # few kelvin of the quadratic is allowed, and said so
+            dh_abs = mea_calorimetry.dh_absorption(
+                alpha_mean, spec.T_reboiler, spec.mea_mass_fraction, strict=False
+            )
+            warnings.append(
+                f"heat of desorption (E68) extrapolated "
+                f"{spec.T_reboiler - t_hi:.1f} K above the calorimetric data "
+                f"(Kim & Svendsen 2007 end at {t_hi - 273.15:.0f} degC)"
+            )
+        else:
+            dh_abs = mea_calorimetry.dh_absorption(
+                alpha_mean, spec.T_reboiler, spec.mea_mass_fraction
+            )
+    else:
+        dh_abs = vle.dh_absorption(
+            alpha_mean, spec.T_reboiler, spec.mea_mass_fraction,
+            model=spec.vle_model,
+        )
 
     # --- the three duty terms (E73) ----------------------------------------
     sensible = solvent_mass_flow * spec.cp_solvent * spec.cross_exchanger_approach
@@ -288,6 +326,7 @@ def solve_loop(
         steam_rate=n_h2o * MW["H2O"],
         dh_absorption=dh_abs,
         warnings=warnings,
+        dh_source=spec.dh_desorption,
     )
 
     q = res.specific_duty_gj_per_t

@@ -1,5 +1,93 @@
 # Changelog
 
+## 0.7.0 (in progress) — the VLE against measurement (25 September 2026)
+
+### Why
+
+Through 0.6 the equilibrium was calibrated to the IDAES model surface D1, and
+the only external check of it was that same package's column — a circularity
+`validation/datasets.md` had flagged since 0.4. The first comparison against
+**measured** data (verification cases V1, V2, V8) showed the circularity was
+hiding real errors, and that the 0.6 reboiler duty was close to plant data
+partly by cancellation. See `docs/theory.md` §6.9.
+
+### Added
+
+* **Measured datasets D4–D7**, transcribed with source and measured/modelled
+  status on every row: CO₂ solubility of Aronu et al. (2011, with the 2012
+  corrigendum) and Jou et al. (1995) in `validation/data/measured_mea_vle.csv`;
+  the calorimetry of Kim & Svendsen (2007) in `measured_mea_dh_abs.csv`; the
+  TCM 2015 MEA baseline (Faramarzi et al. 2017) in
+  `validation/tcm_loop_comparison.py`.
+* **E68 — calorimetric heat of absorption** (`occs.properties.mea_calorimetry`):
+  `ΔH(T) = 83.15 + 12.80 t + 12.68 t²` kJ/mol, `t = (T − 313.15)/80`, fitted to
+  the plateau branch of Kim & Svendsen; residual 3.8 kJ/mol; strict validity
+  313–393 K, loading 0.04–0.44, 30 wt %.
+* **`stripper.dh_desorption`** case option: `"calorimetric"` (E68, default) or
+  `"gibbs_helmholtz"` (E63, the 0.6 behaviour). Reported in the loop section of
+  every report and in the defaults list when not given. Up to 5 K above the
+  data (real sumps run at 121–125 °C) E68 is extrapolated with a warning.
+* `calibration_target("measured" | "idaes")`: the IDAES target stays selectable.
+* `validation/measured_vle_comparison.py`, `validation/tcm_loop_comparison.py`
+  and their records; `tests/test_measured_vle.py`, `tests/test_tcm_loop.py`.
+* `validation/verification_matrix.md`, `docs/PLAN_0.7_mientras_cliente.md`,
+  `docs/data_request_client.md`.
+
+### Changed
+
+* **E67 refitted to measured p\*** (51 points, 30 wt %, 40–120 °C). By region
+  over all 145 measured points: rich absorber end +0.39 → −0.03 in ln p\*;
+  lean end −0.29 → −0.21 (structural for two offsets on ideal activities, and
+  pinned in a test); 15 and 45 wt % carry a bias of −0.36 / +0.25.
+* **The screening VLE is re-anchored** to the 22 measured 40 °C, 30 wt % points,
+  so it stays comparable with the speciation model.
+* **The reboiler heat of desorption is E68 by default.** E63 is 14–16 kJ/mol
+  low at 120 °C (90 vs ~109 kJ/mol at the stripper loading).
+
+### Results
+
+| | 0.6 | 0.7 |
+|---|---|---|
+| reference ship, absorber net reduction | 29.3 % | **27.7 %** |
+| reference ship, specific reboiler duty | 4.50 GJ/t | 4.81 GJ/t |
+| reference ship, lean loading (120 °C, 1.9 bar) | 0.240 | 0.229 |
+| 500 kW profile, design 75 %: net reduction | 58.9 % | **56.9 %** |
+| 500 kW profile: packed height | 10.57 m | 10.69 m |
+| 500 kW profile: reboiler heat over 1 000 h | 791 GJ | 837 GJ |
+| MAN D2676 LE425 profile, design 75 %: net | 64.7 % | **62.8 %** |
+| TCM baseline SRD (measured 3.62 GJ/t), default top approach | 4.02 (+11 %) | 4.45 (+23 %) |
+| TCM baseline SRD, measured stripper top | 3.33 (−8 %) | **3.79 (+4.6 %)** |
+
+The two changes pull in opposite directions (the refit alone would have raised
+the reference figure to 30.5 %); the heat of desorption is the larger.
+
+### Fixed
+
+* `tests/test_documentation.py::test_modules_carry_reference_sections` failed
+  on Windows: module paths were compared with backslashes.
+* `tests/test_loop.py::test_stripping_steam_grows_with_reboiler_temperature`
+  stripped a 0.45 rich solvent at 100 °C and 1.9 bar, which the measured VLE
+  (lean ≈ 0.49 there, as Jou et al. measure) shows is impossible; now 0.52.
+* `tests/test_speciation.py`: the claim that the predicted ΔH falling with
+  loading is "the stronger evidence" is withdrawn — the calorimetry is flat to
+  α ≈ 0.5 at 40 °C; the test now checks the plateau and pins the early fall.
+
+### Known limitations
+
+* **The default stripper-top approach (15 K) overstates the stripping steam**:
+  TCM measures 25 K, and with it the duty is within 5 %. Changing the default
+  would move every figure again, so it is left for a decision.
+* E68 covers 30 wt % only, and the loading plateau only to 0.44 at 120 °C.
+* The absorber keeps the E63 heat, which is 4–6 kJ/mol high below α = 0.3.
+* The occs half of `validation/results/oracle_comparison.json` was produced
+  with the 0.6 calibration and is now stale (the record says so, and its fast
+  tests only read it). Regenerating it needs the `[validation]` extra (IDAES,
+  pyomo). With the calibration no longer sharing IDAES lineage, the new gap
+  against the oracle will be an independent check for the first time.
+* README and `docs/PLAN_hacia_1.0.md` §1 still quote the 0.6 figures.
+
+---
+
 ## 0.6.0 — ship-side integration (23 September 2026)
 
 ### Why

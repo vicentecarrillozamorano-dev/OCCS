@@ -125,8 +125,15 @@ def test_overhead_water_ratio_is_physical():
 
 
 def test_stripping_steam_grows_with_reboiler_temperature():
+    # rich 0.52: with the measured VLE (0.7) the lean loading reachable at
+    # 100 degC and 1.9 bar is ~0.49 -- Jou et al. (1995) measure 0.48 at
+    # 1.1 bar of CO2 there -- so a 0.45 rich solvent has nothing to strip.
+    # Through 0.6 the IDAES-fitted VLE let it strip; that was the artefact.
+    # The stripper mean loading is then ~0.50, past the calorimetric plateau
+    # E68 covers; the ratio (E72) does not involve the heat, so use E63.
     ratios = [
-        _solve(_spec(T_reboiler=T)).overhead_water_ratio
+        _solve(_spec(T_reboiler=T, dh_desorption="gibbs_helmholtz"),
+               rich=0.52).overhead_water_ratio
         for T in (373.15, 383.15, 393.15)
     ]
     assert ratios == sorted(ratios)

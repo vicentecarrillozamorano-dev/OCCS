@@ -49,7 +49,7 @@ schema and re-run `mea_speciation.fit_offsets()`.
 |---|---|---|
 | C1 | Monotonicity of p\* in loading and in temperature, at every mass fraction | passes at all 243 points (`_sanity_problems` empty). Loading 0.05 was **excluded** for exactly this reason: the IDAES solve is degenerate there and returns p\* non-monotone in T, and 1.8 × 10⁻¹⁵ Pa at 40 wt % / 40 °C. |
 | C2 | Ma'mun et al. (2005), 30 wt % MEA at 120 °C: a CO₂ partial pressure of 100 kPa corresponds to a loading of 0.40 (**measured**) | the surface gives **0.374** (log-interpolated between its 0.35 and 0.40 points) and the calibrated occs model 0.371 — about **7 % low in loading**. *Corrected in 0.5: release 0.4 stated 0.385 and "under 4 %", which the committed data do not support.* |
-| C3 | Heat of absorption, an independent quantity *not* fitted: the calibrated model predicts it by Gibbs–Helmholtz | 82–85 kJ/mol at low loading, inside the 82–90 kJ/mol calorimetric band; falls to ≈ 62 kJ/mol at α = 0.5, marginally below the 65–80 kJ/mol band there |
+| C3 | Heat of absorption, an independent quantity *not* fitted: the calibrated model predicts it by Gibbs–Helmholtz | 82–85 kJ/mol at low loading, inside the 82–90 kJ/mol calorimetric band; falls to ≈ 62 kJ/mol at α = 0.5, marginally below the 65–80 kJ/mol band there. *(Sep 2026: true at 40 °C only. Against Kim & Svendsen (2007), D6, the prediction is 14 kJ/mol low at 120 °C — see "What D4–D6 showed" below.)* |
 
 C3 is the strongest of the three. The temperature dependence of the calibrated
 offsets directly perturbs the predicted ΔH<sub>abs</sub>, so a fit that bought
@@ -100,12 +100,99 @@ is which.
 
 ---
 
+## D4 — Aronu et al. (2011) CO₂ solubility in 15/30/45 mass % MEA  *(measured)*
+
+| | |
+|---|---|
+| **File** | `validation/data/measured_mea_vle.csv` (`source_id = A2011`) |
+| **Kind** | **Measurement**, transcribed by hand from the tables, using the **corrigendum** (Chem. Eng. Sci. 78 (2012) 246–247) for Tables 3 and 5. |
+| **Content** | 40–80 °C: p\*<sub>CO₂</sub> vs loading from the low-pressure apparatus (15/30/45 wt %, 106 points in the model's validity window). 100–120 °C, 30 wt %: **total pressure** vs loading (17 points). |
+| **Caveat that matters** | In the high-pressure columns (all 100–120 °C data, and the upper part of the 60–80 °C data at 15 and 45 wt %) the paper measures **total pressure**; the p<sub>CO₂</sub> printed next to it is the authors' e-UNIQUAC model. Those values are therefore **not** in the p<sub>CO₂</sub> column of the CSV. occs is compared on total pressure there, with water from Raoult's law on the true water mole fraction — which is itself a model. |
+| **Used for** | Cases V1 (`validation/measured_vle_comparison.py`). **Not** yet used for calibration. |
+
+## D5 — Jou, Mather & Otto (1995) CO₂ solubility in 30 mass % MEA  *(measured)*
+
+| | |
+|---|---|
+| **File** | `validation/data/measured_mea_vle.csv` (`source_id = J1995`) |
+| **Kind** | **Measurement**: p<sub>CO₂</sub> from GC analysis of the vapour (solvent vapour pressure subtracted by Raoult's law), loading by GC or BaCO₃ precipitation (GC used where both are given; the other is in `note`). |
+| **Content** | 40–120 °C, loadings 0.003–0.64, 39 points in the validity window. Rows with α > 0.65 (CO₂ pressures above ~1 MPa) are not transcribed. One 100 °C row (376 kPa, α 0.589) is omitted because it is out of order with its neighbours. |
+| **Transcription** | From an OCR of the scanned table: the total-pressure column is garbled in places and is not used; p<sub>CO₂</sub> and loading were checked against the page. |
+
+## D6 — Kim & Svendsen (2007) differential heat of absorption  *(measured)*
+
+| | |
+|---|---|
+| **File** | `validation/data/measured_mea_dh_abs.csv` |
+| **Kind** | **Measurement**, reaction calorimetry, 30 wt % MEA at 40, 80 and 120 °C, two runs each; stated uncertainty ±2.2 %. The first point of each 120 °C run is excluded, as the authors do. |
+| **Used for** | Case V2: the Gibbs–Helmholtz heat of absorption that occs **predicts** (E63), and which the loop uses for the heat of desorption (E73). |
+
+### What D4–D6 showed (25 Sep 2026, record `validation/results/measured_vle_comparison.json`)
+
+Residuals are ln p<sub>model</sub> − ln p<sub>measured</sub> (positive = occs predicts too much back-pressure).
+
+| Region | stored calibration (fitted to D1) | IDAES surface D1 itself | trial fit to D4–D5 |
+|---|---|---|---|
+| absorber lean (α ≤ 0.25, ≤ 70 °C) | **−0.29** (p\* ~25 % low) | −0.30 | −0.21 |
+| absorber rich (α ≥ 0.30, ≤ 70 °C) | **+0.39** (p\* ~48 % high) | +0.36 | −0.03 |
+| hot (> 70 °C) | −0.06 (median error 44 %) | +0.10 | −0.10 |
+| total pressure, 100–120 °C | +0.24 | — | −0.22 |
+| between the two data sets (Jou − Aronu) | ~0.25 | | |
+
+| ΔH<sub>abs</sub> (model − calorimetry) | stored | trial |
+|---|---|---|
+| 40 °C, α ≤ 0.45 | −1.3 kJ/mol | +3.9 |
+| 40 °C, α 0.45–0.55 | −16.6 | −20.9 |
+| 80 °C, α ≤ 0.45 | −6.5 | −4.8 |
+| 120 °C, α ≤ 0.45 | **−14.0** | −16.5 |
+
+Three conclusions:
+
+1. **The D1 target is biased in the same direction as occs** — p\* low at the lean end, high at the rich end. The circularity described under D2 was hiding a real error, not just making the check weak.
+2. **Refitting the two offsets to measurement removes the rich-end bias but not the lean-end one** (−0.21 remains). That residual is structural: two ln K offsets on an ideal-activity network cannot bend the isotherm enough.
+3. **The heat of absorption is right at 40 °C and too low at stripper temperature**: at the stripper mean loading (α 0.31, 120 °C) occs predicts 90 kJ/mol against ~108 measured. It is used for the heat of desorption in E73, so the **reboiler duty is optimistic** by that amount. The earlier statement that ΔH<sub>abs</sub> sits "inside the calorimetric band" (C3 above) holds only at 40 °C.
+
+Effect on the regression figures (run in memory, nothing stored):
+
+| | stored (0.6) | trial fit | calorimetric ΔH at 120 °C | both |
+|---|---|---|---|---|
+| reference ship, absorber net | 29.3 % | 30.5 % | 27.2 % | 27.8 % |
+| 500 kW profile net, design 75 % | 58.9 % | 61.0 % | 55.7 % | 57.0 % |
+| 500 kW reboiler heat over profile | 791 GJ | 747 GJ | 861 GJ | 835 GJ |
+| lean loading at 120 °C, 1.9 bar | 0.240 | 0.229 | 0.240 | 0.229 |
+
+The two corrections move the result in **opposite directions**, and the heat-of-absorption one is the larger. Adopting the refit alone would make the published figures more optimistic while a larger, known bias points the other way.
+
+**Adopted together in 0.7** (25 Sep 2026): E67 refitted to D4–D5 at 30 wt % and the calorimetric E68 as the default heat of desorption. The final figures differ slightly from the in-memory estimate above because E68 is a fit (108.6 kJ/mol at 120 °C) rather than the round 108 used there: reference ship 27.7 %, 500 kW profile 56.9 %, reboiler heat 837 GJ. See `CHANGELOG.md`.
+
+## D7 — TCM 2015 MEA baseline  *(measured, plant)*
+
+| | |
+|---|---|
+| **Source** | Faramarzi, L., et al. (2017). Results from MEA testing at the CO₂ Technology Centre Mongstad: verification of baseline results in 2015. *Energy Procedia* 114, 1128–1145. Table 12 (period C3-4 process data), Table 5 (SRD, eight periods), Table 7. |
+| **Kind** | **Plant measurement**, 30 wt % MEA, 24 m structured packing, CHP flue gas at **3.7 vol % CO₂** dry — the closest public analogue of marine diesel exhaust at scale. |
+| **Content used** | lean/rich loading 0.20/0.48; lean flow 57 434 kg/h; stripper overhead 0.91 barg and 96.1 °C; sump 121.0 °C; rich to stripper 110.7 °C, lean from stripper 121.3 °C (hot-end approach 10.6 K); reflux 1 227 kg/h; product CO₂ 3 325 kg/h; SRD 3.62 GJ/t (3.58–3.66). Held as constants in `validation/tcm_loop_comparison.py`. |
+| **Used for** | Case V8: the loop duty model (E70–E76) with measured boundary conditions. The absorber axial temperature profile in Table 12 is kept for V7. |
+| **Caveat** | The loadings are plant analyses; `n_MEA (α_rich − α_lean)` gives 3 480 kg/h of CO₂ against 3 325 kg/h of product, a 5 % inconsistency in the source that bounds how precisely the duty can be checked. |
+
+---
+
 ## References
 
 - Aronu, U. E., Gondal, S., Hessen, E. T., Haug-Warberg, T., Hartono, A.,
   Hoff, K. A., Svendsen, H. F. (2011). Solubility of CO₂ in 15, 30, 45 and
   60 mass % MEA from 40 to 120 °C and model representation using the extended
   UNIQUAC framework. *Chemical Engineering Science* 66(24), 6393–6406.
+  Corrigendum: *Chemical Engineering Science* 78 (2012) 246–247.
+- Faramarzi, L., et al. (2017). Results from MEA
+  testing at the CO₂ Technology Centre Mongstad: verification of baseline
+  results in 2015. *Energy Procedia* 114, 1128–1145.
+- Jou, F.-Y., Mather, A. E., Otto, F. D. (1995). The solubility of CO₂ in a
+  30 mass percent monoethanolamine solution. *Canadian Journal of Chemical
+  Engineering* 73(1), 140–147.
+- Kim, I., Svendsen, H. F. (2007). Heat of absorption of carbon dioxide (CO₂)
+  in monoethanolamine (MEA) and 2-(aminoethyl)ethanolamine (AEEA) solutions.
+  *Industrial & Engineering Chemistry Research* 46(17), 5803–5809.
 - Chinen, A. S., Morgan, J. C., Omell, B., Bhattacharyya, D., Tong, C.,
   Miller, D. C. (2018). Development of a rigorous modeling framework for
   solvent-based CO₂ capture. Part 1. *Industrial & Engineering Chemistry

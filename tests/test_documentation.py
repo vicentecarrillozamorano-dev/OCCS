@@ -28,7 +28,9 @@ def code_tags() -> dict[str, set[str]]:
     for path in sorted(SRC.rglob("*.py")):
         found = _tags(path.read_text(encoding="utf-8"))
         if found:
-            out[str(path.relative_to(ROOT))] = found
+            # as_posix: on Windows str() gives backslashes, and the list in
+            # test_modules_carry_reference_sections is written with slashes
+            out[path.relative_to(ROOT).as_posix()] = found
     return out
 
 

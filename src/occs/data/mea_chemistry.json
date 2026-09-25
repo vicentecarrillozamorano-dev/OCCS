@@ -107,19 +107,19 @@
     "_form": "d_ln_K(T) = a + b * (1000/T - 1000/T_ref), T in K, T_ref below. The 1/T term is an ENTHALPY correction to the excess Gibbs energy; a constant offset alone is an entropy/activity correction. Release 0.3 had constant offsets fitted at a single temperature, which is why its stripper-temperature behaviour was an extrapolation.",
     "reference_T_K": 313.15,
     "d_ln_K_carbamate_reversion": {
-      "a": 1.3869,
-      "b": 0.0082
+      "a": 2.1781,
+      "b": -1.3861
     },
     "d_ln_K_mea_protonation": {
-      "a": 0.1049,
-      "b": 0.8545
+      "a": -0.6612,
+      "b": 1.4444
     },
-    "_target": "IDAES_MEA_SOLVENT",
-    "_target_file": "validation/data/idaes_mea_vle.json",
-    "_target_status": "MODEL-TO-MODEL. The target is the liquid property package shipped with IDAES-PSE (idaes.models_extra.column_models.properties.MEA_solvent), whose inherent-reaction equilibrium constants come from Morgan et al. (2015) regressed against the Hilliard (2008) data set, and whose rate-based column has been validated against the NCCC pilot plant. It is NOT experimental data and inherits that regression's uncertainty, which its own authors report as largest at low loading. See validation/datasets.md for the independent checks applied before adopting it.",
-    "_fit_domain": "243 points: mass fraction MEA 0.20 / 0.30 / 0.40, T 313.15-393.15 K in 10 K steps, loading 0.10-0.50 in 0.05 steps.",
-    "_fit_quality": "rms ln-residual 0.0561 (about 5.6 % rms in p*_CO2); worst point 30 % at 40 wt%, 120 degC, loading 0.50. Absorber-relevant corner (loading 0.10-0.25, 40-70 degC) rms 3.1 %.",
-    "_independent_corroboration": "dH_abs is a PREDICTION of this model by Gibbs-Helmholtz and was not fitted. With these offsets it gives 82-85 kJ/mol at low loading, inside the 82-90 kJ/mol calorimetric band, falling to about 62 kJ/mol at a loading of 0.5, slightly below the 65-80 kJ/mol band there. The old provisional calibration gave 87 -> 69 kJ/mol.",
+    "_target": "MEASURED_VLE",
+    "_target_file": "validation/data/measured_mea_vle.csv",
+    "_target_status": "MEASURED since 0.7. p*_CO2 of Aronu et al. (2011, corrigendum 2012) and Jou, Mather & Otto (1995), 30 mass % MEA, loading 0.10-0.50, 40-120 degC, transcribed in validation/data/measured_mea_vle.csv (datasets D4-D5). Only rows whose p_CO2 was measured are used: Aronu's 100-120 degC p_CO2 is e-UNIQUAC model output and is held as total pressure. The two data sets differ from each other by about 0.25 in ln p*, which bounds how well any fit can do.",
+    "_fit_domain": "51 points: 30 mass % MEA, 313-393 K, loading 0.10-0.50 (A2011 40-80 degC, J1995 40-120 degC).",
+    "_fit_quality": "rms ln-residual 0.271 on the fitted points. By region over all measured points in the validity window (validation/results/measured_vle_comparison.json): absorber lean mean ln residual about -0.21 (p* low; structural for two offsets on ideal activities), absorber rich about -0.03, hot about -0.10. Other solvent strengths carry a bias: about -0.36 at 15 wt% and +0.25 at 45 wt%.",
+    "_independent_corroboration": "dH_abs predicted by Gibbs-Helmholtz (E63) against the calorimetry of Kim & Svendsen (2007): about +4 kJ/mol at 40 degC below loading 0.45, about -5 at 80 degC and -16 at 120 degC. The stripper therefore uses the calorimetric E68 by default (dh_absorption_calorimetric).",
     "_supersedes": "Release 0.1-0.3 used constant offsets d_carb = 4.3261, d_prot = 0.5638 fitted at 313.15 K to five ANCHOR VALUES that were order-of-magnitude placeholders, not data. The IDAES-oracle comparison of release 0.4 showed those anchors were too high by a factor of 25 at a loading of 0.2 and a factor of 5 at 0.45, which pinched the absorber at 66 % capture where the IDAES rate-based column reached 98 %. Scaling both film coefficients by ten moved occs only to 71 %, which is how the error was localised to the equilibrium rather than to transport. The carbamate offset falls from a factor of 76 on K to a factor of 4.0, which is itself evidence the old anchors were wrong: an ideal-activity model should not need two orders of magnitude of correction.",
     "_legacy_anchors_do_not_use": [
       {
@@ -142,7 +142,34 @@
         "loading": 0.5,
         "p_co2_Pa": 11000.0
       }
-    ]
+    ],
+    "_target_selection": {
+      "sources": [
+        "A2011",
+        "J1995"
+      ],
+      "w_mea": [
+        0.3,
+        0.3
+      ],
+      "loading": [
+        0.1,
+        0.5
+      ],
+      "measured": "p_co2"
+    },
+    "_superseded_0_4_to_0_6": {
+      "target": "IDAES_MEA_SOLVENT (validation/data/idaes_mea_vle.json, dataset D1, a MODEL)",
+      "d_ln_K_carbamate_reversion": {
+        "a": 1.3869,
+        "b": 0.0082
+      },
+      "d_ln_K_mea_protonation": {
+        "a": 0.1049,
+        "b": 0.8545
+      },
+      "why": "D1 is biased against measurement in the same direction as occs was: p* about 25 % low at the lean absorber end and about 45 % high at the rich end (docs/theory.md 6.9). Refit with ms.fit_offsets(ms.calibration_target('idaes'))."
+    }
   },
   "validity": {
     "loading": [
@@ -170,5 +197,32 @@
       65.0,
       80.0
     ]
+  },
+  "dh_absorption_calorimetric": {
+    "_source": "Kim, I., Svendsen, H. F. (2007). Ind. Eng. Chem. Res. 46(17), 5803-5809, Tables 1-3: differential heat of CO2 absorption, 30 mass % MEA, reaction calorimetry, +/-2.2 %.",
+    "_form": "dH_abs [kJ/mol] = c0 + c1 t + c2 t^2, t = (T - T_ref)/T_scale; loading-independent on the plateau branch (E68).",
+    "_fit_rule": "points below 0.8 x the isotherm median are on the carbamate-saturation branch and excluded; the first point of each 120 degC run is excluded, as the authors do. Refit with occs.properties.mea_calorimetry.fit().",
+    "T_ref_K": 313.15,
+    "T_scale_K": 80.0,
+    "coefficients_kJ_mol": [
+      83.153,
+      12.798,
+      12.679
+    ],
+    "validity": {
+      "T_K": [
+        313.15,
+        393.15
+      ],
+      "loading": [
+        0.04,
+        0.44
+      ],
+      "mea_mass_fraction": [
+        0.3,
+        0.3
+      ]
+    },
+    "_fit_quality": "62 plateau points, residual standard error 3.80 kJ/mol; highest plateau loading by T: {'40 C': 0.535, '80 C': 0.545, '120 C': 0.439}"
   }
 }

@@ -35,7 +35,7 @@ from .capture.membrane_ws import GPU, MembraneSpec
 from .constants import CF_FUEL, LHV_FUEL
 from .energy import ShipUtilities
 from .fuel import Ambient, Fuel
-from .loop import StripperSpec
+from .loop import DH_DESORPTION_SOURCES, StripperSpec
 from .storage import StorageSpec
 from .units import DELTA_T_UNITS, DIMENSIONLESS, quantity, unit_of
 
@@ -366,7 +366,18 @@ class Case:
                         "stripper.cp_solvent contradicts absorber.cp_solvent: "
                         "it is one solvent"
                     )
+            if "dh_desorption" in t:
+                dh_src = str(t["dh_desorption"]).lower()
+                if dh_src not in DH_DESORPTION_SOURCES:
+                    raise CaseError(
+                        f"stripper.dh_desorption = {t['dh_desorption']!r}; use "
+                        f"one of {', '.join(DH_DESORPTION_SOURCES)}"
+                    )
+            else:
+                dh_src = DH_DESORPTION_SOURCES[0]
+                r.defaults_used.append(f"stripper.dh_desorption = {dh_src!r}")
             stripper = StripperSpec(
+                dh_desorption=dh_src,
                 pressure=r.q(S, t, "pressure", [1.9, "bar"]),
                 T_reboiler=r.q(S, t, "T_reboiler", [120.0, "degC"]),
                 T_condenser=r.q(S, t, "T_condenser", [40.0, "degC"]),

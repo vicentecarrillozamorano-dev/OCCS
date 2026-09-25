@@ -91,9 +91,14 @@ def test_vle_reproduces_its_anchors():
     measured nothing. The tolerance is set just above the current value rather
     than at a round number, so that a change in the target shows up as a
     failing test rather than being absorbed into slack.
+
+    Release 0.7 replaced the nine smooth IDAES anchors with the 22 MEASURED
+    points at 40 degC (Aronu 2011, Jou 1995). The worst residual is now a
+    factor of 2.1, at a loading of 0.46 where the two data sets themselves
+    disagree by 75 %; it measures the scatter of the data, not the fit.
     """
     info = mea_vle.anchor_fit_info()
-    assert info["residual_rel"] < 0.14
+    assert info["residual_rel"] < 1.15
 
 
 def test_vle_is_monotone_in_loading():

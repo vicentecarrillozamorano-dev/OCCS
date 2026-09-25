@@ -9,11 +9,12 @@ input into a prediction. Select this model explicitly with
 
 Status
 ------
-Since release 0.4 the anchors are taken from the same calibration target as
-the speciation model (dataset D1 in ``validation/datasets.md``: the IDAES MEA
-property package at 313.15 K and 30 wt%), so the two models now agree within
-about 20 % at 40 degC. The anchors used through 0.3 were order-of-magnitude
-placeholders and were high by a factor of about 25 at the lean end.
+Since release 0.7 the anchors are the MEASURED p*_CO2 points at 313.15 K and
+30 wt% of Aronu et al. (2011) and Jou et al. (1995) -- the same target as the
+speciation model (datasets D4-D5 in ``validation/datasets.md``) -- so the two
+agree within about 20 % at 40 degC. From 0.4 to 0.6 they were taken from the
+IDAES model surface D1; through 0.3 they were order-of-magnitude placeholders,
+high by a factor of about 25 at the lean end.
 
 Two limits remain and are enforced rather than documented only:
 

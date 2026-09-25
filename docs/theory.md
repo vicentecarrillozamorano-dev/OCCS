@@ -511,7 +511,8 @@ electrical demand) and lower the profile net reduction from 60.7 to 58.9 %.
 | **E64** | N₂O analogy. For aqueous MEA [0.5]: `ln H = w_M ln H_CO₂,MEA + w_W ln H_CO₂,W + w_M w_W (c₁ + c₂t + c₃t² + c₄w_W)`, `H_CO₂,MEA = H_N₂O,MEA H_CO₂,W/H_N₂O,W`, Pa·m³/mol; plain analogy `H_CO₂,sol/H_N₂O,sol = H_CO₂,w/H_N₂O,w` with Versteeg & van Swaaij water values for a measured N₂O solubility | **Jiru, Eimer & Wenjuan (2012)**, coefficients as in IDAES `MEA_solvent.N2OAnalogy` (BSD-3, notice in LICENSE; agrees with IDAES to 7×10⁻⁵ over dataset D1); **Versteeg & van Swaaij (1988)**; **Clarke (1964)** | 20–40 wt %, 40–120 °C. *Through 0.4 the absorber used the water value (≈4 % low at 40 °C)* | `henry_co2_solution` |
 | **E65** | `D_CO₂,w = 2.35×10⁻⁶ exp(−2119/T)` m²/s; `D_sol = D_w (μ_w/μ_sol)^0.8` | **Versteeg & van Swaaij (1988)**; modified Stokes–Einstein | for release 0.3 | `diffusivity_co2_water`, `diffusivity_co2_solution` |
 | **E66** | `log₁₀ k₂ = 10.99 − 2152/T`, k₂ in m³/(kmol·s) | **Hikita et al. (1977)** | for release 0.3 | `k2_mea` |
-| **E67** | `δ_ln K(T) = a + b (1000/T − 1000/T_ref)`, added to `ln K` of carbamate reversion and MEA protonation. `T_ref = 313.15 K`; `a` is an entropy/activity correction, `b` an enthalpy one | calibrated against dataset **D1** (`validation/datasets.md`) | 313–393 K, loading 0.10–0.50, 20–40 wt % MEA | `calibration`, `fit_offsets` |
+| **E67** | `δ_ln K(T) = a + b (1000/T − 1000/T_ref)`, added to `ln K` of carbamate reversion and MEA protonation. `T_ref = 313.15 K`; `a` is an entropy/activity correction, `b` an enthalpy one | calibrated against the **measured** p\*<sub>CO₂</sub> of datasets **D4–D5** (Aronu et al. 2011; Jou et al. 1995) since 0.7; against the IDAES surface D1 in 0.4–0.6 | 313–393 K, loading 0.10–0.50, **30 wt % MEA** (other strengths carry a bias, §6.9) | `calibration`, `fit_offsets`, `calibration_target` |
+| **E68** | `ΔH_abs(T) = c₀ + c₁ t + c₂ t²`, `t = (T − 313.15 K)/80 K`, independent of loading on the plateau branch; points below 80 % of their isotherm median (carbamate saturation) excluded | fitted to the calorimetry of **Kim & Svendsen (2007)**, dataset D6 [0.7] | 313–393 K, loading 0.04–0.44, 30 wt % MEA | `mea_calorimetry.dh_absorption`, `fit` |
 
 #### Three transcription checks that were run, not assumed
 
@@ -648,7 +649,7 @@ the screening correlation now uses.
 | **E70** | `p_H₂O = x_H₂O · p_sat,H₂O(T_reb)` (Raoult, γ = 1); `p_CO₂,reb = P_strip − p_H₂O`; lean loading is the equilibrium loading at that partial pressure. A damped fixed point, since `x_H₂O` depends on the loading | reboiler equilibrium | `achievable_lean_loading`, `water_partial_pressure` |
 | **E71** | net sensible duty `= ṁ_L c_p ΔT_approach` | counter-current cross exchanger with matched flows | `solve_loop` |
 | **E72** | `n_H₂O/n_CO₂ = p_H₂O(T_top)/p_CO₂,top`, at the **top of the packing** | stripping-steam demand | `solve_loop` |
-| **E73** | `Q_reb = ṁ_L c_p ΔT_approach + n_CO₂ ΔH_abs + n_H₂O ΔH_vap + n_H₂O c_p,w (T_top − T_cond)` | sensible, desorption, stripping steam and (from 0.5) reflux reheating | `solve_loop` |
+| **E73** | `Q_reb = ṁ_L c_p ΔT_approach + n_CO₂ ΔH_abs + n_H₂O ΔH_vap + n_H₂O c_p,w (T_top − T_cond)` | sensible, desorption, stripping steam and (from 0.5) reflux reheating; ΔH_abs of the desorption term from E68 (calorimetry, default from 0.7) or E63 (`stripper.dh_desorption = "gibbs_helmholtz"`) | `solve_loop` |
 | **E74** | `q = Q_reb / ṁ_CO₂` — the GJ/t figure the literature quotes, now **predicted** | definition | `LoopResult.specific_duty_gj_per_t` |
 | **E75** | condenser duty `= n_H₂O ΔH_vap(T_cond) + (n_CO₂ c_p,CO₂ + n_H₂O c_p,H₂O)(T_top − T_cond)` | overhead water returned as reflux; vapour sensible term from 0.5 | `solve_loop` |
 | **E76** | lean-cooler duty `= ṁ_L c_p (T_rich + ΔT_approach − T_lean,in)` — the balanced cross exchanger returns lean solvent at `T_rich + ΔT` | [0.5]; replaces the absorber "cooling duty" that matched no equipment | `solve_loop` |
@@ -1452,6 +1453,51 @@ measured single-point exhaust (E4b) fed with the combustion model's own
 exhaust reproduces the combustion result to 1×10⁻⁹. The time series (E113) is
 asserted to conserve species moles through the windowing and, at constant
 load, to equal a one-bin profile. The lag (E114) is asserted exact for a step.
+
+### 6.9 The VLE against measurement  [0.7, 25 Sep 2026]
+
+The step §6.7 calls "nearer-term and cheaper" is now taken as a **comparison**,
+not yet as a recalibration. `validation/measured_vle_comparison.py` evaluates the
+stored E67 calibration against Aronu et al. (2011) and Jou et al. (1995)
+p\*<sub>CO₂</sub>, Aronu's 100–120 °C total pressures, and the Kim & Svendsen
+(2007) calorimetric heat of absorption (datasets D4–D6). Record:
+`validation/results/measured_vle_comparison.json`; tests:
+`tests/test_measured_vle.py`.
+
+* p\* is **~25 % low at the lean absorber end and ~48 % high at the rich end**
+  (ln residuals −0.29 / +0.39), against a ~0.25 spread between the two data
+  sets. The IDAES target D1 shows the same bias at the same points, so the
+  model-to-model circularity of §6.5 was hiding a real error.
+* The predicted ΔH<sub>abs</sub> (E63) matches calorimetry at 40 °C below
+  α = 0.45 (−1.3 kJ/mol) but is **14 kJ/mol low at 120 °C**: 90 kJ/mol at the
+  stripper mean loading against ~108 measured. Because E73 takes the heat of
+  desorption from E63, **the reboiler duty is optimistic**: with the
+  calorimetric value the reference net reduction falls from 29.3 % to 27.2 %
+  and the 500 kW profile from 58.9 % to 55.7 %.
+* A trial refit of the two offsets to the measured p\* removes the rich-end
+  bias, leaves −0.21 at the lean end (structural for two offsets on ideal
+  activities), and moves the same two figures the *other* way (30.5 %, 61.0 %).
+
+**Both corrections are adopted in 0.7** (CHANGELOG): E67 is refitted to the
+measured p\* at 30 wt % (51 points; the IDAES values are kept in the data file
+and `calibration_target("idaes")` still selects D1), and the heat of desorption
+in E73 is the calorimetric E68 by default, with the E63 prediction selectable
+per case (`stripper.dh_desorption = "gibbs_helmholtz"`). The statement of §5.1
+and `datasets.md` C3 that ΔH<sub>abs</sub> lies inside the calorimetric band
+holds at 40 °C only.
+
+**The loop against a plant (V8, dataset D7).** Driven with the measured
+loadings, flows and temperatures of the TCM 2015 MEA baseline (3.7 vol % CO₂,
+measured 3.62 GJ/t), the loop gives 3.79 GJ/t (+4.6 %) with E68 and the
+measured stripper-top temperature. With the default `T_top_approach = 15 K`
+the packing top sits at 106 °C against 96 °C measured, the overhead carries
+1.32 mol H₂O/mol CO₂ against the ≥ 0.90 the reflux implies, and the duty is
++23 %. With E63 and the default top the duty is +6 % — right for the wrong
+reason, the low heat cancelling the excess steam. The 0.6 SRD figures were
+therefore close to plant data by cancellation; the remaining optimism-in-one-
+term, pessimism-in-another is now in the top approach, which is a case input.
+Record: `validation/results/tcm_loop_comparison.json`; tests:
+`tests/test_tcm_loop.py`.
 
 ### 6.7 What verification at this level cannot do
 

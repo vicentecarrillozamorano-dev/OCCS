@@ -154,7 +154,8 @@ def test_stored_calibration_still_reproduces_the_fit():
     reviewable number. This test refits and checks the stored values.
 
     Marked slow because it refits rather than merely evaluates: it is a
-    4-parameter least-squares fit over 243 speciation solves. It is the test
+    4-parameter least-squares fit over the target's speciation solves (243
+    through 0.6; 51 measured points since 0.7). It is the test
     that would catch a silent change in the calibration target or in the
     speciation solve.
     """
@@ -166,9 +167,13 @@ def test_stored_calibration_still_reproduces_the_fit():
                 f"{key}.{term} refits to {fit[key][term]:.4f}, stored "
                 f"{cal[key][term]:.4f}"
             )
-    assert fit["n_points"] == 243
-    assert fit["rms_ln_residual"] < 0.07
-    assert fit["max_rel_error"] < 0.35
+    # 0.7: the target is 51 MEASURED points (Aronu 2011, Jou 1995, 30 wt%);
+    # through 0.6 it was 243 points of the IDAES surface, fitted to rms 0.056.
+    # The larger residual is the scatter of real data: the two sets differ by
+    # ~0.25 in ln p*, and one Jou/Aronu pair near loading 0.46 by 75 %.
+    assert fit["n_points"] == 51
+    assert fit["rms_ln_residual"] < 0.30
+    assert fit["max_rel_error"] < 1.4
 
 
 def test_calibration_target_is_reproduced_where_the_column_operates():
@@ -179,14 +184,23 @@ def test_calibration_target_is_reproduced_where_the_column_operates():
     release 0.3 pinched at 66 % capture against the oracle's 98 % -- and the
     hot-and-rich corner sets the reboiler duty. Both are asserted separately,
     because a fit can trade one against the other and an overall RMS hides it.
+
+    Since 0.7 the target is measurement (datasets D4-D5), so the tolerances
+    are the size of the data scatter, not of a model-to-model fit. The lean
+    corner is also asserted to be BIASED LOW, because that is a known,
+    structural limit of two offsets on ideal activities (theory.md 6.9); if it
+    ever disappears, the reason should be understood rather than enjoyed.
     """
     r = sp.calibration_residuals()
-    assert r["n_points"] == 243
-    assert r["absorber (loading 0.10-0.25, 313-343 K)"]["rms_rel_error"] < 0.05
-    assert r["absorber (loading 0.10-0.25, 313-343 K)"]["max_rel_error"] < 0.15
-    assert r["absorber rich (loading 0.30-0.50, 313-343 K)"]["rms_rel_error"] < 0.06
-    assert r["stripper (T > 343 K)"]["rms_rel_error"] < 0.10
-    assert r["overall"]["max_rel_error"] < 0.35
+    lean = r["absorber (loading 0.10-0.25, 313-343 K)"]
+    assert r["n_points"] == 51
+    assert lean["rms_rel_error"] < 0.30
+    assert -0.30 < lean["mean_ln_residual"] < -0.15
+    assert r["absorber rich (loading 0.30-0.50, 313-343 K)"]["rms_rel_error"] < 0.45
+    assert abs(r["absorber rich (loading 0.30-0.50, 313-343 K)"]["mean_ln_residual"]) < 0.15
+    assert r["stripper (T > 343 K)"]["rms_rel_error"] < 0.25
+    assert abs(r["stripper (T > 343 K)"]["mean_ln_residual"]) < 0.10
+    assert r["overall"]["rms_ln_residual"] < 0.30
 
 
 def test_calibration_offsets_are_small_enough_to_be_credible():
@@ -243,19 +257,26 @@ def test_predicted_heat_of_absorption_matches_calorimetry():
     )
 
 
-def test_predicted_heat_of_absorption_falls_with_loading():
-    """The TREND is also a prediction, and it is the stronger evidence.
+def test_predicted_heat_of_absorption_against_kim_svendsen():
+    """The loading dependence, against real calorimetry (dataset D6).
 
-    Calorimetry shows dH_abs falling towards 70-75 kJ/mol as loading approaches
-    0.5, because the bicarbonate route, which is less exothermic, takes over
-    from carbamate. The model reproduces that without being told, which is
-    real evidence that the reaction network is right rather than merely fitted.
+    Through 0.6 this test asserted that the prediction FALLS with loading
+    towards a 65-80 kJ/mol band at 0.5, and called that the stronger evidence.
+    The measurements of Kim & Svendsen (2007) do not support it: at 40 degC
+    the differential heat is flat at 83 +/- 3 kJ/mol up to a loading of about
+    0.5 and only then drops, at carbamate saturation. What the prediction gets
+    right is the plateau below 0.45; what it gets wrong is that it starts to
+    fall early (57 kJ/mol at 0.50) -- pinned here as a known limitation, which
+    is one reason the stripper uses the measured E68 instead (theory.md 6.9).
     """
-    dh = [sp.dh_absorption(a, T40) / 1e3 for a in (0.15, 0.30, 0.45, 0.50)]
-    assert dh == sorted(dh, reverse=True)
-    ref = sp.chemistry()["calorimetric_reference"]
-    lo, hi = ref["dh_abs_high_loading_kJ_per_mol"]
-    assert lo - 5.0 <= dh[-1] <= hi + 5.0
+    from occs.properties import mea_calorimetry as mc
+
+    plateau = mc.dh_absorption(0.30, T40) / 1e3          # the measured mean
+    # the prediction is 4-6 kJ/mol HIGH below a loading of 0.3 (89 vs 83);
+    # 7 kJ/mol is about twice the run-to-run scatter of the calorimetry
+    for a in (0.10, 0.20, 0.30, 0.40):
+        assert sp.dh_absorption(a, T40) / 1e3 == pytest.approx(plateau, abs=7.0), a
+    assert sp.dh_absorption(0.50, T40) / 1e3 < plateau - 15.0
 
 
 def test_gibbs_helmholtz_is_self_consistent():
@@ -272,7 +293,8 @@ def test_speciation_and_screening_models_agree_within_a_factor():
     """Both models are calibrated to the same target by different routes.
 
     Release 0.4 recalibrated the screening correlation against the same
-    surface as the speciation model, so the tolerance here is now 35 % rather
+    surface as the speciation model, and 0.7 moved both to the same measured
+    points (D4-D5), so the tolerance here is now 35 % rather
     than the factor of 2.5 that was appropriate when both were fitted to
     placeholder anchors. A divergence beyond that is now a coding error, not a
     data disagreement, which is what makes this test worth keeping.
