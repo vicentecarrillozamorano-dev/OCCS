@@ -11,6 +11,24 @@ the only external check of it was that same package's column — a circularity
 hiding real errors, and that the 0.6 reboiler duty was close to plant data
 partly by cancellation. See `docs/theory.md` §6.9.
 
+### Added (7 October 2026) — loop dynamics
+
+* **E140–E146 — `occs.dynamics` and `occs dynamic`**: rich and lean
+  inventories, an equilibrium-limited stripper, a heat-supply lag, cold start
+  and standby, around the rate-based E110 column tabulated on load × lean
+  loading. From `prototypes/loop_dynamics`. Inventory, lag and cool-down
+  defaults are PLACEHOLDERS (theory.md §4.21). Tests `tests/test_dynamics.py`
+  (verification cases I1, I2, I3, I6, I9).
+* Results, 500 kW illustrative case: quasi-steady over-predicts the captured
+  CO₂ by 0.48 % on a 90 → 50 → 90 % cycle and 0.62 % on the example record
+  (peak 1.4–1.6 points); a 4-h stop costs 0.33 GJ and 0.08 t of CO₂.
+
+### Changed (7 October 2026)
+
+* **E114 lags the reboiler heat only** (`evaluate_series(..., lag_capture=False)`).
+  Lagging the capture was 8–14 points off the loop model at peak, worse than
+  no lag. `--tau` of `occs series` now documents this.
+
 ### Added
 
 * **Measured datasets D4–D7**, transcribed with source and measured/modelled

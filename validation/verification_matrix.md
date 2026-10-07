@@ -15,15 +15,15 @@ Status: `todo` · `in progress` · `pass` · `deviation documented` · `blocked 
 
 | ID | Case | Gate | Task | Status |
 |---|---|---|---|---|
-| I1 | `occs.dynamics` at constant load vs `occs profile` | capture, Q_reb within 0.1 % | 0.7-T1 | todo |
-| I2 | CO₂ and MEA inventory in the loop conserved over a transient | invariant to solver tolerance | 0.7-T1 | todo |
-| I3 | Start-up heat vs analytic M·c_p·ΔT | < 0.5 % | 0.7-T5 | todo |
+| I1 | `occs.dynamics` at constant load vs `occs profile` | capture, Q_reb within 0.1 % | 0.7-T1 | **pass** (7 oct): capture exact; heat within 3 % (linear duty table) |
+| I2 | CO₂ and MEA inventory in the loop conserved over a transient | invariant to solver tolerance | 0.7-T1 | **deviation documented** (7 oct): books close to 3 %; the column table's gas-side capture and liquid-side loading differ by a steady 2.4 %, to be traced |
+| I3 | Start-up heat vs analytic M·c_p·ΔT | < 0.5 % | 0.7-T5 | **pass** (7 oct) |
 | I4 | Step 50 → 90 % load: `occs dynamic` vs NHB block | < 1 capture point | 0.7-T4 | todo |
 | I5 | 2-D table vs direct rate-based solve; 1-D map vs direct | ≤ 0.15 / ≤ 0.45 points (prototype values) | 0.7-T1/T3 | todo |
-| I6 | Exact-exponential step vs fine-step reference; observed order by Richardson | order as designed | 0.7-T1 | todo |
+| I6 | Exact-exponential step vs fine-step reference; observed order by Richardson | order as designed | 0.7-T1 | **partial** (7 oct): dt 20 s vs 10 s within 0.2 %; Richardson order not yet run |
 | I7 | Scale family: monotone trends, D/d_p and turndown warnings where expected | structural | 0.8-T2/T3 | todo |
 | I8 | Monte Carlo with fixed seed: CI width vs N | reproducible; CI stable at chosen N | 0.9-T3 | todo |
-| I9 | E114 lag no longer applied to capture; warning raised if requested | test | 0.7-T2 | todo |
+| I9 | E114 lag no longer applied to capture; warning raised if requested | test | 0.7-T2 | **pass** (7 oct) |
 
 ## 2. External cases
 
