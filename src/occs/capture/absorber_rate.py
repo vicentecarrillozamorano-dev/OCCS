@@ -472,6 +472,20 @@ class RateBasedAbsorber(CaptureUnit):
                   table=table, inert_frac=inert_frac,
                   x_h2o_app_ref=x_h2o_app_ref)
 
+        def safe_residuals(uu, **k):
+            """Residuals, or +inf where a trial state is unphysical.
+
+            [0.8] A line-search trial can step to a temperature at which a
+            property correlation is undefined (the Henry mixing rule takes a
+            log); that must reject the step, not abort the solve. Found on
+            the constant-excess-air tug case at 25 % load."""
+            try:
+                with np.errstate(invalid="ignore", over="ignore",
+                                 divide="ignore"):
+                    return self._residuals(uu, **k)
+            except (ValueError, OverflowError, ZeroDivisionError, FloatingPointError):
+                return np.full(uu.size, np.inf)
+
         def newton(lam, u_start, max_iter=40):
             """Damped Newton with a coloured finite-difference Jacobian.
 
@@ -516,7 +530,7 @@ class RateBasedAbsorber(CaptureUnit):
                 step = 1.0
                 for _ls in range(25):
                     trial = uu + step * du
-                    ft = self._residuals(trial, **fkw)
+                    ft = safe_residuals(trial, **fkw)
                     nev += 1
                     if np.all(np.isfinite(ft)) and np.linalg.norm(ft) < norm0:
                         break
@@ -526,16 +540,27 @@ class RateBasedAbsorber(CaptureUnit):
                 uu, f = trial, ft
             return uu, f, nev, np.max(np.abs(f)) < 1e-6
 
-        def run(lams, u_start):
+        def run(lams, u_start, allow_trf=True):
             steps = []
             uu = u_start
             for lam in lams:
                 u_n, f_n, nev, ok = newton(lam, uu)
                 method = "newton"
+                if not ok and not allow_trf:
+                    # [0.8] a failed warm start goes back to the cold
+                    # homotopy (Newton, seconds) before the least-squares
+                    # fallback (minutes on 64-cell columns)
+                    steps.append({"lambda": lam, "residual": float("inf"),
+                                  "nfev": nev, "method": "newton failed"})
+                    return uu, steps
                 if not ok:
                     # fallback: the trust-region least squares of 0.3-0.4
+                    def finite_residuals(uu_, **k):
+                        f_ = safe_residuals(uu_, **k)
+                        return np.where(np.isfinite(f_), f_, 1e10)
+
                     sol = least_squares(
-                        self._residuals, uu, method="trf",
+                        finite_residuals, uu, method="trf",
                         jac_sparsity=sparsity, x_scale="jac",
                         xtol=1e-10, ftol=1e-10, gtol=1e-10,
                         max_nfev=s.max_nfev, kwargs=dict(kw, lam=lam),
@@ -549,7 +574,7 @@ class RateBasedAbsorber(CaptureUnit):
 
         info: list = []
         if warm_start is not None and warm_start.shape == u.shape:
-            u_w, info = run((1.0,), warm_start / scale)
+            u_w, info = run((1.0,), warm_start / scale, allow_trf=False)
             if np.isfinite(info[-1]["residual"]) and info[-1]["residual"] <= 1e-6:
                 u = u_w
             else:

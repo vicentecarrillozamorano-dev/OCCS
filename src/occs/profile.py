@@ -540,10 +540,16 @@ class ProfileEvaluator:
                 f"the fixed column cannot reach {100 * s.target_capture:.0f} % "
                 f"capture on this gas even at {hi:.1f} kg/s of solvent"
             )
+        # [0.8] Below design flow / turndown the plant runs at the minimum
+        # solvent flow anyway (E111), so the search need not go lower: the
+        # mode and L_max come out the same, and the solver is spared columns
+        # that are starved of solvent (they fell back to least squares for
+        # minutes on the constant-excess-air tug case).
+        L_floor = design.solvent_design / s.turndown
         k = 0
-        while e_lo > 0.0 and k < 6:
+        while e_lo > 0.0 and k < 6 and lo > L_floor:
             hi, e_hi = lo, e_lo
-            lo *= 0.5
+            lo = max(0.5 * lo, L_floor)
             e_lo = err(lo)
             k += 1
         if e_lo > 0.0:

@@ -500,6 +500,19 @@ electrical demand) and lower the profile net reduction from 60.7 to 58.9 %.
 | **E52** | `V_liq = m_voyage/ρ_liq` | definition; `ρ_liq` is an **input** because it depends strongly on the storage condition | `size_storage` |
 | **E53** | `V_tank = V_liq/fill_limit` | definition | `size_storage` |
 | **E54** | added mass = contents + tank + system dry mass | deadweight penalty at constant draught | `size_storage` |
+| **E55** | CO₂ saturation pressure and saturated-liquid density, tabulated −50…30 °C, linear in T; outside is an error | Span & Wagner (1996) reference EOS as tabulated in the NIST Chemistry WebBook | `co2_saturation` [0.8] |
+| **E56** | compression work, n intercooled stages of equal ratio `r ≤ r_max`: `w = n k/(k−1) R T_ic/M (r^((k−1)/k) − 1)/η_is`, k = 1.28 | ideal-gas polytropic stage (e.g. Seider et al. 2017, ch. 9); conservative near saturation | `compression_work` [0.8] |
+| **E57** | tank steel per m³, thin-walled cylinder with heads: `m/V = f_h ρ_s 2 P_design/S_allow` | Barlow hoop-stress formula; `S_allow`, `f_h` PLACEHOLDER | `vessel_mass_per_volume` [0.8] |
+| **E58** | CO₂ gas density at (T, P), Peng–Robinson | Peng & Robinson (1976); Tc, Pc, ω of CO₂ | `co2_gas_density` [0.8] |
+
+**Storage modes [0.8].** `storage.mode` = `refrigerated` (default; −49 °C,
+7 bar; specific power and density are inputs, as through 0.7), `pressurised`
+(compressed from the stripper pressure to 1.05 × P_sat at the sea-water
+condensing temperature, E55–E56, stored at a filling density of 667 kg/m³ in a
+tank designed for 1.5 P_c when it can warm past 31 °C, E57) or `compressed_gas`
+(E56 to `storage_P`, density E58). Small vessels that offload daily can trade a
+refrigeration plant for compression power and tank steel; the tug study
+(`examples/tug_study.py`) quantifies the trade.
 
 ### 4.8 Speciation property package — `properties/mea_speciation.py`  [0.2]
 
@@ -1149,6 +1162,27 @@ on `examples/load_record_illustrative.csv` by 0.62 % and 1.6 points. A 4-h stop
 costs 0.33 GJ of warm-up and 0.08 t of uncaptured CO₂ at the defaults (I3).
 The gas-side capture of the column table and its liquid-side loading change
 differ by a steady 2.4 % (I2): recorded, to be traced.
+
+### 4.22 Plant layout — `layout.py`  [0.8]
+
+The partner's request of 7 October 2026 (volume, mass, plan area, location of
+the plant on a tug) turned into an equipment list built from one design point:
+the E110 column, the E70–E76 loop, the E50–E58 storage. Every allowance is a
+PLACEHOLDER input (`layout` section of a case) and the vessel limits are
+optional inputs (`vessel` section). Command: `occs layout case.json`.
+
+| Tag | Equation | Source | Implementation |
+|---|---|---|---|
+| **E150** | column height `H = Z + h_sump + n_beds h_dist + h_wash + h_top`, `n_beds = ⌈Z/Z_bed,max⌉`, `h_sump = max(h_min, L t_res/(ρ_L A))` | random-packing practice (Kister 1992, ch. 8; Seider et al. 2017); allowances PLACEHOLDER | `column_height` |
+| **E151** | shell mass `ρ_s t (π D H + 2·1.1 π D²/4)(1 + f_int)` at the minimum fabrication thickness | low-pressure vessel; `t`, `f_int` PLACEHOLDER | `shell_mass` |
+| **E152** | stripper diameter from the bottom vapour (steam + CO₂, ideal gas at P_strip, T_reb) at the absorber's fraction of F_max | F-factor sizing, as E17–E18 | `stripper_diameter` |
+| **E153** | exchanger area `A = Q/(U ΔT_lm)`; volume `A/a_v`, mass `A m_A` | definition; U, a_v, m_A PLACEHOLDER per type (plate, shell, finned exhaust) | `exchanger` |
+| **E154** | solvent inventory `M = L_design τ_inv` (as E141) in two tanks, `V = M/(ρ_L f_fill)`, H/D = 1.5 | definition | `size_plant` |
+| **E155** | totals: plan area = access factor × Σ item plan areas; volume = access factor × Σ(plan area × height); envelope height = tallest item; fit check against the vessel limits | definition; access factor 1.6 as the screening absorber | `size_plant` |
+
+**First result (proxy tug, 7 Oct 2026).** See `examples/results/tug_study.json`
+and CHANGELOG 0.8: the absorber sets the height, the solvent inventory and the
+CO₂ tank set most of the plan area and mass.
 
 ## 5. Provisional elements — full disclosure
 

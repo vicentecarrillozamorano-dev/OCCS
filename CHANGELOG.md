@@ -1,5 +1,67 @@
 # Changelog
 
+## 0.8.0 (in progress) — the tug study (7 October 2026)
+
+### Why
+
+At the meeting of 7 October THEMS narrowed the case to a **harbour tug** and
+asked, for every alternative, for its **volume, mass, plan area and location**
+on board, and doubted that a liquefaction plant fits a small vessel. J. Pérez
+also indicated that the air-to-fuel ratio of their engines stays constant with
+load. Real data wait for the NDA, so this release builds the machinery on a
+public proxy tug.
+
+### Added
+
+* **E150–E155 — `occs.layout` and `occs layout case.json`**: equipment list
+  (absorber with sump, distributors, wash and top allowances; quench; stripper
+  sized on its vapour load; reboiler, lean/rich exchanger, lean cooler,
+  condenser and exhaust-gas boiler from `A = Q/(U ΔT_lm)`; solvent inventory
+  tanks; blower, pumps and CO₂ compression skids; CO₂ tank) with height, plan
+  area, volume, dry and operating mass, and a fit check against an optional
+  `vessel` section. All allowances PLACEHOLDER (`layout` section; theory.md
+  §4.22).
+* **E55–E58 — storage modes** (`storage.mode`): `refrigerated` (unchanged
+  default), `pressurised` (compression to the saturation pressure at the
+  sea-water condensing temperature, no refrigeration, tank steel from Barlow)
+  and `compressed_gas` (Peng–Robinson density).
+* **Proxy tug cases** `cases/tug_man_d2676_478kW.json` (excess air rising at low
+  load, as the public data suggest) and `..._afr_const.json` (λ = 1.562 at every
+  load, as J. Pérez indicated): MAN D2676 LE425 with an ESTIMATED 10 % idle
+  point, PLACEHOLDER harbour-tug profile of 2 600 h/y, daily offload,
+  pressurised storage. `examples/tug_study.py` writes
+  `examples/results/tug_study.json`.
+* Units `kg`, `t`, `W/(m2 K)`, `m2/m3`.
+* `tests/test_tug_layout.py` (16 tests).
+
+### Fixed
+
+* **Rate-based solver robustness.** A line-search trial that stepped to an
+  unphysical temperature raised `math domain error` in the Henry mixing rule
+  and aborted the whole profile (constant-λ tug at 25 % load); trial failures
+  now reject the step. A failed warm start now retries the cold Newton
+  homotopy before the least-squares fallback: one solve went from 163 s to 2 s
+  with the same answer.
+* **`_required_solvent` stops at design flow / turndown.** Below it the plant
+  runs at the minimum flow anyway, so modes and `L_max` are unchanged; the
+  search no longer solves solvent-starved columns.
+
+### Results (proxy tug, PLACEHOLDER profile, 90 % design capture)
+
+| Case | Design load | D × Z | Capture / net over the profile | Volume / operating mass |
+|---|---|---|---|---|
+| λ rising at low load | 50 % | 0.50 × 10.5 m | 83.4 / 67.3 % | 24 m³ / 12.2 t |
+| λ rising at low load | 75 % | 0.55 × 10.1 m | 89.2 / 70.4 % | 30 m³ / 15.5 t |
+| λ constant | 50 % | 0.43 × 9.9 m | 79.6 / 59.5 % | 22 m³ / 11.2 t |
+| λ constant | 75 % | 0.52 × 9.9 m | 89.3 / 65.2 % | 29 m³ / 15.1 t |
+
+A constant air-to-fuel ratio keeps the exhaust at 8.7 % CO₂ at idle, but the
+smaller exhaust flow gives less waste heat (14 vs 29 kW at 10 % load), so the
+net reduction is LOWER, not higher. The absorber sets the height (about 15 m
+with allowances for 90 % capture; 9.7 m for 70 %). Daily offload needs only
+0.75 t of CO₂ per day: 0.7 m³ refrigerated, 1.1 m³ pressurised (1.8 t of
+steel, 81 instead of 226 kWh/t) or 5.2 m³ as gas at 50 bar.
+
 ## 0.7.0 (in progress) — the VLE against measurement (25 September 2026)
 
 ### Why
