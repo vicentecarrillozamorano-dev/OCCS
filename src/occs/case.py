@@ -157,6 +157,8 @@ class Case:
     auxiliaries: Any = None             # auxiliaries.AuxiliarySpec [0.6]
     economics: Any = None               # economics.EconomicsSpec [0.6]
     lca: Any = None                     # lca.LCASpec [0.6]
+    layout: Any = None                  # layout.LayoutSpec [0.8]
+    vessel: Any = None                  # layout.VesselLimits [0.8]
 
     @classmethod
     def from_json(cls, path: str | Path) -> "Case":
@@ -284,6 +286,7 @@ class Case:
                                      [400.0, "kg/m3"]),
             storage_T=r.q("storage", st, "storage_T", [224.15, "K"]),
             storage_P=r.q("storage", st, "storage_P", [7.0, "bar"]),
+            **_storage_mode_inputs(r, st),
         )
 
         absorber = None
@@ -479,6 +482,8 @@ class Case:
             from .lca import read_lca
             lca = read_lca(r, raw["lca"])
 
+        layout_spec, vessel = _read_layout(r, raw)                    # [0.8]
+
         if absorber is None and membrane is None and cascade is None:
             raise CaseError(
                 "case file defines no capture technology: add an 'absorber', "
@@ -504,7 +509,85 @@ class Case:
             auxiliaries=auxiliaries,
             economics=economics,
             lca=lca,
+            layout=layout_spec,
+            vessel=vessel,
         )
+
+
+def _read_layout(r: "_Reader", raw: dict):
+    """``layout`` (allowances) and ``vessel`` (limits) sections. [0.8]
+
+    Only the keys present are read, so a case without them lists no new
+    defaults; the LayoutSpec defaults are reported by ``occs layout``."""
+    from .layout import LayoutSpec, VesselLimits
+    lay = None
+    if "layout" in raw:
+        d = raw["layout"]
+        base = LayoutSpec()
+        kw = {}
+        lengths = {"bed_max", "h_distributor", "h_wash", "h_top", "h_sump_min",
+                   "wall_thickness", "quench_height", "stripper_packed_height",
+                   "stripper_extra_height", "skid_height"}
+        for k, v in d.items():
+            if k.startswith("_"):
+                continue
+            if not hasattr(base, k):
+                raise CaseError(f"layout.{k} is not a layout input")
+            default = getattr(base, k)
+            if k in lengths:
+                kw[k] = r.q("layout", d, k, [default, "m"])
+            elif k in ("T_seawater",):
+                kw[k] = r.q("layout", d, k, [default, "K"])
+            elif k in ("dT_reboiler", "dT_seawater"):
+                kw[k] = r.q("layout", d, k, [default, "K"], delta_T=True)
+            elif k in ("sump_residence", "tau_inventory"):
+                kw[k] = r.q("layout", d, k, [default, "s"])
+            elif k.startswith("U_"):
+                kw[k] = r.q("layout", d, k, [default, "W/(m2 K)"])
+            elif k.startswith("a_v"):
+                kw[k] = r.q("layout", d, k, [default, "m2/m3"])
+            elif k.startswith("m_a"):
+                kw[k] = r.q("layout", d, k, [default, "kg/m2"])
+            elif k in ("rho_steel", "packing_bulk_density", "rho_solvent",
+                       "tank_mass_per_volume"):
+                kw[k] = r.q("layout", d, k, [default, "kg/m3"])
+            else:
+                kw[k] = r.num("layout", d, k, default)
+        lay = LayoutSpec(**kw)
+    ves = None
+    if "vessel" in raw:
+        d, S = raw["vessel"], "vessel"
+        def opt(k, unit):
+            return r.q(S, d, k) if k in d else None
+        ves = VesselLimits(
+            free_height=opt("free_height", "m"),
+            free_area=opt("free_area", "m2"),
+            free_volume=opt("free_volume", "m3"),
+            admissible_mass=opt("admissible_mass", "t"),
+            enclosed_volume=opt("enclosed_volume", "m3"),
+            max_volume_share=r.num(S, d, "max_volume_share", 0.02),
+            location=str(d.get("location", "")),
+        )
+    return lay, ves
+
+
+def _storage_mode_inputs(r: "_Reader", st: dict) -> dict:
+    """Inputs of the [0.8] storage modes; read only when a mode other than
+    the refrigerated default is chosen, so older cases list no new defaults."""
+    mode = str(st.get("mode", "refrigerated"))
+    if mode == "refrigerated":
+        return {}
+    S = "storage"
+    return dict(
+        mode=mode,
+        P_product=r.q(S, st, "P_product", [1.9, "bar"]),
+        T_condense=r.q(S, st, "T_condense", [25.0, "degC"]),
+        filling_density=r.q(S, st, "filling_density", [667.0, "kg/m3"]),
+        T_design=r.q(S, st, "T_design", [50.0, "degC"]),
+        compressor_efficiency=r.num(S, st, "compressor_efficiency", 0.75),
+        max_stage_ratio=r.num(S, st, "max_stage_ratio", 3.5),
+        S_allow=r.q(S, st, "S_allow", [138.0, "MPa"]),
+    )
 
 
 def read_measured_exhaust(r: "_Reader", where: str, e: dict):

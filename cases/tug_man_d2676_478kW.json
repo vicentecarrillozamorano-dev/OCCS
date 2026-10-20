@@ -1,0 +1,309 @@
+{
+ "name": "Harbour tug (proxy), MAN D2676 LE425 478 kW, variable excess air",
+ "source": "PROXY TUG for the THEMS case while the NDA is pending. Engine: MAN D2676 LE425 public data sheet (rated point published, part loads ESTIMATED; data/engines/README.md section 4) plus an ESTIMATED 10 % idle point. Operating profile, utilities, storage, layout allowances: PLACEHOLDERS shaped like a harbour tug. Replace with the THEMS operating record (CSV) and drawings when received.",
+ "notes": [
+  "Profile PLACEHOLDER: harbour-tug duty cycle, 2600 engine hours per year, mean load about 0.35: idle/standby 10 % (900 h), slow transit 25 % (600 h), transit 50 % (700 h), ship assist 75 % (300 h), towing at full power 100 % (100 h).",
+  "J. Perez (THEMS, 7 Oct 2026) indicated that the air-to-fuel ratio stays constant with load on their engines; tug_man_d2676_478kW_afr_const.json is the same case with lambda fixed at the rated 1.562. Which one holds must come from the THEMS measurements.",
+  "The tug returns to port daily: the CO2 tank is sized for one day (voyage_duration 1 d) with the engine running 30 % of the time (availability 0.30 = 2600/8760). Storage is PRESSURISED (no refrigeration plant), condensing against sea water at 20 degC.",
+  "San Antonio (central Chile): sea water about 13-15 degC, air 15 degC; values PLACEHOLDER."
+ ],
+ "ambient": {
+  "T": [
+   15,
+   "degC"
+  ],
+  "P": [
+   101.3,
+   "kPa"
+  ],
+  "relative_humidity": 0.75
+ },
+ "engine_map": {
+  "mcr": [
+   478,
+   "kW"
+  ],
+  "fuel": "MGO",
+  "source": "100 %: MAN data sheet (published). 10/25/50/75 %: ESTIMATED (see basis of each point)",
+  "points": [
+   {
+    "load": 0.1,
+    "sfoc": [
+     247.9,
+     "g/kWh"
+    ],
+    "excess_air_ratio": 3.281,
+    "T_exhaust": [
+     335,
+     "degC"
+    ],
+    "basis": "ESTIMATED: SFOC by the IMO 4th GHG Study curve relative to 75 %; lambda and T extrapolated linearly from the 25-50 % points. Idle/standby of a tug; no published data below 25 %."
+   },
+   {
+    "load": 0.25,
+    "sfoc": [
+     231.1,
+     "g/kWh"
+    ],
+    "excess_air_ratio": 2.812,
+    "T_exhaust": [
+     390,
+     "degC"
+    ],
+    "basis": "ESTIMATED"
+   },
+   {
+    "load": 0.5,
+    "sfoc": [
+     212.2,
+     "g/kWh"
+    ],
+    "excess_air_ratio": 2.031,
+    "T_exhaust": [
+     481,
+     "degC"
+    ],
+    "basis": "ESTIMATED"
+   },
+   {
+    "load": 0.75,
+    "sfoc": [
+     205.0,
+     "g/kWh"
+    ],
+    "excess_air_ratio": 1.718,
+    "T_exhaust": [
+     533,
+     "degC"
+    ],
+    "basis": "ESTIMATED"
+   },
+   {
+    "load": 1.0,
+    "sfoc": [
+     224,
+     "g/kWh"
+    ],
+    "T_exhaust": [
+     585,
+     "degC"
+    ],
+    "basis": "published sfoc and T; lambda 1.562 derived from the published 2540 kg/h exhaust (data/engines/derived.csv, E3); occs requires one flow basis for all points",
+    "excess_air_ratio": 1.562
+   }
+  ]
+ },
+ "operating_profile": {
+  "source": "PLACEHOLDER harbour-tug duty cycle, 2600 h/y",
+  "bins": [
+   {
+    "load": 0.1,
+    "hours": 900
+   },
+   {
+    "load": 0.25,
+    "hours": 600
+   },
+   {
+    "load": 0.5,
+    "hours": 700
+   },
+   {
+    "load": 0.75,
+    "hours": 300
+   },
+   {
+    "load": 1.0,
+    "hours": 100
+   }
+  ]
+ },
+ "off_design": {
+  "design_load": 0.75,
+  "target_capture": 0.9,
+  "turndown": 2.5,
+  "below_turndown": "min_solvent",
+  "n_cells": 14,
+  "rate_packing": "onda",
+  "nominal_size": [
+   25,
+   "mm"
+  ],
+  "max_height": [
+   12,
+   "m"
+  ]
+ },
+ "conditioning": {
+  "T_quench_out": [
+   40,
+   "degC"
+  ],
+  "dP_quench": [
+   500,
+   "Pa"
+  ],
+  "dP_ducting": [
+   300,
+   "Pa"
+  ],
+  "dP_polishing": [
+   400,
+   "Pa"
+  ],
+  "dP_total_allowable": [
+   30,
+   "mbar"
+  ],
+  "blower_efficiency": 0.6
+ },
+ "utilities": {
+  "sfoc_generator": [
+   230,
+   "g/kWh"
+  ],
+  "aux_fuel": "MGO",
+  "boiler_fuel": "MGO",
+  "boiler_efficiency": 0.85,
+  "dh_steam": [
+   2.1,
+   "MJ/kg"
+  ],
+  "electrical_margin": [
+   60,
+   "kW"
+  ],
+  "steam_capacity": [
+   2000,
+   "kg/h"
+  ],
+  "extra_boiler_capacity": [
+   1000,
+   "kg/h"
+  ],
+  "economizer_T_out_min": [
+   170,
+   "degC"
+  ]
+ },
+ "storage": {
+  "mode": "pressurised",
+  "voyage_duration": [
+   1,
+   "d"
+  ],
+  "availability": 0.3,
+  "P_product": [
+   1.9,
+   "bar"
+  ],
+  "T_condense": [
+   20,
+   "degC"
+  ],
+  "filling_density": [
+   667,
+   "kg/m3"
+  ],
+  "T_design": [
+   50,
+   "degC"
+  ],
+  "specific_power": [
+   226,
+   "kWh/t"
+  ],
+  "rho_liquid": [
+   1150,
+   "kg/m3"
+  ],
+  "fill_limit": 0.95,
+  "storage_T": [
+   20,
+   "degC"
+  ],
+  "storage_P": [
+   60,
+   "bar"
+  ]
+ },
+ "absorber": {
+  "capture_fraction": 0.9,
+  "lean_loading": 0.2,
+  "mea_mass_fraction": 0.3,
+  "T_solvent_in": [
+   40,
+   "degC"
+  ],
+  "approach_to_pinch": 0.6,
+  "kga": 0.0005,
+  "cp_solvent": [
+   3700,
+   "J/(kg K)"
+  ],
+  "dP_allowable": [
+   1500,
+   "Pa"
+  ],
+  "max_height": [
+   15,
+   "m"
+  ],
+  "freeboard": [
+   2,
+   "m"
+  ],
+  "q_reboiler_specific": "loop",
+  "packing": {
+   "name": "generic random 25 mm, 250 m2/m3",
+   "dp_c1": 43.1,
+   "dp_c2": 1.8,
+   "f_max": 2.8,
+   "area_density": 250.0,
+   "void_fraction": 0.95
+  },
+  "design_flood_fraction": 0.75
+ },
+ "stripper": {
+  "pressure": [
+   1.9,
+   "bar"
+  ],
+  "T_reboiler": [
+   120,
+   "degC"
+  ],
+  "T_condenser": [
+   40,
+   "degC"
+  ],
+  "T_top_approach": [
+   15,
+   "K"
+  ],
+  "cross_exchanger_approach": [
+   10,
+   "K"
+  ],
+  "reboiler_efficiency": 1.0
+ },
+ "layout": {
+  "T_seawater": [
+   15,
+   "degC"
+  ],
+  "_note": "all other allowances: LayoutSpec defaults (PLACEHOLDER)"
+ },
+ "vessel": {
+  "location": "to be agreed with THEMS from the general arrangement drawings",
+  "max_volume_share": 0.02
+ },
+ "economics": {
+  "operating_hours_per_year": 2600,
+  "operators": 0,
+  "_note": "Oh et al. (2024) factor chain; 2600 h/y PLACEHOLDER tug"
+ },
+ "lca": {
+  "gwp": "AR4"
+ }
+}

@@ -82,7 +82,21 @@ def main(argv: list[str] | None = None) -> int:
                            "(E116) and Henry's-law check (E102)")
     p_dia.add_argument("case")
 
+    p_lay = sub.add_parser("layout", help="equipment list, volume, mass, plan "
+                           "area and height of the MEA plant, E150-E155 [0.8]")
+    p_lay.add_argument("case")
+    p_lay.add_argument("--design-load", type=float, default=None,
+                       help="override off_design.design_load")
+    p_lay.add_argument("--profile", action="store_true",
+                       help="run the profile first and size the CO2 tank on "
+                            "its mean capture rate (slower)")
+    p_lay.add_argument("--storage", choices=["refrigerated", "pressurised",
+                                             "compressed_gas"],
+                       help="override storage.mode")
+
     args = ap.parse_args(argv)
+    if args.cmd == "layout":
+        return _layout(args)
     if args.cmd == "profile":
         return _profile(args)
     if args.cmd in ("map", "series", "pfd", "econ", "lca", "diagnose", "dynamic"):
@@ -126,6 +140,31 @@ def main(argv: list[str] | None = None) -> int:
         print(compare(results))
     if case.source:
         print(f"case source: {case.source}")
+    return 0
+
+
+def _layout(args) -> int:
+    from dataclasses import replace
+
+    from . import layout, profile as pf
+
+    case = Case.from_json(args.case)
+    if case.engine_map is None or case.off_design is None:
+        print("a layout needs 'engine_map', 'operating_profile' and "
+              "'off_design'", file=sys.stderr)
+        return 2
+    if args.design_load is not None:
+        case = replace(case, off_design=replace(case.off_design,
+                                                design_load=args.design_load))
+    if args.storage:
+        case = replace(case, storage=replace(case.storage, mode=args.storage))
+    res = None
+    if args.profile:
+        res = pf.evaluate(case, case.engine_map, case.profile, case.off_design)
+    lay = layout.evaluate(case, profile_result=res)
+    print(layout.report(lay, case.name))
+    if case.vessel is not None and case.vessel.location:
+        print(f"  location: {case.vessel.location}")
     return 0
 
 
