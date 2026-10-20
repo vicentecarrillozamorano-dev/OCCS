@@ -10,3 +10,6 @@ dist/
 prototypes/**/*.npz
 prototypes/**/*.npy
 data/**/__pycache__/
+
+# outputs written by the notebooks
+notebooks/*.mat
