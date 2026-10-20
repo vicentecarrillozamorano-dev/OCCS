@@ -3,7 +3,7 @@
 Simulation of ship-board CO₂ capture: aqueous-MEA solvent absorption and
 gas-separation membranes, coupled to the ship's fuel, utilities and storage.
 
-Part of the **ANILLO-CC** project. BSD-3-Clause.
+Part of the **ANILLO-CC** project. GPL-3.0 (see `LICENSE`; third-party notices in `THIRD_PARTY_NOTICES.md`).
 
 **Release 0.6 — ship-side integration.** Steady state, evaluated across the
 vessel's operating profile or a recorded time series, with pumps charged,
@@ -391,4 +391,4 @@ release tag. Contributions are welcome, with one rule: **every correlation must
 arrive with its source, its validity envelope and a test.**
 
 Adapted from IDAES-PSE (BSD-3-Clause) where noted in `docs/theory.md`; that
-notice is retained wherever anything is ported.
+notice is retained in `THIRD_PARTY_NOTICES.md` and wherever anything is ported.

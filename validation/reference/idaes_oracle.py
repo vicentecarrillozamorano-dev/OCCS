@@ -72,7 +72,7 @@ from idaes.models_extra.column_models.properties.MEA_vapor import (
 
 
 # Scaling helpers, adapted from the IDAES test suite for this model.
-# IDAES-PSE is BSD-3-Clause; the notice is retained in this project's LICENSE.
+# IDAES-PSE is BSD-3-Clause; the notice is retained in THIRD_PARTY_NOTICES.md.
 def _scale_liquid(params, sf_flow=3e-4):
     params.set_default_scaling("enth_mol_phase", 3e-4)
     params.set_default_scaling("pressure", 1e-5)
