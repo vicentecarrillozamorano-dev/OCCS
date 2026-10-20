@@ -20,7 +20,8 @@ E113 Windowing: rows are grouped into windows of length dt_w (default 600 s);
      mixture stays exact), temperature is flow-weighted and the load is
      time-averaged. Each window is one steady state of E111, weighted by its
      duration in the E112 totals.
-E114 Loop-inventory lag (display only):
+E114 Heat-supply lag (display only; [0.7] applied to the reboiler heat, not
+     to the capture -- see evaluate_series):
          y_f,k = y_f,k-1 + (1 - exp(-dt_k / tau)) (y_k - y_f,k-1)
      the exact discretisation of tau dy_f/dt = y - y_f for an input held
      constant over each window. tau is an input with no validated default.
@@ -178,7 +179,8 @@ def lag(values: list[float], dts: list[float], tau: float) -> list[float]:
 
 
 def evaluate_series(case, rows: list[dict], *, window: float = 600.0,
-                    tau: float | None = None, design=None) -> SeriesResult:
+                    tau: float | None = None, design=None,
+                    lag_capture: bool = False) -> SeriesResult:
     """Run the fixed design column through a recorded series. E113-E114."""
     from .profile import ProfileBin, ProfileEvaluator, OperatingProfile
 
@@ -227,12 +229,24 @@ def evaluate_series(case, rows: list[dict], *, window: float = 600.0,
         "co2_captured_kg_h": [3600.0 * p.co2_captured for p in res.points],
     }
     if tau:
-        for k in ("reboiler_kW", "co2_captured_kg_h", "electrical_kW"):
+        # [0.7] E114 is applied to the HEAT only. The column answers the gas
+        # within minutes; what the inventory delays is the lean loading, and
+        # an equilibrium-limited stripper damps that. Lagging the captured CO2
+        # was measured against the reduced loop model (prototypes/
+        # loop_dynamics, now occs.dynamics) at 8-14 capture points of peak
+        # error, worse than no lag at all (< 3 points). For load-following
+        # transients of the capture itself use occs.dynamics.
+        keys = ["reboiler_kW"] + (["co2_captured_kg_h"] if lag_capture else [])
+        for k in keys:
             series[k + "_lagged"] = lag(series[k], dts, tau)
         warnings.append(
-            f"lagged series use a first-order filter with tau = {tau:.0f} s "
-            f"(E114): a display of the solvent-inventory delay, not a dynamic "
-            f"model")
+            f"reboiler heat lagged with a first-order filter, tau = {tau:.0f} s "
+            f"(E114): a display of the heat-supply delay, not a dynamic model")
+        if lag_capture:
+            warnings.append(
+                "lag_capture=True: the lagged CO2 capture is NOT a valid "
+                "transient (8-14 points peak error against the loop model); "
+                "use occs.dynamics (occs dynamic) for capture transients")
     return SeriesResult(windows=wins, profile=res, t=t_mid, series=series,
                         tau=tau, warnings=warnings + res.warnings)
 

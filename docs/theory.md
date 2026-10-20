@@ -216,6 +216,7 @@ src/occs/
 ├── profile.py          engine map, design + off-design, load profile E110–E112 [0.5]
 ├── auxiliaries.py      solvent and sea-water pumps                  E47–E48 [0.6]
 ├── timeseries.py       quasi-steady time series, display lag       E113–E114 [0.6]
+├── dynamics.py         loop inventories, heat lag, cold start      E140–E146 [0.7]
 ├── export.py           load maps for Simulink (.mat / .csv)        E115 [0.6]
 ├── diagnostics.py      Henry's-law check, effective K_G a          E102, E116 [0.6]
 ├── economics.py        CAPEX, OPEX, cost per tonne, sensitivity    E120–E125 [0.6]
@@ -1044,9 +1045,16 @@ vessel than on a 6.5 MW one.
 | **E113** | rows grouped into windows of length Δt_w; species **molar flows** time-averaged (the mixture stays exact), temperature flow-weighted, load time-averaged; each window is one steady state of E111, weighted by its duration in E112 | `windows_from_rows`, `evaluate_series` |
 | **E114** | display lag `y_f,k = y_f,k−1 + (1 − e^{−Δt_k/τ})(y_k − y_f,k−1)`, the exact discretisation of `τ dy_f/dt = y − y_f` for an input held over each window | `lag` |
 
-The lag is a **display filter** on the outputs, with a user-supplied τ and no
-validated default; it does not feed back into the column. The evaluation is a
-sequence of steady states and inherits the limits of §7.2.
+The lag is a **display filter** with a user-supplied τ and no validated
+default; it does not feed back into the column. The evaluation is a sequence
+of steady states and inherits the limits of §7.2.
+
+**[0.7] E114 is applied to the reboiler heat only.** Against the loop model of
+§4.21 a 50-min lag on the *capture* gave 8–14 points of peak error, worse than
+no lag (< 3 points): the column answers the gas in minutes, and an
+equilibrium-limited stripper damps the drift of the lean loading.
+`lag_capture=True` keeps the old behaviour with a warning. Capture transients
+belong to `occs dynamic`.
 
 ### 4.17 Load maps for Simulink — `export.py`  [0.6]
 
@@ -1112,6 +1120,35 @@ inventory data. On the 500 kW case the MEA plant's benefit is 544 t CO₂e/y
 for 4000 h, 54 % of the tank-to-wake baseline, against 61 % on a tank-to-wake
 basis alone: the well-to-tank term of the plant's own fuel is the largest
 addition.
+
+### 4.21 Loop dynamics — `dynamics.py`  [0.7]
+
+The column stays algebraic (the E110 design column, solved rate-based on a grid
+of engine load × lean loading); the solvent inventories and the heat supply are
+integrated around it, the structure §7.2 asks for and the one a Simulink block
+can carry (two tables, three integrators).
+
+| Tag | Equation | Implementation |
+|---|---|---|
+| **E140** | rich inventory, perfectly mixed: `M_R dα_R/dt = L (α_rich,col − α_R)` | `simulate` |
+| **E141** | lean inventory, perfectly mixed: `M_L dα_L/dt = L (α_lean,str − α_L)`; `M_R + M_L = L_design τ_inv`, `M_R = f_R (M_R + M_L)` | `simulate` |
+| **E142** | equilibrium-limited stripper: `α_lean,str = α*` (E70) while `Q_av ≥ Q_req(α*)`, else the `α` with `Q_req(α_R, T_R, α) = Q_av`; `Q_req` per kg/s tabulated from `loop.solve_loop` as a value at `α*` and a slope (linear to < 3 %) | `build_table`, `simulate` |
+| **E143** | heat supply: `τ_Q dQ_av/dt = Q_ss(load) − Q_av` | `simulate` |
+| **E144** | capture of the treated gas = table(load, α_L) of the E110 column at the E111 solvent schedule; rich loading and temperature from the same table | `ColumnTable.column` |
+| **E145** | cold start: `ΔT = (T_reb − T_amb)(1 − e^{−t_off/τ_cool})`, `E_wu = f_hot (M_R + M_L) c_p ΔT` supplied at `Q_max`; no capture until supplied | `simulate` |
+| **E146** | standby: with `keep_hot`, `Q_sb` (a fraction of the design duty) through every stop and no warm-up | `simulate` |
+
+Each linear update is the exact solution over a step with its inputs held.
+Inputs with PLACEHOLDER defaults: `τ_inv` = 3 000 s, `f_R` = 0.5, `τ_Q` = 300 s,
+`f_hot` = 0.4, `τ_cool` = 8 h, `Q_sb` = 5 % of the design duty.
+
+**Results (500 kW illustrative case).** Constant load reproduces `occs profile`
+exactly (I1). On a 90 → 50 → 90 % cycle the quasi-steady evaluation
+over-predicts the captured CO₂ by 0.48 % with 1.4 points of peak difference;
+on `examples/load_record_illustrative.csv` by 0.62 % and 1.6 points. A 4-h stop
+costs 0.33 GJ of warm-up and 0.08 t of uncaptured CO₂ at the defaults (I3).
+The gas-side capture of the column table and its liquid-side loading change
+differ by a steady 2.4 % (I2): recorded, to be traced.
 
 ## 5. Provisional elements — full disclosure
 

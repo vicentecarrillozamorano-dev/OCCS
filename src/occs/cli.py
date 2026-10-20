@@ -51,8 +51,21 @@ def main(argv: list[str] | None = None) -> int:
     p_ser.add_argument("--window", type=float, default=600.0,
                        help="averaging window, s (default 600)")
     p_ser.add_argument("--tau", type=float, default=None,
-                       help="loop-inventory lag for display, s (E114)")
+                       help="heat-supply lag on the reboiler duty, s (E114); for capture transients use 'occs dynamic'")
     p_ser.add_argument("--out", help="write the window series to this CSV")
+
+    p_dyn = sub.add_parser("dynamic", help="loop dynamics along a load record "
+                           "(CSV with time_s and load), E140-E146 [0.7]")
+    p_dyn.add_argument("case")
+    p_dyn.add_argument("csv")
+    p_dyn.add_argument("--dt", type=float, default=20.0, help="step, s")
+    p_dyn.add_argument("--tau-inventory", type=float, default=3000.0,
+                       help="solvent residence time at design flow, s (PLACEHOLDER)")
+    p_dyn.add_argument("--tau-heat", type=float, default=300.0,
+                       help="heat-supply lag, s (PLACEHOLDER)")
+    p_dyn.add_argument("--keep-hot", action="store_true",
+                       help="hold the plant hot through engine stops (E146)")
+    p_dyn.add_argument("--out", help="write the time series to this CSV")
 
     p_pfd = sub.add_parser("pfd", help="draw draft PFDs (SVG) from a run")
     p_pfd.add_argument("case")
@@ -72,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "profile":
         return _profile(args)
-    if args.cmd in ("map", "series", "pfd", "econ", "lca", "diagnose"):
+    if args.cmd in ("map", "series", "pfd", "econ", "lca", "diagnose", "dynamic"):
         return _v06(args)
     if args.cmd != "run":                      # pragma: no cover
         ap.error("unknown command")
@@ -160,6 +173,33 @@ def _v06(args) -> int:
         print(report_series(res, case.name))
         if args.out:
             res.to_csv(args.out)
+            print(f"wrote {args.out}")
+        return 0
+    if args.cmd == "dynamic":
+        import csv as _csv
+
+        from . import dynamics as D
+        from .timeseries import read_csv
+
+        rows = read_csv(args.csv)
+        t = [r["time_s"] if "time_s" in r else 3600.0 * r["time_h"] for r in rows]
+        if "load" in rows[0]:
+            ld = [r["load"] / 100.0 if r["load"] > 1.5 else r["load"] for r in rows]
+        elif "shaft_power_kW" in rows[0]:
+            ld = [1e3 * r["shaft_power_kW"] / case.engine_map.mcr for r in rows]
+        else:
+            raise SystemExit("occs dynamic needs a 'load' or 'shaft_power_kW' column")
+        spec = D.LoopDynamicsSpec(dt=args.dt, tau_inventory=args.tau_inventory,
+                                  tau_heat=args.tau_heat, keep_hot=args.keep_hot)
+        res = D.simulate(case, t, ld, spec=spec)
+        print(D.report(res, case.name))
+        if args.out:
+            keys = list(res.series)
+            with open(args.out, "w", newline="", encoding="utf-8") as fh:
+                w = _csv.writer(fh)
+                w.writerow(["t_s"] + keys)
+                for i, ti in enumerate(res.t):
+                    w.writerow([f"{ti:.0f}"] + [f"{float(res.series[k][i]):.6g}" for k in keys])
             print(f"wrote {args.out}")
         return 0
     if args.cmd == "pfd":
