@@ -201,7 +201,7 @@ La versión 1.0 completa es ambiciosa para ese plazo; si no alcanza, lo que se p
 | **1.0-T3** Reproducibilidad | D | Un script `make_report_figures.py` que regenere todas las cifras y figuras del informe final desde los casos, con semillas fijas. | 2 |
 | **1.0-T4** Integración continua | C | GitHub Actions con los tests rápidos en cada push y los lentos cada noche. | 1 |
 | **1.0-T5** Optimización sobre el perfil (E160–E165) | P | Elegir carga de diseño, carga pobre y presión del regenerador que maximicen la reducción neta o minimicen USD/t evitada, con restricciones de altura, masa y kW. | 6 |
-| **1.0-T6** Publicación | P | Licencia BSD-3 revisada, DOI en Zenodo, y CITATION.cff con el reconocimiento a HSL si se usa el oráculo IDAES. | 2 |
+| **1.0-T6** Publicación | P | Licencia GPL-3.0 revisada, DOI en Zenodo, y CITATION.cff con el reconocimiento a HSL si se usa el oráculo IDAES. | 2 |
 
 **Condición para cerrar 1.0:**
 

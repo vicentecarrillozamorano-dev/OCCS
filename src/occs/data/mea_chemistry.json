@@ -64,7 +64,7 @@
     },
     "_analogy": "H_CO2,solution / H_N2O,solution = H_CO2,water / H_N2O,water",
     "mea_solution": {
-      "_comment": "Physical solubility of CO2 in AQUEOUS MEA via the N2O analogy with a mass-fraction mixing rule and an excess term. Source: Jiru, Eimer & Wenjuan (2012), Ind. Eng. Chem. Res. 51, 6958-6966; coefficients as implemented in IDAES-PSE idaes.models_extra.column_models.properties.MEA_solvent (class N2OAnalogy, BSD-3-Clause, notice in LICENSE). Added in release 0.5: through 0.4 the rate-based absorber used the WATER value while its docstring claimed the solution value.",
+      "_comment": "Physical solubility of CO2 in AQUEOUS MEA via the N2O analogy with a mass-fraction mixing rule and an excess term. Source: Jiru, Eimer & Wenjuan (2012), Ind. Eng. Chem. Res. 51, 6958-6966; coefficients as implemented in IDAES-PSE idaes.models_extra.column_models.properties.MEA_solvent (class N2OAnalogy, BSD-3-Clause, notice in THIRD_PARTY_NOTICES.md). Added in release 0.5: through 0.4 the rate-based absorber used the WATER value while its docstring claimed the solution value.",
       "_form": "ln H = w_M ln H_CO2,MEA + w_W ln H_CO2,W + w_M w_W (c1 + c2 t + c3 t^2 + c4 w_W), H in Pa m3/mol, t in degC, w on a CO2-free basis; H_CO2,MEA = H_N2O,MEA H_CO2,W / H_N2O,W",
       "h_n2o_mea": {
         "a": 244800.0,
