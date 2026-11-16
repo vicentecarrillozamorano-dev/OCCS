@@ -13,3 +13,7 @@ data/**/__pycache__/
 
 # outputs written by the notebooks
 notebooks/*.mat
+
+refs_litrev/
+proyecto_*/**/*.pdf
+*.pptx
