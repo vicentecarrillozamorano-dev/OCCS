@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = {
     "lambda_variable": ROOT / "cases" / "tug_man_d2676_478kW.json",
     "lambda_constant": ROOT / "cases" / "tug_man_d2676_478kW_afr_const.json",
+    "sanantonio": ROOT / "cases" / "tug_h2_sanantonio_3730kW.json",
 }
 
 

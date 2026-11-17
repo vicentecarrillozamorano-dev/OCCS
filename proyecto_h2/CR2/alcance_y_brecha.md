@@ -151,3 +151,39 @@ Restricciones: unas 3 semanas; la entrega MCFT (27 nov) compite por tiempo; el c
 ## Fuentes
 
 Ver `proyecto_h2/datos/FUENTES.md` (registro completo con DOI, fecha de acceso y estado).
+
+---
+
+## 9. Actualización (16 nov, tarde): fuentes con paywall y caso San Antonio
+
+**Decisiones de Vicente:** brecha y opción B aceptadas; el diámetro a plena carga queda como mención breve; el proxy se mantiene explicado y se escala a un remolcador de San Antonio.
+
+**Lo que agregan las fuentes nuevas** (detalle en `datos/FUENTES.md`):
+
+- **Feenstra et al. (2019):** el antecedente más cercano en escala (1,3 y 3 MW). Diseña a 100 % de carga, sin perfil, con un absorbedor de 10 m × 1,5 m; los equipos van "en la casa de máquinas y la chimenea por la altura de las columnas". Su altura es del mismo orden que la de occs. **Refuerza la brecha:** se diseña en un punto y a la altura se la acomoda, no se la optimiza.
+- **Tian et al. (2025)** (piloto a bordo) declara explícitamente que no estudió "el efecto de la altura de la torre ... particularmente importante en entornos marinos con espacio limitado". Es una cita directa para la brecha.
+- **Zhang et al. (2017) y Di et al. (2019):** el movimiento del buque degrada la distribución del líquido y el área de transferencia. Con relleno aleatorio y L/D = 3, la inclinación debe ser < 3°, y el efecto empeora con L/D. Nuestra columna tiene L/D ≈ 9 por lecho. **Barrera nueva: la esbeltez**, no solo la altura.
+- **Menon y Chan (2022):** perfil de un remolcador de 2 MW (60 % idling, 15 % tránsito, 10 % standby, 15 % remolque) con la potencia de cada modo. **Kose (2026):** 1 871–3 991 h/año de operación medida en remolcadores con CAT 3512 (1,2–1,8 MW). **Schlaerth et al. (2021)** no trae datos de carga del motor; sirve solo para la relevancia.
+- **ICS (MEPC 85/7/10):** la absorción es más adecuada para rutas regulares con recepción en puerto. El remolcador es el caso extremo de ruta regular.
+- **Seo et al. (2016):** marco para la licuefacción (6–65 bar, óptimo de 15 bar a gran escala). Es la base de la opción B.
+
+**Caso nuevo:** `cases/tug_h2_sanantonio_3730kW.json`.
+
+- **Potencia:** 3 730 kW, porque los remolcadores *Riñihue* y *Neltume* de Ultratug en San Antonio tienen > 5 000 HP y 73,5 t de bollard pull. La flota de SAAM en Chile y Perú tiene 65 t de BP en promedio y las unidades nuevas tienen 2 × 2 200 kW.
+- **Perfil:** fracciones de Menon y Chan.
+- **Horas:** 3 190 h/año, la media de Kose.
+- **Supuesto:** se usa el mapa específico del MAN D2676 escalado (los motores reales son de la clase CAT 3516 o MTU 4000).
+
+Resultados (diseño al 75 %; `resultados/barrido_altura_captura_sanantonio_*.json`):
+
+| Captura de diseño | Ø (m) | Altura (m) | Captura / neto en el año | CO₂ capturado (t/año) | Planta (m³ / t en operación) |
+|---|---|---|---|---|---|
+| 70 % | 1,54 | 9,6 | 74,0 / 62,2 % | 1 862 | 167 / 89 |
+| 80 % | 1,54 | 11,8 | 82,9 / 66,3 % | 2 085 | 191 / 100 |
+| 90 % | 1,54 | 14,9 | 91,1 / 70,0 % | 2 290 | 219 / 112 |
+
+- **H1 confirmada con un perfil distinto y con fuente:** la misma altura que el proxy; el diámetro escala con √(potencia) (0,55 × √7,8 = 1,54 m).
+- **Diámetro a plena carga** (Ø 1,77 m): +2,5 puntos netos con 70 % de diseño, +1,4 con 80 % y **0 con 90 %** (69,9 %). La palanca depende del perfil: con el de Menon hay pocas horas a plena carga.
+- **Almacenamiento diario: 6,3 t de CO₂ por día.** Refrigerado: 5,7 m³ y 2,3 t de acero (226 kWh/t, placeholder). Presurizado: 9,4 m³, **14,8 t de acero** y 81 kWh/t. Gas: 44 m³. **A esta escala el presurizado ya no es obviamente mejor**, lo que hace más necesario el modelo de licuefacción (opción B).
+- **Puente H₂ (estequiométrico):** 2 290 t de CO₂ al año → ≈ 315 t de H₂ → ≈ 1 670 t de e-metanol al año por remolcador.
+- **Barrera de layout:** 219 m³ y 112 t en un casco de ~23 m de eslora (holguras PLACEHOLDER).
