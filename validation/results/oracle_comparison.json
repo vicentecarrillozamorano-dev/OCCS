@@ -1,0 +1,80 @@
+{
+ "vle": {
+  "model": "speciation (pseudo-equilibrium, ideal activities)",
+  "equilibrium_source": "Austgen (1989) via Freguia (2002)",
+  "calibration_form": "d_ln_K(T) = a + b (1000/T - 1000/T_ref)",
+  "reference_T_K": 313.15,
+  "d_ln_K_carbamate_reversion": {
+   "a": 1.3869,
+   "b": 0.0082
+  },
+  "d_ln_K_mea_protonation": {
+   "a": 0.1049,
+   "b": 0.8545
+  },
+  "d_ln_K_at_reference_T": {
+   "carbamate": 1.3869,
+   "protonation": 0.1049
+  },
+  "calibration_target": "IDAES_MEA_SOLVENT",
+  "calibration_target_is_experimental": false,
+  "fit_domain": "243 points: mass fraction MEA 0.20 / 0.30 / 0.40, T 313.15-393.15 K in 10 K steps, loading 0.10-0.50 in 0.05 steps.",
+  "fit_quality": "rms ln-residual 0.0561 (about 5.6 % rms in p*_CO2); worst point 30 % at 40 wt%, 120 degC, loading 0.50. Absorber-relevant corner (loading 0.10-0.25, 40-70 degC) rms 3.1 %."
+ },
+ "comparisons": [
+  {
+   "case": "marine, 3.3 m x 8 m",
+   "case_spec": {
+    "diameter": 3.3,
+    "length": 8.0,
+    "gas_flow": 640.0,
+    "gas_T": 313.15,
+    "gas_P": 100825.0,
+    "y_co2": 0.0358,
+    "y_h2o": 0.074,
+    "y_o2": 0.144,
+    "liquid_flow": 1200.8,
+    "liquid_T": 313.15,
+    "x_co2": 0.02195,
+    "x_mea": 0.1098,
+    "finite_elements": 40
+   },
+   "axial_convention": "x_is_height",
+   "oracle": {
+    "label": "IDAES MEAColumn",
+    "capture_fraction": 0.9768936520283922,
+    "rich_loading": 0.3696696688221653,
+    "lean_loading": 0.1999089253187614,
+    "bulge_temperature": 331.92035754181325,
+    "bulge_position_fraction": 0.8,
+    "liquid_T_out": 318.46512781004475
+   },
+   "occs": [
+    {
+     "label": "occs lumped",
+     "capture_fraction": 0.8565420440624466,
+     "rich_loading": 0.3487554389480994,
+     "lean_loading": 0.1999089253187614,
+     "bulge_temperature": 326.97866439032595,
+     "bulge_position_fraction": 0.5166666666666666,
+     "liquid_T_out": 321.4076744945737,
+     "mea_mass_fraction": 0.3001057148426594,
+     "solvent_mass_flow": 27.996556344271998,
+     "warnings": []
+    },
+    {
+     "label": "occs Onda 25 mm",
+     "capture_fraction": 0.8200094952034821,
+     "rich_loading": 0.34240695603433613,
+     "lean_loading": 0.1999089253187614,
+     "bulge_temperature": 329.3814002428218,
+     "bulge_position_fraction": 0.75,
+     "liquid_T_out": 318.1015588048006,
+     "mea_mass_fraction": 0.3001057148426594,
+     "solvent_mass_flow": 27.996556344271998,
+     "warnings": []
+    }
+   ]
+  }
+ ]
+}

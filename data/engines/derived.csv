@@ -1,0 +1,9 @@
+engine_id,rating_kW,sfoc_g_kWh,sfoc_basis,m_fuel_kg_h,exhaust_mass_flow_kg_h,exhaust_basis,excess_air_ratio,y_CO2_wet_pct,y_H2O_wet_pct,y_O2_wet_pct,y_N2_wet_pct,closure_exh_over_air_plus_fuel,vol_check_published_over_implied
+MAN_5L1624_1200,500.0,195.0,ASSUMED,97.5,3600,published,2.469,5.61,6.11,12.05,76.22,0.947,
+MAN_5L1624_1000,450.0,195.0,ASSUMED,87.8,3100,published,2.359,5.87,6.34,11.66,76.13,,
+MAN_D2676LE425,478.0,224.0,published,107.1,2540,published,1.562,8.74,8.98,7.18,75.09,0.953,1.023
+MAN_D2676LE451,210.0,213.0,published,44.7,1390,published,2.067,6.67,7.08,10.41,75.84,0.953,1.021
+CAT_C18_A_447,447.0,263.1,from fuel_rate x RHO_FUEL,117.6,2648,intake air + fuel,1.479,9.21,9.41,6.45,74.92,1.0,0.757
+SCANIA_DI16091M_1500,480.0,203.0,published,97.4,,,,,,,,,
+SCANIA_DI16091M_1800,596.0,210.0,published,125.2,,,,,,,,,
+CUMMINS_QSK19M_492,492.0,,,,,,,,,,,,

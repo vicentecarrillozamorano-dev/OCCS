@@ -1,0 +1,252 @@
+{
+  "name": "small vessel, 500 kW high-speed diesel, load profile",
+  "source": "ILLUSTRATIVE CASE for the release 0.5 load-profile machinery. The engine map shape (SFOC vs load) is the generic curve of the Fourth IMO GHG Study (2020): SFOC = SFOC_base (0.455 L^2 - 0.710 L + 1.280), after Jalkanen et al. The base SFOC, excess-air ratios, exhaust temperatures, utilities and the operating profile are PLACEHOLDERS typical of a small turbocharged four-stroke high-speed diesel on MGO. They are NOT data for a named engine or vessel and must be replaced with the engine maker's project-guide data and the operator's load record before any result is quoted.",
+  "notes": [
+    "Replace engine_map.points with the project-guide table (SFOC, exhaust mass flow or excess-air ratio, and temperature after turbocharger) at each load, or with measured exhaust analyses using the 'exhaust' form of a point.",
+    "The operating profile is a placeholder of 1000 h. Replace it with the vessel's load record (hours per load bin).",
+    "steam_capacity is set high on purpose: a small vessel has no spare economizer steam, so the capture plant is assumed to bring its own exhaust-gas heat recovery unit, and the credit (E46) is then limited by what the exhaust can give above 170 degC at each load.",
+    "Small high-speed engines run richer than large two-strokes (excess-air ratio about 2 at full load), so their exhaust carries 6-7 vol% CO2 at high load, falling towards 4 % at low load.",
+    "absorber.approach_to_pinch = 0.6 sets the design circulation (rich loading 60 % of the way from lean to the pinch). At 0.75 the rate-based model needs about 12 m of 25 mm random packing for 90 % capture, which does not fit a small vessel; more solvent buys a shorter column at the cost of reboiler duty."
+  ],
+  "ambient": {
+    "T": [
+      25,
+      "degC"
+    ],
+    "P": [
+      100,
+      "kPa"
+    ],
+    "relative_humidity": 0.3
+  },
+  "engine_map": {
+    "mcr": [
+      500,
+      "kW"
+    ],
+    "fuel": "MGO",
+    "source": "ILLUSTRATIVE; SFOC shape from the Fourth IMO GHG Study (2020) with an assumed 210 g/kWh base",
+    "points": [
+      {
+        "load": 0.25,
+        "sfoc": [
+          237.5,
+          "g/kWh"
+        ],
+        "excess_air_ratio": 3.6,
+        "T_exhaust": [
+          300,
+          "degC"
+        ]
+      },
+      {
+        "load": 0.5,
+        "sfoc": [
+          218.1,
+          "g/kWh"
+        ],
+        "excess_air_ratio": 2.6,
+        "T_exhaust": [
+          370,
+          "degC"
+        ]
+      },
+      {
+        "load": 0.75,
+        "sfoc": [
+          210.7,
+          "g/kWh"
+        ],
+        "excess_air_ratio": 2.2,
+        "T_exhaust": [
+          410,
+          "degC"
+        ]
+      },
+      {
+        "load": 1.0,
+        "sfoc": [
+          215.3,
+          "g/kWh"
+        ],
+        "excess_air_ratio": 2.0,
+        "T_exhaust": [
+          450,
+          "degC"
+        ]
+      }
+    ]
+  },
+  "operating_profile": {
+    "source": "PLACEHOLDER small-craft profile, 1000 h",
+    "bins": [
+      {
+        "load": 0.25,
+        "hours": 250
+      },
+      {
+        "load": 0.5,
+        "hours": 300
+      },
+      {
+        "load": 0.75,
+        "hours": 350
+      },
+      {
+        "load": 0.9,
+        "hours": 100
+      }
+    ]
+  },
+  "off_design": {
+    "design_load": 0.75,
+    "target_capture": 0.9,
+    "turndown": 2.5,
+    "below_turndown": "min_solvent",
+    "n_cells": 14,
+    "rate_packing": "onda",
+    "nominal_size": [
+      25,
+      "mm"
+    ],
+    "max_height": [
+      12,
+      "m"
+    ]
+  },
+  "conditioning": {
+    "T_quench_out": [
+      40,
+      "degC"
+    ],
+    "dP_quench": [
+      500,
+      "Pa"
+    ],
+    "dP_ducting": [
+      300,
+      "Pa"
+    ],
+    "dP_polishing": [
+      400,
+      "Pa"
+    ],
+    "dP_total_allowable": [
+      30,
+      "mbar"
+    ],
+    "blower_efficiency": 0.6
+  },
+  "utilities": {
+    "sfoc_generator": [
+      230,
+      "g/kWh"
+    ],
+    "aux_fuel": "MGO",
+    "boiler_fuel": "MGO",
+    "boiler_efficiency": 0.85,
+    "dh_steam": [
+      2.1,
+      "MJ/kg"
+    ],
+    "electrical_margin": [
+      60,
+      "kW"
+    ],
+    "steam_capacity": [
+      2000,
+      "kg/h"
+    ],
+    "extra_boiler_capacity": [
+      1000,
+      "kg/h"
+    ],
+    "economizer_T_out_min": [
+      170,
+      "degC"
+    ]
+  },
+  "storage": {
+    "specific_power": [
+      226,
+      "kWh/t"
+    ],
+    "rho_liquid": [
+      1150,
+      "kg/m3"
+    ],
+    "fill_limit": 0.95,
+    "voyage_duration": [
+      3,
+      "d"
+    ],
+    "storage_T": [
+      -49,
+      "degC"
+    ],
+    "storage_P": [
+      7,
+      "bar"
+    ]
+  },
+  "absorber": {
+    "capture_fraction": 0.9,
+    "lean_loading": 0.2,
+    "mea_mass_fraction": 0.3,
+    "T_solvent_in": [
+      40,
+      "degC"
+    ],
+    "approach_to_pinch": 0.6,
+    "kga": 0.0005,
+    "cp_solvent": [
+      3700,
+      "J/(kg K)"
+    ],
+    "dP_allowable": [
+      1500,
+      "Pa"
+    ],
+    "max_height": [
+      15,
+      "m"
+    ],
+    "freeboard": [
+      2,
+      "m"
+    ],
+    "q_reboiler_specific": "loop",
+    "packing": {
+      "name": "generic random 25 mm, 250 m2/m3",
+      "dp_c1": 43.1,
+      "dp_c2": 1.8,
+      "f_max": 2.8,
+      "area_density": 250.0,
+      "void_fraction": 0.95
+    },
+    "design_flood_fraction": 0.75
+  },
+  "stripper": {
+    "pressure": [
+      1.9,
+      "bar"
+    ],
+    "T_reboiler": [
+      120,
+      "degC"
+    ],
+    "T_condenser": [
+      40,
+      "degC"
+    ],
+    "T_top_approach": [
+      15,
+      "K"
+    ],
+    "cross_exchanger_approach": [
+      10,
+      "K"
+    ],
+    "reboiler_efficiency": 1.0
+  }
+}

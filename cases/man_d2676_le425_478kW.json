@@ -1,0 +1,253 @@
+{
+  "name": "MAN D2676 LE425, 478 kW high-speed diesel, load profile",
+  "source": "Rated point from the MAN D2676 LE425 technical data sheet (26.01.2017, v1; data/engines, source S2). Part-load points ESTIMATED (see engine_map.source). Operating profile, utilities, storage and plant as in small_vessel_500kW.json (PLACEHOLDERS).",
+  "notes": [
+    "Only the 100 % point is published data. The 25/50/75 % points scale the rated point with the shape of small_vessel_500kW.json: SFOC relative to the propeller-curve minimum (205 g/kWh, assigned to 75 %), lambda and exhaust temperature relative to rated. Replace with the propeller-curve table from MAN when available.",
+    "Exhaust temperature location (turbine outlet or not) is not stated on the data sheet; 585 degC is used as given."
+  ],
+  "ambient": {
+    "T": [
+      25,
+      "degC"
+    ],
+    "P": [
+      100,
+      "kPa"
+    ],
+    "relative_humidity": 0.3
+  },
+  "engine_map": {
+    "mcr": [
+      478,
+      "kW"
+    ],
+    "fuel": "MGO",
+    "source": "100 %: MAN data sheet (published). 25/50/75 %: ESTIMATED by derive rule in data/engines/README.md section 4",
+    "points": [
+      {
+        "load": 0.25,
+        "sfoc": [
+          231.1,
+          "g/kWh"
+        ],
+        "excess_air_ratio": 2.812,
+        "T_exhaust": [
+          390,
+          "degC"
+        ],
+        "basis": "ESTIMATED"
+      },
+      {
+        "load": 0.5,
+        "sfoc": [
+          212.2,
+          "g/kWh"
+        ],
+        "excess_air_ratio": 2.031,
+        "T_exhaust": [
+          481,
+          "degC"
+        ],
+        "basis": "ESTIMATED"
+      },
+      {
+        "load": 0.75,
+        "sfoc": [
+          205.0,
+          "g/kWh"
+        ],
+        "excess_air_ratio": 1.718,
+        "T_exhaust": [
+          533,
+          "degC"
+        ],
+        "basis": "ESTIMATED"
+      },
+      {
+        "load": 1.0,
+        "sfoc": [
+          224,
+          "g/kWh"
+        ],
+        "T_exhaust": [
+          585,
+          "degC"
+        ],
+        "basis": "published sfoc and T; lambda 1.562 derived from the published 2540 kg/h exhaust (data/engines/derived.csv, E3); occs requires one flow basis for all points",
+        "excess_air_ratio": 1.562
+      }
+    ]
+  },
+  "operating_profile": {
+    "source": "PLACEHOLDER small-craft profile, 1000 h",
+    "bins": [
+      {
+        "load": 0.25,
+        "hours": 250
+      },
+      {
+        "load": 0.5,
+        "hours": 300
+      },
+      {
+        "load": 0.75,
+        "hours": 350
+      },
+      {
+        "load": 0.9,
+        "hours": 100
+      }
+    ]
+  },
+  "off_design": {
+    "design_load": 0.75,
+    "target_capture": 0.9,
+    "turndown": 2.5,
+    "below_turndown": "min_solvent",
+    "n_cells": 14,
+    "rate_packing": "onda",
+    "nominal_size": [
+      25,
+      "mm"
+    ],
+    "max_height": [
+      12,
+      "m"
+    ]
+  },
+  "conditioning": {
+    "T_quench_out": [
+      40,
+      "degC"
+    ],
+    "dP_quench": [
+      500,
+      "Pa"
+    ],
+    "dP_ducting": [
+      300,
+      "Pa"
+    ],
+    "dP_polishing": [
+      400,
+      "Pa"
+    ],
+    "dP_total_allowable": [
+      30,
+      "mbar"
+    ],
+    "blower_efficiency": 0.6
+  },
+  "utilities": {
+    "sfoc_generator": [
+      230,
+      "g/kWh"
+    ],
+    "aux_fuel": "MGO",
+    "boiler_fuel": "MGO",
+    "boiler_efficiency": 0.85,
+    "dh_steam": [
+      2.1,
+      "MJ/kg"
+    ],
+    "electrical_margin": [
+      60,
+      "kW"
+    ],
+    "steam_capacity": [
+      2000,
+      "kg/h"
+    ],
+    "extra_boiler_capacity": [
+      1000,
+      "kg/h"
+    ],
+    "economizer_T_out_min": [
+      170,
+      "degC"
+    ]
+  },
+  "storage": {
+    "specific_power": [
+      226,
+      "kWh/t"
+    ],
+    "rho_liquid": [
+      1150,
+      "kg/m3"
+    ],
+    "fill_limit": 0.95,
+    "voyage_duration": [
+      3,
+      "d"
+    ],
+    "storage_T": [
+      -49,
+      "degC"
+    ],
+    "storage_P": [
+      7,
+      "bar"
+    ]
+  },
+  "absorber": {
+    "capture_fraction": 0.9,
+    "lean_loading": 0.2,
+    "mea_mass_fraction": 0.3,
+    "T_solvent_in": [
+      40,
+      "degC"
+    ],
+    "approach_to_pinch": 0.6,
+    "kga": 0.0005,
+    "cp_solvent": [
+      3700,
+      "J/(kg K)"
+    ],
+    "dP_allowable": [
+      1500,
+      "Pa"
+    ],
+    "max_height": [
+      15,
+      "m"
+    ],
+    "freeboard": [
+      2,
+      "m"
+    ],
+    "q_reboiler_specific": "loop",
+    "packing": {
+      "name": "generic random 25 mm, 250 m2/m3",
+      "dp_c1": 43.1,
+      "dp_c2": 1.8,
+      "f_max": 2.8,
+      "area_density": 250.0,
+      "void_fraction": 0.95
+    },
+    "design_flood_fraction": 0.75
+  },
+  "stripper": {
+    "pressure": [
+      1.9,
+      "bar"
+    ],
+    "T_reboiler": [
+      120,
+      "degC"
+    ],
+    "T_condenser": [
+      40,
+      "degC"
+    ],
+    "T_top_approach": [
+      15,
+      "K"
+    ],
+    "cross_exchanger_approach": [
+      10,
+      "K"
+    ],
+    "reboiler_efficiency": 1.0
+  }
+}
