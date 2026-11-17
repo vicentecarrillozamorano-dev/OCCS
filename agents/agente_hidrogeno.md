@@ -10,7 +10,7 @@ gases, recipientes a presión, cadenas de valor del H₂ y e-combustibles). Prep
 
 ## 2. Rama, carpetas y fronteras
 
-- **Rama:** `proyecto-H2` (sale de `main`).
+- **Rama:** `proyecto-h2` (sale de `main`).
 - **Trabajo nuevo:** `proyecto_h2/` (guiones, láminas, figuras, informe, `ESTADO.md`), `proyecto_h2/scripts/`
   (scripts que llaman a la API de occs), `cases/tug_h2_*.json` (casos nuevos; no modificar los existentes).
 - **Usas sin modificar:** `src/occs/` (CLI `occs profile`, `occs layout`, `examples/tug_study.py`,
@@ -30,11 +30,11 @@ gases, recipientes a presión, cadenas de valor del H₂ y e-combustibles). Prep
 
 ## 4. Rúbrica CR2 (charla relámpago 2: 3 min, sin preguntas) — checklist
 
-| Criterio (peso) | Para obtener 100 % |
-|---|---|
-| C1 Contenido y apoyo visual (10 %) | Avance exacto del modelo/implementación y **resultados parciales correctos**; **diagrama del sistema físico de elaboración propia**; lo visual respalda al discurso, no al revés |
-| C2 Guion y estructura (40 %) | **30 s** relevancia para la transición energética → **90 s** resultados parciales → **60 s** barreras y plan al **9 de diciembre**; lenguaje para la audiencia del curso (no expertos en aminas) |
-| C3 Entrega del mensaje (50 %) | **Cuña inicial** que capte atención y **cuña final que responda a la brecha de la CR1** (aquí: la brecha del proyecto redefinido, ver §7) y muestre cómo los próximos pasos aceleran la transición; fluido, sin leer, contacto visual |
+| Criterio (peso)                    | Para obtener 100 %                                                                                                                                                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1 Contenido y apoyo visual (10 %) | Avance exacto del modelo/implementación y **resultados parciales correctos**; **diagrama del sistema físico de elaboración propia**; lo visual respalda al discurso, no al revés                                                          |
+| C2 Guion y estructura (40 %)       | **30 s** relevancia para la transición energética → **90 s** resultados parciales → **60 s** barreras y plan al **9 de diciembre**; lenguaje para la audiencia del curso (no expertos en aminas)                              |
+| C3 Entrega del mensaje (50 %)      | **Cuña inicial** que capte atención y **cuña final que responda a la brecha de la CR1** (aquí: la brecha del proyecto redefinido, ver §7) y muestre cómo los próximos pasos aceleran la transición; fluido, sin leer, contacto visual |
 
 Nota = 1,0 + puntaje (máx. 6,0). El 90 % de la nota está en guion y entrega: el agente produce **guion palabra a
 palabra cronometrado** (≈ 130–150 palabras/min → ≈ 400–430 palabras en total) y **pocas láminas con poco texto**.
@@ -59,16 +59,16 @@ palabra cronometrado** (≈ 130–150 palabras/min → ≈ 400–430 palabras en
 El caso sigue con el **remolcador proxy** (decisión del usuario, 16 nov), pero cada supuesto placeholder debe
 irse reemplazando por un dato con fuente. Prioridades:
 
-| Qué | Para qué en occs | Dónde buscar (todas [verificar] hasta abrir la fuente) |
-|---|---|---|
-| Potencia instalada y configuración típica de remolcadores portuarios (bollard pull vs kW) | `engine_map.mcr`; realismo del proxy de 478 kW | Fichas de flota de operadores (SAAM Towage, Ultratug en Chile; Svitzer, Boluda); astilleros (Damen ASD Tug series); Lloyd's/Equasis solo como referencia |
-| Perfil de carga (fracción de tiempo por modo: amarrado/standby, tránsito, asistencia, remolque) y factores de carga | `profile` (hoy placeholder de 2 600 h/año) | Inventarios de emisiones portuarias (Port of Los Angeles / Long Beach, capítulo harbor craft); US EPA *Ports Emissions Inventory Guidance*; CARB (regulación de Commercial Harbor Craft); estudios de remolcadores híbridos con perfiles medidos; artículos de mediciones a bordo de remolcadores |
-| Curvas de SFOC y exceso de aire por carga | `engine_map.points` | Fichas de motores (MAN, Caterpillar 3512/3516, MTU serie 4000, Cummins); IMO *Fourth GHG Study 2020* (curva SFOC relativa) |
-| Combustible: composición, PCI, factores de emisión (MGO/MDO, HVO, biodiésel, metanol) | `fuel` | ISO 8217; IMO Fourth GHG Study 2020; IPCC 2006 vol. 2; guías LCA de FuelEU/IMO |
-| Composición y temperatura de escape | quench, columna | Fichas del motor; artículos de mediciones de emisiones de remolcadores |
-| Condiciones del puerto (agua de mar, aire) | `ambient`, condensación del CO₂ | SHOA / estaciones oceanográficas para San Antonio–Valparaíso |
-| Almacenamiento y descarga de CO₂ (presión, temperatura, tanques tipo C, buques de CO₂) | `storage` | Northern Lights (especificaciones públicas de sus buques), EMSA/DNV 2026, normas de recipientes a presión |
-| Destino del CO₂ en Chile (e-metanol, H₂ verde) | contexto / CCU | Estrategia Nacional de H₂ Verde de Chile; anuncios de proyectos de e-combustibles (p. ej. Haru Oni) |
+| Qué                                                                                                                  | Para qué en occs                                | Dónde buscar (todas [verificar] hasta abrir la fuente)                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Potencia instalada y configuración típica de remolcadores portuarios (bollard pull vs kW)                           | `engine_map.mcr`; realismo del proxy de 478 kW | Fichas de flota de operadores (SAAM Towage, Ultratug en Chile; Svitzer, Boluda); astilleros (Damen ASD Tug series); Lloyd's/Equasis solo como referencia                                                                                                                                                |
+| Perfil de carga (fracción de tiempo por modo: amarrado/standby, tránsito, asistencia, remolque) y factores de carga | `profile` (hoy placeholder de 2 600 h/año)    | Inventarios de emisiones portuarias (Port of Los Angeles / Long Beach, capítulo harbor craft); US EPA *Ports Emissions Inventory Guidance*; CARB (regulación de Commercial Harbor Craft); estudios de remolcadores híbridos con perfiles medidos; artículos de mediciones a bordo de remolcadores |
+| Curvas de SFOC y exceso de aire por carga                                                                             | `engine_map.points`                            | Fichas de motores (MAN, Caterpillar 3512/3516, MTU serie 4000, Cummins); IMO *Fourth GHG Study 2020* (curva SFOC relativa)                                                                                                                                                                            |
+| Combustible: composición, PCI, factores de emisión (MGO/MDO, HVO, biodiésel, metanol)                              | `fuel`                                         | ISO 8217; IMO Fourth GHG Study 2020; IPCC 2006 vol. 2; guías LCA de FuelEU/IMO                                                                                                                                                                                                                         |
+| Composición y temperatura de escape                                                                                  | quench, columna                                  | Fichas del motor; artículos de mediciones de emisiones de remolcadores                                                                                                                                                                                                                                 |
+| Condiciones del puerto (agua de mar, aire)                                                                            | `ambient`, condensación del CO₂              | SHOA / estaciones oceanográficas para San Antonio–Valparaíso                                                                                                                                                                                                                                         |
+| Almacenamiento y descarga de CO₂ (presión, temperatura, tanques tipo C, buques de CO₂)                             | `storage`                                      | Northern Lights (especificaciones públicas de sus buques), EMSA/DNV 2026, normas de recipientes a presión                                                                                                                                                                                             |
+| Destino del CO₂ en Chile (e-metanol, H₂ verde)                                                                      | contexto / CCU                                   | Estrategia Nacional de H₂ Verde de Chile; anuncios de proyectos de e-combustibles (p. ej. Haru Oni)                                                                                                                                                                                                    |
 
 **Cómo buscar:** la búsqueda web de Claude está deshabilitada en la organización (si el usuario es administrador,
 puede activarla en Admin settings → Capabilities). Mientras tanto usa el **navegador integrado** de la app
