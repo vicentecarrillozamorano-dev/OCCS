@@ -1,5 +1,10 @@
 # Proyecto H2 (IIQ3843): alcance, brecha y resultados para la CR2
 
+## Changelog
+- **17 nov 2026 (3):** caso San Antonio a 3 840 kW (5 148 HP) y 28,8 m; archivos de caso renombrados a `tug_h2_sanantonio.json` y `tug_h2_sanantonio_lambda_const.json`; almacenamiento comparado con occs; ver §10.
+- 16 nov 2026 (2): fuentes con paywall, caso San Antonio a 3 730 kW (§9).
+- 16 nov 2026: creación (§0–§8).
+
 *16 nov 2026 · agente Hidrógeno · borrador para discutir con Vicente, no para presentar tal cual.*
 *Todas las cifras de occs vienen del remolcador **proxy** (MAN D2676 LE425, 478 kW, MGO) con un perfil de operación **PLACEHOLDER** de 2 600 h/año. Lo que no está verificado contra la fuente se marca **[verificar]**.*
 
@@ -187,3 +192,23 @@ Resultados (diseño al 75 %; `resultados/barrido_altura_captura_sanantonio_*.jso
 - **Almacenamiento diario: 6,3 t de CO₂ por día.** Refrigerado: 5,7 m³ y 2,3 t de acero (226 kWh/t, placeholder). Presurizado: 9,4 m³, **14,8 t de acero** y 81 kWh/t. Gas: 44 m³. **A esta escala el presurizado ya no es obviamente mejor**, lo que hace más necesario el modelo de licuefacción (opción B).
 - **Puente H₂ (estequiométrico):** 2 290 t de CO₂ al año → ≈ 315 t de H₂ → ≈ 1 670 t de e-metanol al año por remolcador.
 - **Barrera de layout:** 219 m³ y 112 t en un casco de ~23 m de eslora (holguras PLACEHOLDER).
+
+---
+
+## 10. Actualización (17 nov): 3 840 kW, emisiones y almacenamiento
+
+- **Potencia:** 3 840 kW (5 148 HP, Mundo Marítimo). La altura no cambia (14,9 m para 90 %); el diámetro pasa a 1,56 m.
+- **Emisión base:** la servilleta con fuentes da 2 240 t/año. occs da 2 589 t/año porque su consumo específico sube a baja carga. Con los datos de Kose, remolcadores de 1,2–1,8 MW emiten 830–2 530 t/año.
+- **Exceso de aire:** el CAT 3516C trabaja con λ ≈ 2,0. Las dos variantes de occs (λ variable 1,56→3,3; λ constante 1,56) lo encierran.
+  - Neto con 90 %: 63,5–69,8 %.
+  - Neto con 70 % (9,6 m): 57,7–62,1 %, es decir 1 494–1 607 t evitadas al año.
+- **Almacenamiento** (90 %, 6,46 t/día; resultados en `barrido_altura_captura_sanantonio_75*.json`):
+
+| Modo | Tanque | Acero | Energía | Neto |
+|---|---|---|---|---|
+| Presurizado ≈ 60 bar, 20 °C | 9,7 m³ | 15,2 t | 81 kWh/t (calculado) | 69,8 % |
+| Refrigerado 7 bar, −49 °C | 5,9 m³ | 2,4 t | 226 kWh/t (supuesto) | **60,1 %** |
+| Gas 50 bar | 45 m³ | 35 t | 76 kWh/t | 70,1 % |
+
+  occs ya descuenta de la reducción neta la energía de compresión o licuefacción (E40–E46, `electrical_duty`). Propuesta: presurizado sin frío para la descarga diaria; evaluar 15 bar/−27 °C (Seo 2016) como punto intermedio.
+- **Masa:** el absorbedor pesa ≈ 12,6 t en operación; la planta completa suma 225 m³ y 116 t (holguras PLACEHOLDER).

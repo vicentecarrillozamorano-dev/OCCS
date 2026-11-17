@@ -1,4 +1,9 @@
-"""Barrido captura objetivo -> altura de columna sobre el remolcador proxy (CR2, IIQ3843).
+"""CHANGELOG
+- 16 nov 2026: creado (barrido captura de diseño -> altura).
+- 17 nov 2026: casos San Antonio (3 840 kW) y variante lambda constante; opciones --tag y --storage-mode;
+  guarda masa del absorbedor y datos de almacenamiento.
+
+Barrido captura objetivo -> altura de columna sobre el remolcador proxy (CR2, IIQ3843).
 
 Para cada captura de diseno (90 % por defecto en el caso) re-disena la columna
 con E110 (profile.design), la evalua sobre el perfil PLACEHOLDER de 2 600 h/ano
@@ -26,13 +31,17 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = {
     "lambda_variable": ROOT / "cases" / "tug_man_d2676_478kW.json",
     "lambda_constant": ROOT / "cases" / "tug_man_d2676_478kW_afr_const.json",
-    "sanantonio": ROOT / "cases" / "tug_h2_sanantonio_3730kW.json",
+    "sanantonio": ROOT / "cases" / "tug_h2_sanantonio.json",
+    "sanantonio_lambda_const": ROOT / "cases" / "tug_h2_sanantonio_lambda_const.json",
 }
 
 
 def run(case_key: str, design_load: float, targets: list[float],
-        max_height: float = 20.0) -> dict:
+        max_height: float = 20.0, storage_mode: str = "") -> dict:
     case = Case.from_json(CASES[case_key])
+    if storage_mode:  # refrigerated (7 bar) | pressurised | compressed_gas (50 bar)
+        extra = {"refrigerated": dict(storage_P=7e5), "compressed_gas": dict(storage_P=50e5)}.get(storage_mode, {})
+        case = replace(case, storage=replace(case.storage, mode=storage_mode, **extra))
     rows = []
     for tc in targets:
         t0 = time.time()
@@ -63,6 +72,12 @@ def run(case_key: str, design_load: float, targets: list[float],
                                  if t["reboiler_heat_GJ"] else float("nan")),
             "plant_volume_m3": lay.volume,
             "plant_operating_t": lay.operating_mass / 1e3,
+            "absorber_operating_t": absorber.operating_mass / 1e3,
+            "storage": {"mode": res.storage.mode if hasattr(res.storage, "mode") else storage_mode,
+                        "specific_kWh_t": res.storage.specific_power / 3.6e3,
+                        "co2_per_day_t": res.storage.co2_per_voyage / 1e3,
+                        "tank_m3": res.storage.tank_volume,
+                        "tank_steel_t": res.storage.tank_mass_empty / 1e3},
             "points": [{
                 "load": p.load, "hours": p.hours, "mode": p.mode,
                 "bypass": p.bypass_fraction,
@@ -77,7 +92,7 @@ def run(case_key: str, design_load: float, targets: list[float],
               f"H {row['absorber_total_height_m']:.2f} m, cap {100*row['capture_profile']:.1f} %, "
               f"net {100*row['net_reduction_profile']:.1f} % ({row['seconds']:.0f} s)",
               flush=True)
-    return {"case": case_key, "case_file": CASES[case_key].name,
+    return {"case": case_key, "storage_mode": storage_mode or "case default", "case_file": CASES[case_key].name,
             "design_load": design_load, "rows": rows,
             "note": "Remolcador PROXY, perfil PLACEHOLDER 2600 h/ano; occs 0.8"}
 
@@ -86,14 +101,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", default="lambda_variable", choices=list(CASES))
     ap.add_argument("--design-load", type=float, default=0.75)
+    ap.add_argument("--storage-mode", default="", choices=["", "refrigerated", "pressurised", "compressed_gas"])
+    ap.add_argument("--tag", default="", help="sufijo del archivo de salida (no sobrescribe otros barridos)")
     ap.add_argument("--targets", type=float, nargs="+",
                     default=[0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95])
     a = ap.parse_args()
     print(f"{a.case}, design load {a.design_load}", flush=True)
-    out = run(a.case, a.design_load, a.targets)
+    out = run(a.case, a.design_load, a.targets, storage_mode=a.storage_mode)
     d = ROOT / "proyecto_h2" / "resultados"
     d.mkdir(parents=True, exist_ok=True)
-    f = d / f"barrido_altura_captura_{a.case}_{int(100 * a.design_load)}.json"
+    f = d / f"barrido_altura_captura_{a.case}_{int(100 * a.design_load)}{('_' + a.tag) if a.tag else ''}.json"
     f.write_text(json.dumps(out, indent=1))
     print(f"escrito {f}")
     return 0

@@ -1,0 +1,187 @@
+{
+ "case": "sanantonio",
+ "storage_mode": "refrigerated",
+ "case_file": "tug_h2_sanantonio.json",
+ "design_load": 0.75,
+ "rows": [
+  {
+   "target_capture": 0.7,
+   "diameter_m": 1.55805593925161,
+   "packed_height_m": 5.675098523283689,
+   "absorber_total_height_m": 9.575446468570004,
+   "binding_constraint": "hydraulic capacity",
+   "solvent_design_t_h": 40.05219785876686,
+   "capture_profile": 0.7404418871203685,
+   "net_reduction_profile": 0.5413239602873159,
+   "co2_baseline_t": 2588.9911638836743,
+   "co2_captured_t": 1916.9975031239871,
+   "waste_heat_share": 0.8258999283017091,
+   "plant_volume_m3": 174.61164360433426,
+   "plant_operating_t": 83.87964420950804,
+   "absorber_operating_t": 7.82177603739607,
+   "storage": {
+    "mode": "refrigerated",
+    "specific_kWh_t": 226.0,
+    "co2_per_day_t": 5.249644270490314,
+    "tank_m3": 4.8051663803115,
+    "tank_steel_t": 1.9220665521246
+   },
+   "points": [
+    {
+     "load": 0.2,
+     "hours": 1914.0,
+     "mode": "min_solvent",
+     "bypass": 0.0,
+     "capture_of_engine": 0.8183132698825137,
+     "net_reduction": 0.5665167546509341,
+     "specific_duty_GJ_t": 5.068813575062879
+    },
+    {
+     "load": 0.3,
+     "hours": 319.0,
+     "mode": "min_solvent",
+     "bypass": 0.0,
+     "capture_of_engine": 0.7121374324869107,
+     "net_reduction": 0.5618790457501064,
+     "specific_duty_GJ_t": 4.795849805293559
+    },
+    {
+     "load": 0.35,
+     "hours": 167.5,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.7000047977273847,
+     "net_reduction": 0.5621406406070887,
+     "specific_duty_GJ_t": 4.792281122557087
+    },
+    {
+     "load": 0.4,
+     "hours": 478.5,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.7000000536351604,
+     "net_reduction": 0.5638053424578308,
+     "specific_duty_GJ_t": 4.803122503363322
+    },
+    {
+     "load": 0.543,
+     "hours": 167.5,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.700000397508195,
+     "net_reduction": 0.5330589030636044,
+     "specific_duty_GJ_t": 4.799668571769642
+    },
+    {
+     "load": 0.714,
+     "hours": 71.8,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.6999999983356671,
+     "net_reduction": 0.46867200778748697,
+     "specific_duty_GJ_t": 4.869249456798588
+    },
+    {
+     "load": 0.97,
+     "hours": 71.8,
+     "mode": "normal",
+     "bypass": 0.22030794308066126,
+     "capture_of_engine": 0.5457804575348252,
+     "net_reduction": 0.3456035379154926,
+     "specific_duty_GJ_t": 4.833055537009656
+    }
+   ],
+   "seconds": 14.668390274047852
+  },
+  {
+   "target_capture": 0.9,
+   "diameter_m": 1.55805593925161,
+   "packed_height_m": 10.100513053470674,
+   "absorber_total_height_m": 14.886674697410212,
+   "binding_constraint": "hydraulic capacity",
+   "solvent_design_t_h": 51.49568296127129,
+   "capture_profile": 0.9107689688881264,
+   "net_reduction_profile": 0.600543675222348,
+   "co2_baseline_t": 2588.9911638836743,
+   "co2_captured_t": 2357.9728127908043,
+   "waste_heat_share": 0.6651679077554996,
+   "plant_volume_m3": 229.1098914160311,
+   "plant_operating_t": 106.39208324950144,
+   "absorber_operating_t": 12.612645275149713,
+   "storage": {
+    "mode": "refrigerated",
+    "specific_kWh_t": 226.0,
+    "co2_per_day_t": 6.457242874060519,
+    "tank_m3": 5.910519793190407,
+    "tank_steel_t": 2.364207917276163
+   },
+   "points": [
+    {
+     "load": 0.2,
+     "hours": 1914.0,
+     "mode": "min_solvent",
+     "bypass": 0.0,
+     "capture_of_engine": 0.9566732734419113,
+     "net_reduction": 0.6036758807262925,
+     "specific_duty_GJ_t": 5.201283968224404
+    },
+    {
+     "load": 0.3,
+     "hours": 319.0,
+     "mode": "min_solvent",
+     "bypass": 0.0,
+     "capture_of_engine": 0.9099934055941011,
+     "net_reduction": 0.6380158474121707,
+     "specific_duty_GJ_t": 4.801706870001902
+    },
+    {
+     "load": 0.35,
+     "hours": 167.5,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.89999999768974,
+     "net_reduction": 0.6414769448092768,
+     "specific_duty_GJ_t": 4.770293626341221
+    },
+    {
+     "load": 0.4,
+     "hours": 478.5,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.900002044172759,
+     "net_reduction": 0.6428347743996108,
+     "specific_duty_GJ_t": 4.784437277068016
+    },
+    {
+     "load": 0.543,
+     "hours": 167.5,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.9000008596837716,
+     "net_reduction": 0.6111368593583846,
+     "specific_duty_GJ_t": 4.787582845580623
+    },
+    {
+     "load": 0.714,
+     "hours": 71.8,
+     "mode": "normal",
+     "bypass": 0.0,
+     "capture_of_engine": 0.9000001969688717,
+     "net_reduction": 0.5439980573991654,
+     "specific_duty_GJ_t": 4.8683077205433385
+    },
+    {
+     "load": 0.97,
+     "hours": 71.8,
+     "mode": "normal",
+     "bypass": 0.22030794308066126,
+     "capture_of_engine": 0.7017213317639261,
+     "net_reduction": 0.40495455937581315,
+     "specific_duty_GJ_t": 4.832198698623628
+    }
+   ],
+   "seconds": 16.360121250152588
+  }
+ ],
+ "note": "Remolcador PROXY, perfil PLACEHOLDER 2600 h/ano; occs 0.8"
+}

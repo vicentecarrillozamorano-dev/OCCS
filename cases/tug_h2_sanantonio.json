@@ -1,7 +1,8 @@
 {
- "name": "Remolcador de asistencia tipo San Antonio (ESCALADO), 3 730 kW, perfil Menon y Chan (2022), 3 190 h/año (Kose 2026)",
- "source": "CASO H2 (IIQ3843). Potencia: remolcadores Riñihue/Neltume de Ultratug en San Antonio, > 5 000 HP y 73,5 t de bollard pull (Mundo Marítimo) -> 5 000 hp = 3 730 kW. Mapa del motor: el del proxy MAN D2676 LE425 escalado (mismos SFOC, lambda y T de escape por carga): SUPUESTO, los remolcadores reales usan motores de la clase CAT 3512/3516 o MTU 16V4000. Fracciones de tiempo y carga por modo: Menon y Chan (2022), IJHE 47, 6924, Tablas 2 y 3 (remolcador de 2 MW, 45 t BP; perfil PREDICHO, no medido). Horas anuales: media de 9 años-remolcador de Kose (2026), ESPR 33, 4908, Tablas 2-4 (1 871-3 991 h).",
+ "name": "Remolcador de asistencia tipo San Antonio (ESCALADO), 3 840 kW, perfil Menon y Chan (2022), 3 190 h/año (Kose 2026)",
+ "source": "CASO H2 (IIQ3843). Potencia: remolcadores Riñihue/Neltume de Ultratug en San Antonio, 5 148 HP, 73,5 t de bollard pull y 28,8 m de eslora, construidos por Asenav (Mundo Marítimo) -> 5 148 hp x 0,7457 = 3 839 kW ~ 3 840 kW. Mapa del motor: el del proxy MAN D2676 LE425 escalado (mismos SFOC, lambda y T de escape por carga): SUPUESTO, los remolcadores reales usan motores de la clase CAT 3512/3516 o MTU 16V4000. Fracciones de tiempo y carga por modo: Menon y Chan (2022), IJHE 47, 6924, Tablas 2 y 3 (remolcador de 2 MW, 45 t BP; perfil PREDICHO, no medido). Horas anuales: media de 9 años-remolcador de Kose (2026), ESPR 33, 4908, Tablas 2-4 (1 871-3 991 h).",
  "notes": [
+  "CHANGELOG: 17 nov 2026 - potencia 3 730 -> 3 840 kW (5 148 HP segun Mundo Maritimo; antes > 5 000 HP); archivo renombrado desde tug_h2_sanantonio_3730kW.json.",
   "Bins de carga = potencia del modo / 2 000 kW instalados en el remolcador de Menon y Chan: idling 400 kW -> 0,20; standby 600 -> 0,30; transito 800 -> 0,40; remolque 25/50/75/100 % BP = 700/1086/1428/1940 kW -> 0,35/0,543/0,714/0,97.",
   "Horas: 60 % idling, 15 % transito, 10 % standby, 15 % remolque repartido 35/35/15/15 % (Menon y Chan 2022, Tabla 2 y texto).",
   "Todo lo demas (utilidades, almacenamiento, layout) igual al proxy: PLACEHOLDER."
@@ -19,11 +20,11 @@
  },
  "engine_map": {
   "mcr": [
-   3730,
+   3840,
    "kW"
   ],
   "fuel": "MGO",
-  "source": "Proxy MAN D2676 escalado a 3 730 kW: forma especifica supuesta igual (ver source)",
+  "source": "Proxy MAN D2676 escalado a 3 840 kW: forma especifica supuesta igual (ver source)",
   "points": [
    {
     "load": 0.1,

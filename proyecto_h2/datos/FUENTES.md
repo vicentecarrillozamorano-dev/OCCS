@@ -1,5 +1,14 @@
 # Registro de fuentes — Proyecto H2 (IIQ3843)
 
+## Changelog
+- **17 nov 2026 (3):**
+  - F7 corregida: 5 148 HP (3 840 kW) y 28,8 m de eslora (Asenav). Se descarta el dato de 23 m de magicport.
+  - Nuevas F27 a F29: Damen ASD 2810, Güler y Ergin 2021 (Tabla 5) y emisiones de remolcadores calculadas con Kose.
+  - Nota sobre calado aéreo: no se encontró ningún dato público.
+- 17 nov 2026 (2): F24–F26 (CAT 3516C, US EPA, West P&I).
+- 16 nov 2026 (2): lectura de los 11 PDFs con paywall agregados por Vicente.
+- 16 nov 2026: creación.
+
 Regla (agente_hidrogeno.md §6): ningún dato entra a un caso sin fuente. **Estado:** *leído* (abrí el texto o el resumen y la cifra viene de ahí), *secundario* (lo vi citado por terceros), *[verificar]* (falta abrir la fuente primaria o leer un valor de una figura).
 PDFs en `refs_litrev/` (no versionado). Búsqueda inicial: 16 nov 2026 con Crossref, DuckDuckGo y el navegador integrado. Los artículos con paywall los agregó Vicente el mismo día.
 *Actualizado: 16 nov 2026 (2), con la lectura de los 11 PDFs nuevos.*
@@ -26,7 +35,7 @@ PDFs en `refs_litrev/` (no versionado). Búsqueda inicial: 16 nov 2026 con Cross
 | F17 | Menon, N. V., & Chan, S. H. (2022). Technoeconomic and environmental assessment of HyForce, a hydrogen-fuelled harbour tug. *Int. J. Hydrogen Energy, 47*, 6924–6935. https://doi.org/10.1016/j.ijhydene.2021.12.064 | Remolcador de 2 MW y 45 t de BP; **perfil (Tabla 2): idling 60 %, tránsito 15 %, standby 10 %, remolque 15 %** (repartido 35/35/15/15 % entre 25/50/75/100 % de BP); **potencia por modo (Tabla 3): 400 / 800 / 600 / 700–1 940 kW**; 12 h/día (supuesto); los remolcadores van de < 250 a 3 000 kW de potencia al eje [cita MESD 2020] y emitieron **40,3 Mt de CO₂ en 2018** [cita el Cuarto Estudio GEI de la IMO, Faber et al. 2020] | Introducción, Tablas 2–3 | leído. El perfil es **predicho, no medido**; el 40,3 Mt es **[verificar en Faber et al. 2020]** | **Alto.** **Reemplaza el perfil placeholder** en el caso San Antonio (carga media 0,295). Doble puente con H₂: es un remolcador a H₂ |
 | F18 | Kose, S. (2026). Spatial response of harbor craft emissions to tugboat electrification: a 3-year activity-based assessment in the Eastern Mediterranean. *Environ. Sci. Pollut. Res., 33*, 4908–4924. https://doi.org/10.1007/s11356-026-37619-w | 3 remolcadores con CAT 3512B/C de **1 230–1 765 kW** (Tabla 1); **tiempo de operación medido de 1 871–3 991 h/año** (media de 9 años-remolcador: 3 186 h; Tablas 2–4, sumas mías); ≈ 0,9 h por maniobra; factor de carga de 0,58 "medido en terreno" | Tablas 1–4 y 7 | leído | **Alto.** **Horas anuales con fuente:** el placeholder de 2 600 h queda dentro del rango; el caso San Antonio usa 3 190 h |
 | F19 | Schlaerth, H., Ko, J., Sugrue, R., Preble, C., & Ban-Weiss, G. (2021). Determining black carbon emissions and activity from in-use harbor craft in Southern California. *Atmos. Environ., 256*, 118382. https://doi.org/10.1016/j.atmosenv.2021.118382 | Por AIS (2017): los remolcadores sumaron 264 280 h de operación a < 24 mn y pasaron más tiempo "no idle" a < 3 mn de la costa que cualquier otro tipo de buque; el tiempo detenido se estimó en 145 398 h/año | §3.1, Tabla A.3 | leído | **Bajo para el modelo** (no trae la distribución de carga del motor ni potencias). Sirve para la **relevancia**: los remolcadores concentran la actividad costera |
-| F7 | Mundo Marítimo (s. f.). Ultratug destina dos remolcadores de última generación al puerto de San Antonio. | *Riñihue* y *Neltume* (San Antonio): **> 5 000 HP, 73,5 t de BP**; 23 m de eslora (Neltume, ficha AIS en magicport) | — | leído (resumen del buscador) **[verificar la fecha y abrir la nota]** | **Alto.** Base de la escala: **5 000 hp = 3 730 kW** |
+| F7 | Mundo Marítimo (s. f.). Ultratug destina dos remolcadores de última generación al puerto de San Antonio. | *Riñihue* y *Neltume* (Asenav, Valdivia): **5 148 HP, 73,5 t de BP, 28,8 m de eslora** | — | leído (17 nov) **[agregar la fecha]** | **Alto.** Escala: 5 148 hp × 0,7457 = **3 840 kW**. (El dato anterior de 23 m de magicport se descarta.) |
 | F20 | Sanmar / Ultratug (2025–2026), notas de prensa de entrega de los remolcadores RAmparts 2400SX-MKII: 2 × CAT 3516E de ≥ 2 200 kW, 75 t de BP | — | — | leído (resumen del buscador) | Cota superior de potencia de la flota nueva (4,4 MW) |
 | F21 | SAAM Towage (2025, 31 jul). Refuerza su flota... | **BP medio de la flota de Chile y Perú: 65 t**; unidades nuevas de 24,4 m de eslora y 80 t de BP | — | leído (resumen del buscador) | Confirma que 3,7 MW es representativo (65–80 t de BP) |
 | F8 | Jamma, Bujlo, & Ulleberg (2026). *Energy Convers. Manag. X, 30*, 101780 | Remolcador de 2 × 1 323,5 kW; perfil medido de 3 h 15 min; carga media ≈ 19 % (**cálculo mío**) | Fig. 1b | leído **[verificar]** | **Bajo-medio.** Contraste: perfil medido con carga aún más baja |
@@ -44,11 +53,32 @@ PDFs en `refs_litrev/` (no versionado). Búsqueda inicial: 16 nov 2026 con Cross
 | F10 | IMO (2025, 17 oct). *IMO net-zero shipping talks to resume in 2026* | Net-Zero Framework aplazado; prensa: reanudación en diciembre de 2026 | secundario **[verificar la fecha]** | Cuña de relevancia (opcional) |
 | F12 | Nuran et al. (2025). *Sustainability, 17*, 5834 | Escenarios de remolcadores híbridos | resumen | Bajo |
 
+
+### 1.4 Agregadas el 17 nov (guion v2)
+
+| # | Referencia | Dato usado | Estado | Aporte |
+|---|---|---|---|---|
+| F24 | Caterpillar (s. f.). *3516C DITA marine performance data sheet, tug & salvage, 2 350 bkW @ 1 800 rpm* (PDS DM8435-04). emc.cat.com | Curva de hélice: potencia, BSFC (203–219 g/kWh entre 9 y 100 %), aire de admisión y combustible por punto. **λ calculado por mí** (aire a 25 °C y 1 bar, diésel de 0,838 kg/L, AFR estequiométrico de 14,5): ≈ 2,0 entre 23 y 100 % de carga; 2,6 al 13 %; 3,0 al 9 % | leído vía WebFetch **[verificar en el PDF; supuestos de densidad]** | **Alto.** Contraste del mapa del motor: el real queda entre las dos variantes de occs |
+| F25 | US EPA (s. f.). *Greenhouse gas emissions from a typical passenger vehicle* | 4,6 t de CO₂ por año (22,2 mpg; 11 500 mi/año) | leído | Cuña: 2 515 / 4,6 = 547 autos |
+| F26 | West of England P&I (s. f.). *The risk of tugs capsizing due to girting* (boletín de prevención de pérdidas) | "Tugs generally have a small freeboard"; el momento escorante crece con la altura del punto de tiro | leído | Barrera de la altura: margen de estabilidad del remolcador |
+
+### 1.5 Agregadas el 17 nov (3)
+
+| # | Referencia | Dato usado | Estado | Aporte |
+|---|---|---|---|---|
+| F27 | Damen (s. f.). *ASD Tug 2810, brief specification* (MV Lynx, 2015) | 28,67 × 10,43 × 4,60 m (puntal); calado de 4,94 m; 4 935 bhp; 60,7 t de BP | leído (WebFetch) | Remolcador del mismo tamaño que el *Riñihue*. **No informa altura ni calado aéreo** |
+| F28 | Güler, E., & Ergin, S. (2021). *Int. J. Greenh. Gas Control, 110*, 103438, Tabla 5 (VLCC) | Licuefacción: 820,7 kW en total; **247,2 t de equipos de licuefacción**; equipos de captura 526,7 t; compresión de CO₂ en 2 etapas y refrigeración con NH₃ en 2 etapas | leído (PDF en refs_litrev) | Dificultad de licuar a bordo (masa y potencia) |
+| F29 | Emisiones de remolcadores a partir de Kose (2026), **cálculo propio** con E = P × LF × OT × EF (LF 0,58; EF 620 g/kWh) | Remolcadores de 1,2–1,8 MW: 830–2 530 t de CO₂/año (media de 1 860 t; 9 años-remolcador). La flota total del puerto (3 remolcadores + 2 embarcaciones) baja de 6 852 a 6 200 t (texto de Kose) | cálculo | Contraste bibliográfico de la cuña |
+
+**Calado aéreo de remolcadores:** no encontré un valor público (Damen, Robert Allan, Crowley y Uzmar no lo informan en sus fichas; solo hay menciones cualitativas a "timonera baja, mástil abatible" para trabajar bajo el abanico). Para justificar la altura se usa: (i) 15 m ≈ la mitad de la eslora (28,8 m); (ii) Oh 2024 y Kim 2026 limitan la torre a 10 m incluso en buques de 18 MW; (iii) Robert Allan / Baird 2025 (trabajo bajo el abanico de proa); (iv) West P&I (poco francobordo, estabilidad). **Pendiente:** pedirle al armador la altura disponible (THEMS/Ultratug) o buscar los planos de disposición general.
+
 ## 2. Cálculos propios (no son fuentes)
 
 - Estequiometría CO₂ + 3 H₂ → CH₃OH + H₂O: 0,1374 t de H₂ y 0,7280 t de CH₃OH por t de CO₂.
 - Perfil placeholder del proxy: 900/2 600 = 34,6 % en ralentí; carga media de 0,352.
-- 5 000 hp × 0,7457 = 3 728 kW → 3 730 kW (escala San Antonio).
+- 5 148 hp × 0,7457 = 3 839 kW → 3 840 kW (escala San Antonio; antes 5 000 hp → 3 730 kW).
+- Servilleta de la emisión anual: 3 840 kW × 0,295 (carga media de Menon y Chan) × 3 190 h × 0,62 t/MWh = 2 240 t de CO₂/año ≈ 487 autos (4,6 t/año).
+- λ del CAT 3516C: aire (m³/min × 60 × 1,17 kg/m³) / (combustible L/h × 0,838 kg/L × 14,46) ≈ 1,95–2,09 entre 23 y 100 % de carga.
 - Perfil de Menon y Chan expresado como fracción de los 2 000 kW instalados: 0,20 (60 % del tiempo), 0,30 (10 %), 0,35 (5,25 %), 0,40 (15 %), 0,543 (5,25 %), 0,714 (2,25 %), 0,97 (2,25 %); carga media de 0,295.
 - Horas medias de Kose (2026): (3 900 + 1 871 + 1 991 + 2 604 + 3 991 + 3 487 + 3 378 + 3 985 + 3 465) / 9 = 3 186 h/año.
 
