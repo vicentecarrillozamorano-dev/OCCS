@@ -1,0 +1,12 @@
+{
+  "parametro": "ln f (k2 = f * k2_soft,5M)",
+  "valor": 0.48910062779568647,
+  "desv_est": 0.06667094312219932,
+  "factor": 1.6308488200867395,
+  "factor_IC95": [
+    1.431074526562971,
+    1.858511087026381
+  ],
+  "datos": "Luo 2015 WWC 5 M (72 puntos)",
+  "modelo": "EDP 2D Nusselt, h = 0,10 m"
+}
