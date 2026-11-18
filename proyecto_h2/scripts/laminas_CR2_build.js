@@ -4,6 +4,8 @@
 // - 17 nov 2026: v3, potencia 3 840 kW (5 148 HP) y eslora 28,8 m; cuña con estimación de servilleta
 //   (no del simulador); lámina 2 con almacenamiento y licuefacción; lámina 3 con justificación de la altura.
 //   Un solo archivo de salida: CR2_Carrillo.pptx / .pdf.
+// - 17 nov 2026: v4, lámina 1 con el diagrama del remolcador de Vicente (draw.io, figuras/diagrama_remolcador.png);
+//   lámina 2 con el esquema de bloques de occs en lugar del recuadro vacío.
 const pptxgen = require('pptxgenjs');
 const fs = require('fs');
 const SK = '/root/.claude/skills/synced/f7729449-83c9-4cc1-b9d4-1c1b1cb10b28_9f75fe72-a641-4ccf-80d7-b8123e44bb68/pptx';
@@ -37,38 +39,37 @@ const card = (s, n, x, y, w, h, fill, line) => s.addShape(pres.shapes.ROUNDED_RE
 const txt = (s, n, t, o) => s.addText(t, Object.assign({ objectName: n, isTextBox: true, margin: 0, fontSize: 13, color: C.text1, valign: 'top' }, o));
 const arrow = (s, n, x, y, w, h, col) => s.addShape(pres.shapes.LINE, { objectName: n, x, y, w, h, line: { color: col || C.text1, width: 1.5, endArrowType: 'triangle' } });
 const EM = 'e‑metanol';
+const IMG_REMOLCADOR = '/home/claude/deck/img/remolcador.png';  // en el repo: proyecto_h2/figuras/diagrama_remolcador.png
 
 // =========================================================== 1. Relevancia
 {
   const s = pres.addSlide({ masterName: 'CONTENIDO' });
   s.addText('1 · RELEVANCIA PARA LA TRANSICIÓN ENERGÉTICA', { placeholder: 'kicker' });
   s.addText('Capturar el CO₂ de los barcos que ya navegan', { placeholder: 'title' });
-  card(s, 'hero', 0.5, 1.05, 3.6, 1.55, C.text2);
+  // left column
+  card(s, 'hero', 0.5, 0.98, 3.7, 1.25, C.text2);
   txt(s, 'hero_t', [
-    { text: '≈ 2 200 t CO₂/año', options: { fontSize: 28, bold: true, color: C.background1, breakLine: true } },
-    { text: 'emite un remolcador de San Antonio', options: { fontSize: 14, color: C.background1, breakLine: true } },
-    { text: '≈ 500 autos', options: { fontSize: 24, bold: true, color: 'C8E6C9' } }], { x: 0.7, y: 1.17, w: 3.25, h: 1.35 });
-  txt(s, 'hero_src', '3 840 kW × 30 % de carga media × 3 190 h × 0,62 t CO₂/MWh (Mundo Marítimo; Menon y Chan 2022; Kose 2026; IMO 2021). Auto: 4,6 t/año (US EPA)', { x: 0.5, y: 2.66, w: 3.6, h: 0.45, fontSize: 8, color: C.accent5 });
-  card(s, 'pivote', 0.5, 3.2, 3.6, 1.6, 'E8F5E9');
+    { text: '≈ 2 200 t CO₂/año', options: { fontSize: 24, bold: true, color: C.background1, breakLine: true } },
+    { text: 'emite un remolcador de San Antonio', options: { fontSize: 13, color: C.background1, breakLine: true } },
+    { text: '≈ 500 autos', options: { fontSize: 20, bold: true, color: 'C8E6C9' } }], { x: 0.68, y: 1.06, w: 3.4, h: 1.1 });
+  txt(s, 'hero_src', '3 840 kW × 30 % carga media × 3 190 h × 0,62 t CO₂/MWh (Mundo Marítimo; Menon y Chan 2022; Kose 2026; IMO 2021). Auto: 4,6 t/año (US EPA)', { x: 0.5, y: 2.26, w: 3.7, h: 0.32, fontSize: 7, color: C.accent5 });
+  card(s, 'pivote', 0.5, 2.65, 3.7, 1.05, 'E8F5E9');
   txt(s, 'pivote_t', [
-    { text: 'Pivote desde la CR1', options: { bold: true, color: C.accent1, fontSize: 15, breakLine: true } },
-    { text: 'Antes: barcos a hidrógeno', options: { fontSize: 13, color: C.accent5, breakLine: true } },
-    { text: 'Ahora: limpiar la flota actual con captura de CO₂ a bordo, y usar ese CO₂ con H₂ verde', options: { fontSize: 13 } }], { x: 0.7, y: 3.33, w: 3.25, h: 1.4 });
-  txt(s, 'ciclo_h', 'Por qué remolcadores: vuelven al puerto cada día', { x: 4.5, y: 1.05, w: 5, h: 0.3, fontSize: 14, bold: true, color: C.text2 });
-  const nodes = [['Remolcador', 'captura CO₂ a bordo', 4.5], ['Puerto', 'descarga diaria\n≈ 6,5 t CO₂', 6.25], ['+ H₂ verde', `→ ${EM}`, 8.0]];
-  nodes.forEach(([a, b, x], i) => {
-    s.addShape(pres.shapes.OVAL, { objectName: 'nodo_' + i, x: x + 0.15, y: 1.45, w: 1.2, h: 1.2, fill: { color: i === 2 ? C.accent1 : C.text2 }, line: { color: C.background1, width: 2 } });
-    txt(s, 'nodo_t_' + i, a, { x: x - 0.1, y: 1.85, w: 1.7, h: 0.4, fontSize: 12, bold: true, color: C.background1, align: 'center', valign: 'middle' });
-    txt(s, 'nodo_s_' + i, b, { x: x - 0.1, y: 2.72, w: 1.7, h: 0.45, fontSize: 11, color: C.accent5, align: 'center' });
-    if (i < 2) arrow(s, 'flecha_' + i, x + 1.4, 2.05, 0.45, 0);
-  });
-  txt(s, 'brecha_h', 'Brecha', { x: 4.5, y: 3.35, w: 5, h: 0.3, fontSize: 14, bold: true, color: C.accent6 });
-  card(s, 'brecha_a', 4.5, 3.7, 2.4, 1.15);
-  txt(s, 'brecha_a_t', [{ text: 'Lo estudiado', options: { bold: true, fontSize: 13, breakLine: true } }, { text: 'Buques > 10 MW, carga 36–90 %, altura de torre fija en 10 m', options: { fontSize: 12, color: C.accent5 } }], { x: 4.65, y: 3.8, w: 2.15, h: 1.0 });
-  arrow(s, 'flecha_brecha', 6.95, 4.27, 0.3, 0, C.accent6);
-  card(s, 'brecha_b', 7.3, 3.7, 2.2, 1.15, 'FFF3E0');
-  txt(s, 'brecha_b_t', [{ text: 'El remolcador', options: { bold: true, fontSize: 13, breakLine: true } }, { text: '3,8 MW · 60 % en ralentí · la altura es el límite', options: { fontSize: 12 } }], { x: 7.45, y: 3.8, w: 1.95, h: 1.0 });
-  txt(s, 'fuentes1', 'Oh et al. (2024); Kim (2026); Elkafas y Lazakis (2026); Feenstra et al. (2019); Menon y Chan (2022); ICS, MEPC 85/7/10 (2026)', { x: 4.5, y: 4.92, w: 5, h: 0.3, fontSize: 8, color: C.accent5 });
+    { text: 'Pivote desde la CR1', options: { bold: true, color: C.accent1, fontSize: 13, breakLine: true } },
+    { text: 'Antes: barcos a hidrógeno. ', options: { fontSize: 11, color: C.accent5 } },
+    { text: 'Ahora: capturar el CO₂ de la flota actual y usarlo con H₂ verde', options: { fontSize: 11 } }], { x: 0.68, y: 2.72, w: 3.4, h: 0.92 });
+  txt(s, 'brecha_h', 'Brecha', { x: 0.5, y: 3.77, w: 3.7, h: 0.25, fontSize: 13, bold: true, color: C.accent6 });
+  card(s, 'brecha_a', 0.5, 4.05, 1.7, 1.0);
+  txt(s, 'brecha_a_t', [{ text: 'Lo estudiado', options: { bold: true, fontSize: 11, breakLine: true } }, { text: 'buques > 10 MW, torre fija en 10 m', options: { fontSize: 10, color: C.accent5 } }], { x: 0.6, y: 4.12, w: 1.52, h: 0.88 });
+  arrow(s, 'flecha_brecha', 2.23, 4.55, 0.24, 0, C.accent6);
+  card(s, 'brecha_b', 2.5, 4.05, 1.7, 1.0, 'FFF3E0');
+  txt(s, 'brecha_b_t', [{ text: 'El remolcador', options: { bold: true, fontSize: 11, breakLine: true } }, { text: '3,8 MW, 60 % en ralentí, altura limitada', options: { fontSize: 10 } }], { x: 2.6, y: 4.12, w: 1.52, h: 0.88 });
+  txt(s, 'fuentes1', 'Oh 2024; Kim 2026; Elkafas y Lazakis 2026; Feenstra 2019; ICS 2026', { x: 0.5, y: 5.07, w: 3.7, h: 0.2, fontSize: 7, color: C.accent5 });
+  // right: tug diagram (Vicente, draw.io)
+  s.addImage({ path: IMG_REMOLCADOR, objectName: 'diagrama_remolcador', x: 4.5, y: 0.95, w: 4.98, h: 4.15, altText: 'Diagrama del remolcador con la planta de captura a escala: torre de absorción de 14,9 m, regenerador, tanque de CO₂, motor; eslora 28,8 m' });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { objectName: 'chip_puerto', x: 7.2, y: 1.0, w: 2.3, h: 0.55, rectRadius: 0.06, fill: { color: 'E8F5E9' }, line: { color: C.accent1, width: 0.75, dashType: 'dash' } });
+  txt(s, 'chip_puerto_t', `Descarga diaria → puerto\n+ H₂ verde → ${EM}`, { x: 7.25, y: 1.0, w: 2.2, h: 0.55, fontSize: 10, bold: true, color: C.accent1, align: 'center', valign: 'middle' });
+  txt(s, 'credito_img', 'Elaboración propia (draw.io), a escala', { x: 7.2, y: 1.6, w: 2.3, h: 0.2, fontSize: 8, color: C.accent5, align: 'center' });
   s.addNotes([B['1a_cuna'], B['1b_pivote'], B['1c_caso']].join('\n\n'));
 }
 
@@ -77,8 +78,29 @@ const EM = 'e‑metanol';
   const s = pres.addSlide({ masterName: 'CONTENIDO' });
   s.addText('2 · RESULTADOS PARCIALES: AVANCE DEL MODELO', { placeholder: 'kicker' });
   s.addText('occs aterrizado a un remolcador real de San Antonio', { placeholder: 'title' });
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { objectName: 'hueco_diagrama', x: 0.5, y: 0.95, w: 4.55, h: 2.05, rectRadius: 0.06, fill: { color: 'FAFAFA' }, line: { color: 'BFBFBF', width: 1, dashType: 'dash' } });
-  txt(s, 'hueco_t', 'DIAGRAMA DEL SISTEMA FÍSICO (elaboración propia, draw.io)\nmotor → enfriamiento → torre con amina → regenerador → compresión → tanque', { x: 0.7, y: 1.55, w: 4.15, h: 0.8, fontSize: 11, color: 'A6A6A6', align: 'center', valign: 'middle' });
+  // occs block scheme (inputs -> equipment -> outputs)
+  card(s, 'occs_marco', 0.5, 0.95, 4.55, 2.05, 'FAFAFA', { color: 'D9D9D9', width: 0.75 });
+  txt(s, 'occs_in', [{ text: 'Entradas: ', options: { bold: true } }, { text: 'mapa del motor · perfil de carga (1 año)' }], { x: 0.65, y: 1.02, w: 4.3, h: 0.25, fontSize: 10, color: C.text2 });
+  const eq = [['Motor', 'escape'], ['Enfriar', '40 °C'], ['Torre', 'amina,\npor tramos'], ['Regene-\nrador', 'calor'], ['Tanque', 'CO₂']];
+  const bw = 0.74, gap = 0.155, y0 = 1.38, bh = 0.95;
+  eq.forEach(([t, sub], i) => {
+    const x = 0.62 + i * (bw + gap);
+    const hl = i === 2;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { objectName: 'eq_' + i, x, y: hl ? y0 - 0.12 : y0, w: bw, h: hl ? bh + 0.24 : bh, rectRadius: 0.06, fill: { color: hl ? C.text2 : C.background1 }, line: { color: hl ? C.text2 : 'A6A6A6', width: 0.75 } });
+    txt(s, 'eq_t_' + i, [{ text: t, options: { bold: true, fontSize: 10, breakLine: true, color: hl ? C.background1 : C.text1 } }, { text: sub, options: { fontSize: 8, color: hl ? C.background1 : C.accent5 } }], { x: x + 0.03, y: y0 + 0.05, w: bw - 0.06, h: bh - 0.1, align: 'center', valign: 'middle' });
+    if (i < eq.length - 1) {
+      const col = i === 2 ? C.text2 : (i === 3 ? C.accent1 : C.accent5);
+      if (i === 2) {  // amine loop: two arrows
+        s.addShape(pres.shapes.LINE, { objectName: 'amina_rica', x: x + bw, y: y0 + 0.68, w: gap, h: 0, line: { color: C.text2, width: 1.25, endArrowType: 'triangle' } });
+        s.addShape(pres.shapes.LINE, { objectName: 'amina_pobre', x: x + bw, y: y0 + 0.27, w: gap, h: 0, line: { color: C.text2, width: 1.25, beginArrowType: 'triangle' } });
+      } else {
+        arrow(s, 'fl_' + i, x + bw, y0 + bh / 2, gap, 0, col);
+      }
+    }
+  });
+  txt(s, 'leyenda_flujos', [{ text: '→ gas   ', options: { color: C.accent5 } }, { text: '⇄ amina   ', options: { color: C.text2 } }, { text: '→ CO₂', options: { color: C.accent1 } }], { x: 0.65, y: 2.42, w: 4.3, h: 0.2, fontSize: 9, bold: true });
+  card(s, 'occs_out', 0.62, 2.65, 4.31, 0.3, 'E8F5E9');
+  txt(s, 'occs_out_t', [{ text: 'Salidas: ', options: { bold: true } }, { text: 'altura y diámetro de torre · CO₂ evitado neto · tanque' }], { x: 0.7, y: 2.65, w: 4.2, h: 0.3, fontSize: 10, color: C.accent1, valign: 'middle' });
   txt(s, 'occs_credito', 'occs: simulador abierto del Prof. Felipe Huerta. Aporte propio: caso San Antonio, contraste del motor, barridos de altura y almacenamiento.', { x: 0.5, y: 3.03, w: 4.55, h: 0.3, fontSize: 8, color: C.accent5 });
 
   // storage comparison

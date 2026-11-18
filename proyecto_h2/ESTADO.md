@@ -1,13 +1,19 @@
 # Estado — Frente 2: Proyecto Hidrógeno (IIQ3843)
 
 ## Changelog
+- **17 nov 2026 (noche) — cierre de la CR2:**
+  - **Charla relámpago 2 presentada hoy; según Vicente, salió bien.** Nota y comentarios: pendientes.
+  - Versión presentada: PDF de 3 láminas editado en Canva (`CR2/CR2_Carrillo.pdf`).
+  - Se restauró `CR2/guion_CR2.md` (se había borrado en el otro equipo) con el guion final, adaptado a la distribución final.
+  - Se subieron las figuras del diagrama y del gráfico, y el script de láminas v4.
+  - Corregido el nombre de la rama: `proyecto-h2`.
 - **17 nov 2026 — cierre de la sesión 1 (Cowork, 16–17 nov):** alcance y brecha definidos; caso San Antonio con fuentes; barridos de altura y almacenamiento; CR2 lista (3 láminas + guion), falta el diagrama propio.
 - 16 nov 2026 — sesión 0: inicialización.
 
 ---
 
 ## Fechas
-- **CR2 (charla relámpago, 3 min): martes 17 nov.** Material listo salvo el diagrama propio y el ensayo.
+- **CR2 (charla relámpago, 3 min): martes 17 nov — PRESENTADA.** Salió bien según Vicente; la retroalimentación está pendiente.
 - **Entrega final: 9 dic.** Formato y rúbrica **pendientes** (no están en la carpeta).
 
 ## Decisiones tomadas (Vicente, 16–17 nov)
@@ -15,7 +21,7 @@
 2. **Brecha:** los diseños de captura a bordo que consideran cómo opera el barco (Oh 2024, Kim 2026, Elkafas y Lazakis 2026) son de buques de más de 10 MW, con carga de 36–90 % y **altura fija en 10 m**. Nadie ha evaluado embarcaciones portuarias, que son chicas, pasan el 60 % del tiempo en ralentí y tienen la **altura como restricción**. Oportunidad: vuelven al puerto cada día. Pregunta final: **¿cuánto CO₂ cabe en un remolcador?** (invertir la pregunta: captura dada la altura disponible).
 3. **Alcance: opción B** (`CR2/alcance_y_brecha.md` §7): perfil con fuente (hecho), validación de la torre contra planta piloto, palancas de altura, modelo físico de licuefacción y balance H₂ → e-metanol.
 4. **Caso de referencia: remolcador de San Antonio** (no el proxy de 478 kW, que queda solo como respaldo). El diámetro dimensionado a carga máxima va como mención breve.
-5. **CR2:** exactamente 3 láminas (relevancia / resultados / barreras y plan), en PDF. Vicente hace el diagrama del sistema físico en draw.io.
+5. **CR2:** exactamente 3 láminas (relevancia / resultados / barreras y plan), en PDF. Diagrama del sistema físico de elaboración propia (Vicente, draw.io); edición final en Canva.
 6. **Archivos:** un solo archivo por documento, editado en el mismo lugar y con changelog al inicio; nada de versiones nuevas.
 7. occs es del **Prof. Felipe Huerta**. Vicente no ha modificado `src/occs/`; lo propio es lo de esta sesión.
 
@@ -30,12 +36,17 @@
   - La altura no depende del tamaño del barco (verificado de 478 a 3 840 kW).
   - Almacenamiento (6,5 t/día): presurizado ≈ 60 bar → 9,7 m³, 15 t de acero, 81 kWh/t, neto 70 %. Refrigerado 7 bar → 5,9 m³, 2,4 t de acero, 226 kWh/t (**supuesto**), neto 60 %. Gas → 45 m³, descartado.
 - **Emisión base:** servilleta con fuentes = **2 240 t/año ≈ 500 autos** (cuña); occs = 2 589 t/año.
-- **CR2:** `CR2/CR2_Carrillo.pptx` y `.pdf` (3 láminas; las notas del orador tienen el guion) + `CR2/guion_CR2.md` (429 palabras, ≈ 2:58, con el origen de cada cifra).
+- **CR2 presentada (17 nov).** Contenido final de cada lámina:
+  - **L1, relevancia:** foto del *Riñihue* (Portal Portuario); cifra de servilleta ≈ 2 200 t CO₂/año ≈ 500 autos; pivote desde la CR1; brecha; la pregunta "¿Cabe la planta OCCS dentro del remolcador?".
+  - **L2, avance:** diagrama del remolcador (draw.io, a escala); esquema de bloques de occs (entradas → motor → DCC → torre ⇄ regenerador → tanque → salidas); almacenamiento refrigerado (60 % neto) frente a presurizado (70 % neto); tabla de datos con fuentes; primer dimensionamiento. Después del PDF enviado, Vicente cambió la tarjeta "1,56 m de diámetro" por **"14,9 m de altura (90 % de captura)"**.
+  - **L3, barreras y plan:** gráfico altura → % capturado y % evitado (PNG; el gráfico nativo perdía las líneas en Canva); 4 barreras (altura, validación, licuefacción, destino del CO₂); plan de 3 semanas; cierre "9,6 m → 58–62 % ≈ 1 500–1 600 t/año".
+  - Guion final en `CR2/guion_CR2.md` (≈ 3:00).
 
-## Pendiente inmediato (CR2)
-- [ ] Diagrama del sistema físico en draw.io → pegarlo en el recuadro de la lámina 2 → exportar el PDF **desde el mismo** `CR2_Carrillo.pptx`.
-- [ ] Ensayo cronometrado (≥ 2 veces). Recortes [R] en el guion si pasa de 3:00.
-- [ ] Opcional: confirmar "< 10 puertos con recepción de CO₂" en el informe LR/ICS (hoy es fuente secundaria); si no, decir "muy pocos puertos".
+## Pendiente inmediato
+- [ ] Registrar la nota y los comentarios de la CR2 cuando lleguen (aquí y en `CR2/alcance_y_brecha.md`).
+- [ ] Para el informe final, corregir el diagrama del remolcador: marcas "14 m" → **15 m (14,9)** y "9 m" → **9,6 m**; el tanque debe decir "CO₂", no "CO2 MEA". Pivote: "usarlo **con** H₂ verde", no "para".
+- [ ] Confirmar "< 10 puertos con recepción de CO₂" en el informe LR/ICS (hoy es fuente secundaria).
+- [ ] Copiar la versión final de Canva (con la tarjeta de 14,9 m) sobre `CR2/CR2_Carrillo.pdf` si difiere de la que está en la carpeta.
 
 ## Plan al 9 dic (sin fechas, por objetivo)
 1. **Invertir la pregunta:** captura y reducción neta en función de la altura disponible. Falta el dato de altura disponible: pedirlo al armador (THEMS/Ultratug) o buscar planos; no se encontró un calado aéreo público.
@@ -45,31 +56,27 @@
 5. Opcional: mapa del motor CAT 3516C en lugar del MAN escalado; incertidumbre de las holguras de altura (≈ 4,8 m de 14,9 m, PLACEHOLDER).
 6. Recibir la rúbrica de la entrega final.
 
-## Archivos de la sesión (todos nuevos; ninguno original de occs modificado)
+## Archivos del frente (todos nuevos; ningún archivo original de occs modificado)
 | Archivo | Qué es |
 |---|---|
 | `proyecto_h2/ESTADO.md` | este archivo |
 | `proyecto_h2/CR2/alcance_y_brecha.md` | alcance, brecha, resultados y decisiones (§0–§10) |
-| `proyecto_h2/CR2/guion_CR2.md` | guion palabra a palabra + origen de cifras |
-| `proyecto_h2/CR2/CR2_Carrillo.pptx` / `.pdf` | láminas (pptx y pdf; ver nota de git) |
-| `proyecto_h2/CR2/estructura_charla.md` | **obsoleto**, borrar |
+| `proyecto_h2/CR2/guion_CR2.md` | guion final de la CR2 + origen de cifras (restaurado el 17 nov) |
+| `proyecto_h2/CR2/CR2_Carrillo.pdf` | **versión presentada** (exportada de Canva) |
+| `proyecto_h2/CR2/CR2_Carrillo.pptx` | base editable generada por el script (v4); **no** incluye las ediciones de Canva |
 | `proyecto_h2/datos/FUENTES.md` | registro de fuentes |
 | `proyecto_h2/scripts/barrido_altura_captura.py` | barrido captura → altura (`--case`, `--design-load`, `--storage-mode`, `--tag`) |
-| `proyecto_h2/scripts/laminas_CR2_build.js` | genera las láminas (pptxgenjs) desde los JSON de resultados |
-| `proyecto_h2/resultados/*.json` | barridos (proxy y San Antonio) |
-| `proyecto_h2/figuras/altura_vs_captura.png` | figura del proxy (antigua) |
-| `cases/tug_h2_sanantonio.json`, `cases/tug_h2_sanantonio_lambda_const.json` | casos nuevos |
+| `proyecto_h2/scripts/laminas_CR2_build.js` | genera la base de las láminas (pptxgenjs) |
+| `proyecto_h2/resultados/*.json` | barridos (proxy y San Antonio; almacenamiento refrigerado y gas) |
+| `proyecto_h2/figuras/diagrama_remolcador.png` | diagrama del remolcador (Vicente, draw.io) |
+| `proyecto_h2/figuras/altura_vs_captura_sanantonio.png` | gráfico de la L3 (300 dpi, fondo transparente) |
+| `proyecto_h2/figuras/altura_vs_captura.png` | figura del proxy de 478 kW (antigua) |
+| `cases/tug_h2_sanantonio.json`, `cases/tug_h2_sanantonio_lambda_const.json` | casos de San Antonio |
 
-**Para borrar (obsoletos):**
-- `proyecto_h2/CR2/`: `CR2_Carrillo_v1.pptx`, `CR2_Carrillo_v2.pptx`, `CR2_Carrillo_v2.pdf`, `guion_CR2_v2.md`, `estructura_charla.md`
-- `proyecto_h2/scripts/laminas_CR2_v2_build.js`
-- `proyecto_h2/resultados/barrido_altura_captura_sanantonio_75_bajas.json`
-- `cases/tug_h2_sanantonio_3730kW.json`, `cases/tug_h2_sanantonio_3730kW_lambda_const.json`
-
-UPDATE VICENTE:  Fueron borrados todos.
+Los obsoletos de las versiones anteriores ya fueron borrados (Vicente, 17 nov).
 
 ## Cómo retomar en otro dispositivo
-1. `git fetch --all && git switch proyecto-H2 && git pull`.
+1. `git fetch --all && git switch proyecto-h2 && git pull`.
 2. Abrir una tarea de Cowork en el proyecto "OCCS - Maestro" con la carpeta OCCS conectada, y pegar:
    "Eres el agente de `agents/agente_hidrogeno.md`. Lee ese archivo y `proyecto_h2/ESTADO.md`, y dime en 5 líneas dónde quedamos."
 3. Para reproducir los resultados: `pip install -e .` y luego `python proyecto_h2/scripts/barrido_altura_captura.py --case sanantonio`.
