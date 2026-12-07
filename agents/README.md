@@ -157,3 +157,16 @@ versionado y no está documentado.
 
 - 16 nov: inicialización. Agentes creados. Pendiente: respuestas a las preguntas de la sesión 0 (CR1, artículo
   ancla MCFT, datos reales del remolcador, rúbrica final H2).
+- 17 nov: **H2** — CR2 presentada (rama `proyecto-h2`, commit `9519094`). Caso de referencia: remolcador de San
+  Antonio, 3 840 kW. Detalle en `proyecto_h2/ESTADO.md` de esa rama.
+- 19 nov: **MCFT** — presentación final hecha.
+- 27–28 nov: **MCFT cerrado** — informe LaTeX y notebook único entregados (rama `proyecto-MCFT`, commit
+  `29112ca`). Resumen y entradas para la tesis en `proyecto_mcft/ESTADO.md`.
+- 7 dic: revisión de estado de las ramas:
+  - `proyecto-MCFT`: local = GitHub. ESTADO cerrado (7 dic).
+  - `proyecto-h2`: local = GitHub (`9519094`, 17 nov). Sin avances desde la CR2. **Entrega final: 9 dic**; la
+    rúbrica la recibe directamente la tarea de la entrega final (no se versiona). Pendiente: actualizar
+    `agents/agente_hidrogeno.md` §5 (caso base San Antonio, no el proxy de 478 kW).
+  - `main`: **atrasada respecto de GitHub** (falta el merge del PR #1, `.gitignore`; hacer `git pull`).
+    `proyecto_magister/ESTADO.md` sigue en el 16 nov: descongelar el frente y registrar las entradas de MCFT
+    (k₂ × 1,63, DeCoursey con E∞ de penetración, +30 % de pseudo-1.er orden en el fondo de la columna).

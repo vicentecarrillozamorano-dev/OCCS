@@ -17,3 +17,19 @@ notebooks/*.mat
 refs_litrev/
 proyecto_*/**/*.pdf
 *.pptx
+
+proyecto_mcft/informe/*.aux
+proyecto_mcft/informe/*.bcf
+proyecto_mcft/informe/*.bbl
+proyecto_mcft/informe/*.blg
+proyecto_mcft/informe/*.log
+proyecto_mcft/informe/*.out
+proyecto_mcft/informe/*.run.xml
+proyecto_mcft/informe/*.toc
+proyecto_mcft/informe/*.synctex.gz
+
+# MCFT: salidas del notebook y archivos generados
+proyecto_mcft/datos/
+proyecto_mcft/resultados_nb/
+proyecto_mcft/informe/*.zip
+texput.log
