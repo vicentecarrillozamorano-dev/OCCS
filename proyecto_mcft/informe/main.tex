@@ -1,0 +1,929 @@
+%% Informe final — Proyecto computacional IIQ3003 (MCFT)
+%% Compilar en Overleaf con pdfLaTeX + Biber (opción por defecto: latexmk).
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- paquetes
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, group-separator={\,}, per-mode=symbol, range-phrase={--}}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[style=apa,backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+
+\graphicspath{{figs/}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Nbar}{\bar{N}}
+\newcommand{\Einf}{E_\infty}
+\newcommand{\COt}{CO$_2$}
+\newcommand{\kdos}{k_2}
+
+\title{\textbf{Absorción reactiva de CO$_2$ en monoetanolamina acuosa:\\
+modelo bidimensional de película laminar y\\
+conciliación con los datos de Luo et~al.\ (2015)}}
+\author{Vicente Carrillo\\[2pt]
+\small IIQ3003 --- Modelación Computacional de Fenómenos de Transporte \\
+\small Profesor: Héctor Jorquera\\
+\small Pontificia Universidad Católica de Chile}
+\date{27 de noviembre de 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+% ======================================================================
+\section*{Resumen ejecutivo}
+\addcontentsline{toc}{section}{Resumen ejecutivo}
+
+
+La captura de \COt{} a bordo de buques con aminas está limitada por el tamaño de la columna de absorción, que depende
+de cuánto acelera la reacción \COt--MEA la transferencia de masa en las películas líquidas del relleno. Los
+simuladores representan ese efecto con fórmulas cerradas (Hatta, pseudo-primer orden, DeCoursey). Aquí se aisló el
+fenómeno en una película laminar y se resolvieron tres EDP parabólicas acopladas en dos dimensiones $(y,z)$ para
+\COt, MEA libre y carbamato, con perfil de Nusselt, reacción reversible de segundo orden y resistencia del gas
+(Robin). El caso de estudio es \textcite{luo2015}: 72 experimentos en columna de pared mojada con MEA 5\,M
+(\SIrange{22}{67}{\celsius}, carga $\alpha=0$--$0{,}4$).
+\begin{itemize}
+  \item \textbf{Método y verificación.} Método de líneas: volúmenes finitos de 2.º orden en $y$ sobre malla
+  exponencial (primera celda $\approx\SI{0,01}{\micro\meter}$ en \SI{240}{\micro\meter}) y BDF implícito en $z$.
+  Orden observado \num{2,00}; con $N=120$ celdas el error es $<\SI{0,1}{\percent}$. Se reproducen cuatro soluciones
+  exactas con errores de $3\times10^{-5}$ a $8\times10^{-4}$ y el balance de \COt{} cierra a $10^{-10}$.
+  \item \textbf{Hallazgo.} La MEA libre se agota en la interfase: a la salida queda entre \SI{16}{\percent} y
+  \SI{98}{\percent} del seno, mientras el artículo supone agotamiento menor que \SI{10}{\percent}.
+  \item \textbf{Comparación con el artículo.} La fórmula de pseudo-primer orden con la cinética de Luo reproduce su
+  resultado (AAD \SI{8,6}{\percent}). La EDP con esa cinética subestima el flujo en \SI{15}{\percent}, porque la
+  constante publicada es \emph{aparente}. Re-ajustada con la EDP, $\kdos=1{,}63\,\kdos^{\text{Luo}}$ (IC95\,\%:
+  1,43--1,86), con AAD \SI{13,2}{\percent} y sesgo nulo. La Fig.~16 de Luo supera el máximo físico de reacción
+  instantánea con el tiempo de contacto de su propio equipo.
+  \item \textbf{Extensiones.} En experimentos independientes (chorro laminar, $\alpha\le0{,}30$) la EDP predice con
+  AAD \SI{9,3}{\percent} y sesgo $+\SI{2,1}{\percent}$; en otra pared mojada a \SIrange{40}{60}{\celsius}, AAD
+  \SI{14}{\percent}. DeCoursey con $\Einf$ de película (como en el simulador \texttt{occs}) subestima $E$ hasta
+  \SI{29}{\percent}; con $\Einf$ de penetración, $\le\SI{5}{\percent}$. En el fondo de la columna de un remolcador, el
+  pseudo-primer orden sobrestima el flujo en \SI{30}{\percent}. El calentamiento interfacial es
+  $\le\SI{1,8}{\kelvin}$ ($\approx\SI{3}{\percent}$ en el flujo): el supuesto isotérmico es razonable.
+  \item \textbf{Límites.} El modelo falla para $\alpha\gtrsim0{,}42$ (bicarbonato) y a \SIrange{80}{100}{\celsius}
+  (cinética extrapolada, $-\SI{35}{\percent}$).
+\end{itemize}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ======================================================================
+\section{Introducción}
+
+\subsection{Relevancia del problema}
+
+El transporte marítimo emitió cerca de 940 millones de toneladas de \COt{} en el año 2012 \parencite{feenstra2019}, y dentro de las estrategias para combatir estas emisiones, se encuentra la captura y almacenamiento de carbono a bordo (OCCS, \emph{onboard carbon capture and storage}), como una solución de transición para
+adaptar buques existentes \parencite{feenstra2019,ahmed2025,zhao2025}. Dentro de la OCCS, la opción con mayor nivel de desarrollo es la absorción química con
+monoetanolamina (MEA) acuosa al \SI{30}{\percent} en peso ($\approx5\,M$). Sin embargo, la viabilidad técnica de la implementación de estas tecnologías depende fuertemente de la altura de la columna de absorción, pues afecta directamente a la estabilidad de la embarcacion (por ejemplo, moviendo el centro de gravedad, tema especialmente relevante para barcos remolcadores) y a la disponibilidad de espacio para otros equipos. Así, se desea modelar de manera precisa el fenómeno de absorción reactiva de \COt{} en MEA, para poder dimensionar correctamente la columna de absorción y tomar decisiones de diseño correctas e informadas.\\
+
+\noindent Como la altura de la columna depende fuertemente de la cinética de la reacción \COt--MEA, y de cómo esta cinética acelera la absorción en la película líquida que moja el relleno, se busca un modelo que represente correctamente este fenómeno. Tras una búsqueda de literatura, se encontró que este proceso de absorción, ha sido objeto de discusión hace bastante tiempo, y se han desarrollado una gran cantidad de modelos cinéticos y de transporte para representarlo. Sin embargo, muchos de ellos realizan supuestos poco válidos en la práctica, que llevan a la utilización de fórmulas cerradas (como el número de Hatta (pseudo-primer orden) o la aproximación de \textcite{decoursey1974}) que subestiman la aceleración de la reacción provocada por el agotamiento de la MEA en la interfase. \\
+
+De esta manera, el objetivo del trabajo presente es desarrollar el modelo bidimensional de absorción reactiva de \COt{} en MEA, que considere la convección, la reversibilidad de la reacción y el agotamiento de la amina, y que permita evaluar qué tan bien las fórmulas cerradas representan el fenómeno. Para esto, se parte del artículo de \textcite{luo2015}, que entrega un conjunto de datos experimentales para validar el modelo desarrollado. En este, los autores midieron el flujo de \COt{} hacia soluciones de MEA 1\,M y 5\,M, sin carga y cargadas ($\alpha$ hasta 0,4 mol \COt/mol MEA), en
+una columna de pared mojada (WWC) y en un contactor de discos, a \SIrange{25}{65}{\celsius}. Con esos datos ajustaron modelos cinéticos suponiendo pseudo-primer orden, y los contrastaron con un modelo de penetración. Su material suplementario entrega todas las variables de cada experimento, lo que permite usarlos como entrada y como
+comparación de un modelo distinto. El trabajo sigue vigente: \textcite{ganesan2026}, en la misma revista, comparan sus
+mediciones de flujo en MEA 5\,M en condiciones de remoción profunda (100--2000\,ppm de \COt) con los datos de
+\textcite{luo2015} y de \textcite{aboudheir2003}, y muestran que las constantes cinéticas aparentes de la literatura
+para MEA 5\,M a \SI{40}{\celsius} todavía difieren entre sí en un factor de entre dos y tres.
+
+La pregunta que motiva de este trabajo es: \emph{¿cuánto acelera la reacción \COt--MEA la absorción en una película líquida real,
+con convección, reversibilidad y agotamiento de amina, y qué tan bien la representan las fórmulas cerradas?} Para responderla se formula y resuelve una EDP en dos dimensiones, que representa la asborción en una película laminar descendente. Para la validación,primero se verifica el código contrastándolo con soluciones
+exactas, luego se reproducen los resultados de \textcite{luo2015}, se abordan las diferencias y se propone la extensión del modelo a condiciones fuera del artículo, comparando el modelo actual con los experimentos de otros artículos revisados, como \textcite{aboudheir2003} y \textcite{ganesan2026}.
+
+El código utilizado se entrega junto a este informe, en el cuaderno de Jupyter adjunto (\texttt{MCFT\_notebook\_completo.ipynb}).
+
+\subsection{Ecuaciones del modelo}
+
+En la presente sección se detallan las ecuaciones que utiliza el modelo, así como los supuestos que la sustentan y su fuente. 
+\paragraph{Fenómeno físico.} Absorción reactiva de \COt{} en solución de MEA, en un sistema de pared mojada (WWC). La película líquida tiene un espesor $\delta$, desciende por una pared vertical de altura $h$ que está en contacto con un gas que contiene \COt{} (Fig.~\ref{fig:esquema}). La coordenada $y$ se mide desde la interfase hacia la
+pared ($0\le y\le\delta$) y $z$ en la dirección del flujo ($0\le z\le h$). Se consideran tres especies: $A$ = \COt{}
+libre, $B$ = MEA libre y $C$ = carbamato (MEACOO$^-$), con la reacción global
+\begin{equation}
+  \mathrm{CO_2} + 2\,\mathrm{MEA} \rightleftharpoons \mathrm{MEACOO^-} + \mathrm{MEAH^+}.
+  \label{eq:reaccion}
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{fig_esquema_pelicula.png}
+  \caption{Esquema del sistema físico: película líquida que desciende por la pared con perfil de velocidad de
+  Nusselt $u(y)$. El CO$_2$ entra desde el gas por la interfase ($y=0$) con flujo $N(z)=k_g'(P_b-HA_i)$ y reacciona
+  en una zona de 0,1--1\,\si{\micro\meter}; la pared ($y=\delta$) es impermeable.}
+  \label{fig:esquema}
+\end{figure}
+
+\paragraph{Supuestos.} Para el desarrollo del modelo, se utilizaron los siguientes supuestos respecto al sistema: (todos enumerados para futuras referencias)
+\begin{description}[leftmargin=1.2cm, labelwidth=1cm, style=sameline]
+  \item[S1] \textbf{Película laminar lisa, sin ondas}.
+  $\Rightarrow$ El campo de velocidad es unidireccional, $\mathbf{v}=u(y)\,\mathbf{e}_z$, con el
+  perfil de Nusselt (ec.~\ref{eq:nusselt}).
+  \item[S2] \textbf{Difusión axial despreciable}.
+  $\Rightarrow$ Se elimina $D_k\,\partial^2C_k/\partial z^2$; la EDP pasa de elíptica a parabólica
+  y basta una condición en la entrada.
+  \item[S3] \textbf{Interfase plana} (penetración de radio mucho menor al del tubo).
+  $\Rightarrow$ Coordenadas cartesianas $(y,z)$, sin términos de curvatura.
+  \item[S4] \textbf{Isotérmico}.
+  $\Rightarrow$ $\kdos$, $H$ y $D_k$ son constantes y no se resuelve la ecuación de energía (el cambio de temperatura fue cuantificado posteriormente para validar el supuesto).
+  \item[S5] \textbf{Solo ocurre la reacción de carbamato} (válida para $\alpha\lesssim0{,}42$).
+  $\Rightarrow$ Una sola reacción (ec.~\ref{eq:reaccion}) y tres especies; en el seno
+  $B_b=M_0(1-2\alpha)$ y $C_b=M_0\alpha$, sin bicarbonato.
+  \item[S6] \textbf{Igual difusividad de carbamato, MEAH$^+$ y MEA}, $D_C=D_{\mathrm{MEAH^+}}=D_B$.
+  $\Rightarrow$ $[\mathrm{MEAH^+}]=C$ en todo el dominio: se resuelve una ecuación menos y la
+  electroneutralidad se cumple sola.
+  \item[S7] \textbf{Resistencia del gas constante} ($k_g$ caracterizado en cada equipo).
+  $\Rightarrow$ Condición de Robin en $y=0$ con $k_g'$ constante.
+  \item[S8] \textbf{Propiedades constantes en la película}, evaluadas en el seno. $\Rightarrow$ $D_k$, $H$, $\rho$ y $\mu$ no dependen de $(y,z)$ y la difusión
+  queda como $D_k\,\partial^2C_k/\partial y^2$.
+  \item[S9] \textbf{Régimen estacionario}.
+  $\Rightarrow$ $\partial C_k/\partial t=0$.
+\end{description}
+
+\paragraph{Derivación del modelo matemático.} Se parte de la ecuación de continuidad de la especie $k$ en un fluido incompresible con
+difusividad constante \parencite[ec.~19.1-16]{bird2002}:
+\begin{equation}
+  \frac{\partial C_k}{\partial t} + \mathbf{v}\cdot\nabla C_k = D_k\nabla^2 C_k + R_k .
+\end{equation}
+Gracias a los supuestos de: régimen estacionario, flujo laminar unidireccional $\mathbf{v}=u(y)\,\mathbf{e}_z$, interfase plana y difusión
+axial despreciable frente a la convección, queda (para todas las especies $k$):
+\begin{equation}
+  u(y)\,\frac{\partial C_k}{\partial z} = D_k\,\frac{\partial^2 C_k}{\partial y^2} + s_k\,r,
+  \qquad k\in\{A,B,C\},\quad s_A=-1,\; s_B=-2,\; s_C=+1 .
+  \label{eq:edp}
+\end{equation}
+La ecuación~\eqref{eq:edp} es parabólica en $z$, pues la reacción "avanza" a medida que el líquido desciende (tomando el rol del tiempo en ecuaciones parabólicas clásicas), gracias a lo cual se puede resolver el sistema considerando solamente la condición inicial $z=0$. Luego, las ecuaciones a resolver son las siguientes:
+\begin{align}
+  u(y)\,\frac{\partial A}{\partial z} &= D_A\frac{\partial^2 A}{\partial y^2} - r, \label{eq:A}\\
+  u(y)\,\frac{\partial B}{\partial z} &= D_B\frac{\partial^2 B}{\partial y^2} - 2r, \label{eq:B}\\
+  u(y)\,\frac{\partial C}{\partial z} &= D_C\frac{\partial^2 C}{\partial y^2} + r. \label{eq:C}
+\end{align}
+Como el carbamato y la MEA protonada (MEAH$^+$) tienen la misma difusividad (supuesto S6), la misma condición inicial
+y flujo nulo en ambos bordes, sus concentraciones son idénticas en todo el dominio, y la electroneutralidad se cumple siempre.
+
+\paragraph{Velocidad.} En la pared mojada se usa el perfil de Nusselt para una película descendente laminar
+\parencite[§2.2]{bird2002}, con $y$ medido desde la superficie libre:
+\begin{equation}
+  u(y)=u_s\left[1-\left(\frac{y}{\delta}\right)^2\right],\qquad
+  u_s=\frac{\rho g\delta^2}{2\mu},\qquad \delta=\left(\frac{3\mu\Gamma}{\rho^2 g}\right)^{1/3}.
+  \label{eq:nusselt}
+\end{equation}
+Como el artículo reporta el coeficiente físico $k_l$ y no el caudal, se define el tiempo de contacto equivalente
+$\tau=4D_A/(\pi k_l^2)$ \parencite{higbie1935} y, dada la altura $h$, $u_s=h/\tau$ y
+$\delta=\sqrt{2\mu u_s/(\rho g)}$. Para el caso de Aboudheir (extensión) se modela un chorro laminar con flujo pistón,
+$u(y)=u_s=4L_v/(\pi d^2)$ \parencite[§5.2]{danckwerts1970}.
+
+\paragraph{Cinética y equilibrio.} La velocidad neta de reacción es
+\begin{equation}
+  r = f\,\kdos(T)\,B\left[A-\frac{C^2}{K\,B^2}\right],\qquad
+  \kdos(T)=4{,}396\times10^{6}\,e^{-3693/T}\ \si{\cubic\meter\per\mole\per\second},
+  \label{eq:rate}
+\end{equation}
+donde $\kdos$ es la cinética \emph{soft} de segundo orden de \textcite[ecs.~27--28]{luo2015} para MEA 5\,M, $f$ es un
+factor de corrección ($f=1$ reproduce el artículo, y este parámetro concilia las diferencias entre el artículo y el modelo presentado aquí) y $K$ es la constante
+de equilibrio aparente, calibrada para que $r=0$ en el líquido de entrada:
+$K=C_b^2/(A_b B_b^2)$. 
+Las concentraciones del seno son $A_b=P^*/H$, $B_b=M_0(1-2\alpha)$ y $C_b=M_0\alpha$, con
+$M_0$ la concentración total de MEA, $\alpha$ la carga y $P^*$ la presión de equilibrio de \COt{}
+(\cite{luo2015}, ecs.~25--26 y 29).
+
+\paragraph{Condiciones de borde e inicial.} En la interfase ($y=0$), el flujo de \COt{} que
+entrega el gas es el que absorbe el líquido (condición de Robin), y las especies no volátiles (MEA y carbamato)
+no cruzan la interfase:
+\begin{equation}
+  -D_A\left.\frac{\partial A}{\partial y}\right|_{y=0} = k_g'\,\big(P_b - H\,A\big),
+  \qquad
+  \left.\frac{\partial B}{\partial y}\right|_{y=0} = \left.\frac{\partial C}{\partial y}\right|_{y=0} = 0,
+  \label{eq:cb_interfase}
+\end{equation}
+donde $k_g'=k_g/(RT)$ es la conductancia del gas, $P_b$ la presión parcial media de \COt{} y
+$H$ la constante de Henry. En la pared ($y=\delta$), impermeable, ninguna especie cruza:
+\begin{equation}
+  \left.\frac{\partial C_k}{\partial y}\right|_{y=\delta} = 0, \qquad k\in\{A,B,C\}.
+  \label{eq:cb_pared}
+\end{equation}
+En flujo pistón (chorro laminar de \cite{aboudheir2003}) el dominio se trunca en $L=8\sqrt{D_{\max}\tau}$, donde el líquido
+no alcanza a ser perturbado (debido a la gran diferencia de grosor entre el chorro y la zona que penetra el \COt). A la entrada ($z=0$) el líquido está en equilibrio a su carga:
+\begin{equation}
+  C_k(y,0) = C_{k,b}, \qquad 0\le y\le\delta .
+  \label{eq:ci}
+\end{equation}
+
+\paragraph{Salidas.} El flujo local de \COt{} a través de la interfase es
+\begin{equation}
+  N(z) = -D_A\left.\frac{\partial A}{\partial y}\right|_{y=0},
+  \label{eq:Nlocal}
+\end{equation}
+y el flujo medio, que es lo que mide el experimento,
+\begin{equation}
+  \Nbar=\frac{1}{h}\int_0^h N(z)\,\dd z.
+  \label{eq:Nbar}
+\end{equation}
+El factor de mejora del modelo no usa ninguna aproximación, simplemente compara las velocidades de reacción con y sin la presencia de MEA:
+\begin{equation}
+  E_{2D}=\frac{\Nbar}{k_L\,(A_i-A_b)},
+  \label{eq:E2D}
+\end{equation}
+Los números adimensionales de referencia son el de Hatta,
+\begin{equation}
+  \mathrm{Ha}=\frac{\sqrt{\kdos B_b D_A}}{k_L},
+  \label{eq:Ha}
+\end{equation}
+que compara la rapidez de reacción con la de difusión, y el factor de mejora de reacción
+instantánea $\Einf$, que acota $E$ cuando la reacción queda limitada por la llegada de MEA a la
+interfase.
+
+\paragraph{Ecuaciones auxiliares.} Las propiedades físicas, la cinética y el equilibrio son datos
+de entrada del programa creado en este proyecto (Tabla~\ref{tab:auxiliares}).
+
+\begin{table}[H]
+\centering
+\caption{Ecuaciones auxiliares del modelo.}
+\label{tab:auxiliares}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Ecuación & Calcula & Origen del valor utilizado \\
+\midrule
+$\rho(T,\alpha)$, $\mu(T,\alpha)$ & Densidad y viscosidad de la solución & \textcite{luo2015}, ecs.~15--18 \\
+$H(T,\alpha)$ (analogía N$_2$O) & Solubilidad de \COt{} (Henry) & \textcite{luo2015}, ecs.~19--20 \\
+$D_{\mathrm{CO_2}}=D_w\,(\mu_w/\mu)^{0,8}$ & Difusividad de \COt{} en la solución & \textcite{versteeg1988}; \textcite{luo2015}, ecs.~21--22 \\
+$D_{\mathrm{MEA}}=e^{-13{,}275-2198{,}3/T-0{,}07814[\mathrm{MEA}]}(\mu_w/\mu)^{0,6}$ & Difusividad de MEA & \textcite{snijder1993}; \textcite{luo2015}, ecs.~23--24 \\
+$\kdos=4{,}396\times10^{6}\,e^{-3693/T}$ (ec.~\ref{eq:rate}) & Constante cinética de 2.º orden (\emph{soft}) & \textcite{luo2015}, ecs.~27--28 \\
+$P^*(T,\alpha)$ & Presión de equilibrio de \COt{} & \textcite{luo2015}, ecs.~25--26 \\
+$A_b=P^*/H$, $B_b=M_0(1-2\alpha)$, $C_b=M_0\alpha$ & Concentraciones del seno & \textcite{luo2015}, ec.~29, y S5 \\
+$K=C_b^2/(A_bB_b^2)$ & Constante de equilibrio aparente ($r=0$ en el seno) & Este trabajo \\
+$\tau=4D_A/(\pi k_l^2)$ & Tiempo de contacto desde el $k_l$ medido & \textcite{higbie1935} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Para los experimentos de Luo se usan $H$, $D_A$ y $P^*$ tabulados punto a punto en su suplemento,
+para comparar en las mismas condiciones; las correlaciones reproducen esos valores con
+$H/H_{\text{tab}}=1{,}01\pm0{,}03$ y $D/D_{\text{tab}}=1{,}00\pm0{,}02$. La cinética de
+Luo (ecs.~30--33) subestima en un factor 2--3 los $k_{\text{obs}}$ que el propio artículo reporta
+para MEA 5\,M cargada, por lo que el caso base usa la cinética \emph{soft} (que los mismos autores proponen).
+
+\paragraph{Fórmulas cerradas de comparación.} Para verificar el correcto funcionamiento código y evaluar la calidad de las
+aproximaciones, se usan las siguientes soluciones analíticas (cerradas). El coeficiente físico de
+penetración \parencite{higbie1935}:
+\begin{equation}
+  k_L = 2\sqrt{\frac{D_A}{\pi\tau}} .
+  \label{eq:higbie}
+\end{equation}
+El flujo medio exacto de penetración con reacción irreversible de primer orden
+\parencite[cap.~5]{danckwerts1970}:
+\begin{equation}
+  \Nbar = A_i\sqrt{D_Ak_1}\left[\left(1+\frac{1}{2k_1\tau}\right)\mathrm{erf}\sqrt{k_1\tau}
+  +\frac{e^{-k_1\tau}}{\sqrt{\pi k_1\tau}}\right].
+  \label{eq:danckwerts}
+\end{equation}
+El factor de mejora de reacción instantánea según la teoría de película y según la de penetración:
+\begin{equation}
+  \Einf^{\text{pel}} = 1+\frac{D_BB_b}{2D_AA_i},
+  \qquad
+  \Einf^{\text{pen}} = \sqrt{\frac{D_A}{D_B}}+\frac{B_b}{2A_i}\sqrt{\frac{D_B}{D_A}} .
+  \label{eq:Einf}
+\end{equation}
+La aproximación de \textcite{decoursey1974} para el régimen intermedio:
+\begin{equation}
+  E=-\frac{\mathrm{Ha}^2}{2(\Einf-1)}+\sqrt{\frac{\mathrm{Ha}^4}{4(\Einf-1)^2}+\frac{\Einf\mathrm{Ha}^2}{\Einf-1}+1} .
+  \label{eq:decoursey}
+\end{equation}
+Finalmente, el flujo con resistencias en serie que usa Luo (ec.~9):
+\begin{equation}
+  N=\frac{P_b-P^*}{1/k_g+H/(k_LE)},
+  \label{eq:resistencias}
+\end{equation}
+que en pseudo-primer orden toma $k_LE=\sqrt{\kdos B_bD_A}$.
+
+% ======================================================================
+\newpage
+\section{Modelación computacional}
+
+\subsection{Método numérico y ecuaciones discretas}
+
+\paragraph{Selección del método.} El sistema \eqref{eq:A}--\eqref{eq:C} es parabólico en $z$ y no tiene difusión
+axial (gracias al supuesto S2), así que se escoge el \emph{método de líneas} como estrategia de resoluición. Así, el sistema se discretiza $y$ y se integra en $z$ como un problema de
+valor inicial. Sin embargo, la gran diferencia entre las escalas de difusión y reacción causan que el sistema sea complejo y rígido. Por un lado, la reacción ocurre en una capa muy delgada, de entre 0,1 y 1\,\si{\micro\meter} ($\sqrt{D_A/(\kdos B_b)}$) en una película de 240\,\si{\micro\meter}, y por otro, la cinética es muy rápida (cinco órdenes de magnitud más rápida que el tiempo de contacto). 
+
+Debido a esto, se usan 2 estrategias. Primero, se utiliza un mallado exponencial en vez de uniforme, para que así la malla sea más fina en la zona donde ocurre la reacción y más gruesa en el resto de la película. Segundo, se utiliza un integrador implícito BDF de orden y paso variables, que sea capaz de manejar la rigidez del sistema y evitar que se necesiten millones de pasos para integrarlo
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig_P1_malla.png}
+  \caption{Esquema del dominio y de la discretización: celdas de volumen finito en $y$ (exponenciales, delgadas junto a
+  la superficie) y pasos BDF de tamaño variable en $z$. En cada celda hay tres incógnitas ($A$, $B$, $C$).}
+  \label{fig:malla}
+\end{figure}
+
+\paragraph{Mallado exponencial.} Las caras de las celdas se calculan de la siguiente manera (técnica estándar, \cite{anderson1995,thompson1985}):
+
+\begin{equation}
+  y_{j+1/2}=L\,\frac{e^{\beta\xi_j}-1}{e^{\beta}-1},\qquad \xi_j=j/N,\quad j=0,\dots,N,
+  \label{eq:malla}
+\end{equation}
+con $L=\delta$ (Nusselt) y $\beta$ elegido para que la primera celda mida
+$\min\!\big(\sqrt{D_A/(\kdos B_b)}/10,\ \sqrt{D_A\tau}/50\big)$, típicamente \SI{0,01}{\micro\meter}. Los nodos
+$y_j$ están en el centro de cada celda de ancho $\Delta_j=y_{j+1/2}-y_{j-1/2}$.
+
+\paragraph{Balance por celda.} La ecuación discreta se obtiene haciendo un balance de cada
+especie en cada celda: se integra la ec.~\eqref{eq:edp} entre las caras $y_{j-1/2}$ e
+$y_{j+1/2}$ de la celda $j$, término a término.
+
+En el término convectivo se supone que la concentración es uniforme en la celda e igual a su
+valor medio $C_{k,j}$, tal que la derivada en $z$ salga de la integral:
+\begin{equation}
+  \int_{y_{j-1/2}}^{y_{j+1/2}} u(y)\,\frac{\partial C_k}{\partial z}\,\dd y
+  \;\approx\; \frac{\dd C_{k,j}}{\dd z}\int_{y_{j-1/2}}^{y_{j+1/2}} u(y)\,\dd y
+  = \Delta_j\,\bar u_j\,\frac{\dd C_{k,j}}{\dd z}.
+\end{equation}
+La velocidad media $\bar u_j$ se calcula integrando de forma exacta el perfil de Nusselt
+(ec.~\ref{eq:nusselt}) sobre la celda:
+\begin{equation}
+  \bar u_j=\frac{1}{\Delta_j}\int_{y_{j-1/2}}^{y_{j+1/2}} u_s\left[1-\frac{y^2}{\delta^2}\right]\dd y
+  =\frac{u_s}{\Delta_j}\left[y-\frac{y^3}{3\delta^2}\right]_{y_{j-1/2}}^{y_{j+1/2}}
+  =u_s\left[1-\frac{y_{j+1/2}^3-y_{j-1/2}^3}{3\,\delta^2\,\Delta_j}\right].
+  \label{eq:ubar}
+\end{equation}
+Este promedio conserva exactamente el caudal de la película, $\sum_j\bar u_j\Delta_j=\int_0^\delta u\,\dd y$,
+y es positivo en todas las celdas, incluso en la última, porque $u=0$ solo en la cara de la pared.
+
+En el término difusivo, la integral de la segunda derivada es la diferencia de los flujos en
+las dos caras, y cada flujo se aproxima con una diferencia central entre nodos vecinos:
+\begin{equation}
+  \int_{y_{j-1/2}}^{y_{j+1/2}} D_k\,\frac{\partial^2 C_k}{\partial y^2}\,\dd y
+  = F_{k,j-1/2}-F_{k,j+1/2},
+  \qquad
+  F_{k,j+1/2}\approx -D_k\,\frac{C_{k,j+1}-C_{k,j}}{y_{j+1}-y_j}.
+\end{equation}
+La reacción se evalúa con las concentraciones medias de la celda, $r_j=r(A_j,B_j,C_j)$, y su
+integral es $s_k\,r_j\,\Delta_j$. Juntando los tres términos y dividiendo por $\Delta_j$ se
+obtiene una ecuación diferencial ordinaria en $z$ para cada especie en cada celda:
+\begin{equation}
+  \bar u_j\,\frac{\dd C_{k,j}}{\dd z}=\frac{F_{k,j-1/2}-F_{k,j+1/2}}{\Delta_j}+s_k\,r_j .
+  \label{eq:fv}
+\end{equation}
+Es decir, el cambio de concentración al bajar por la película es lo que entra por difusión,
+menos lo que sale, más lo que produce o consume la reacción.
+
+\paragraph{Interfase.} Por la ley de Fick (ec.~\ref{eq:Nlocal}), el flujo de \COt{} que entra al
+líquido depende de la pendiente de su concentración en la superficie, $\partial A/\partial y$ en
+$y=0$. Como el modelo solo conoce $A$ en la interfase ($A_0$) y en el centro de las dos primeras
+celdas ($A_1$ en $y_1$ y $A_2$ en $y_2$), se ajusta una parábola a esos tres puntos y se toma su
+pendiente en $y=0$. El resultado es una combinación de los tres valores:
+\begin{equation}
+  \left.\frac{\partial A}{\partial y}\right|_0\approx c_0A_0+c_1A_1+c_2A_2,\quad
+  c_0=-\Big(\frac1{y_1}+\frac1{y_2}\Big),\;
+  c_1=\frac{y_2}{y_1(y_2-y_1)},\;
+  c_2=-\frac{y_1}{y_2(y_2-y_1)} .
+  \label{eq:lagrange}
+\end{equation}
+Al reemplazar esta pendiente en la condición de borde de la interfase
+(ec.~\ref{eq:cb_interfase}), el flujo que entra al líquido se iguala al que entrega el gas.
+Despejando $A_0$ se obtiene la concentración en la superficie y, con ella, el flujo local:
+\begin{equation}
+  A_0=\frac{k_g'P_b+D_A(c_1A_1+c_2A_2)}{k_g'H-D_Ac_0},\qquad N(z)=k_g'\,(P_b-HA_0).
+  \label{eq:robin}
+\end{equation}
+
+\paragraph{Integración a lo largo de la película.} Las ecuaciones de todas las celdas forman un
+sistema de ecuaciones diferenciales ordinarias en $z$, que se resuelve con la función
+\texttt{solve\_ivp} de la librería SciPy, usando el método BDF. Este método es implícito y ajusta automáticamente el tamaño de cada paso
+en $z$: usa pasos muy pequeños cerca de la entrada, donde las concentraciones cambian
+bruscamente, y pasos más grandes a medida que el perfil se estabiliza. Esto permite manejar la
+diferencia de escalas entre la reacción y el recorrido del líquido sin necesitar un número
+excesivo de pasos.
+
+\paragraph{Control de conservación.} Como verificación interna, el \COt{} que entra por la
+interfase a lo largo de toda la película debe ser igual al que sale con el líquido en $z=h$, ya
+sea como \COt{} libre o como carbamato:
+\begin{equation}
+  \Nbar\,h=\sum_j\bar u_j\Delta_j\Big[(A_j-A_b)+(C_j-C_b)\Big]_{z=h}.
+  \label{eq:balance}
+\end{equation}
+En todas las simulaciones, el flujo medio calculado de esta forma coincide con el de la
+ec.~\eqref{eq:Nbar} con una diferencia relativa menor que $10^{-10}$.
+
+\paragraph{Implementación.} El código se escribió en Python (\texttt{numpy} y \texttt{scipy}) en el
+cuaderno de Jupyter adjunto, organizado en secciones para las propiedades del sistema, el solver,
+las soluciones analíticas, la lectura de datos y la comparación con experimentos. Todas las figuras
+y tablas de este informe se generan en ese cuaderno. Cada simulación
+toma entre 0,1 y 0,3\,s, y los 72 experimentos de Luo se calculan en unos 4\,s.
+
+% ----------------------------------------------------------------------
+% NUEVO: síntesis del sistema discreto y del cálculo del flujo (revisar)
+\subsection{Síntesis: ecuaciones que resuelve el solver}
+\label{sec:sintesis}
+
+Tras la discretización, el problema queda como un sistema de ecuaciones diferenciales ordinarias
+en $z$. Las incógnitas son las concentraciones de \COt, MEA y carbamato en cada una de las $N$
+celdas, más una variable auxiliar $Q$ que acumula el \COt{} absorbido. Para cada celda
+$j=1,\dots,N$:
+\begin{align}
+  \frac{\dd A_j}{\dd z} &= \frac{1}{\bar u_j}\left[\frac{F_{A,j-1/2}-F_{A,j+1/2}}{\Delta_j} - r_j\right], \label{eq:sisA}\\
+  \frac{\dd B_j}{\dd z} &= \frac{1}{\bar u_j}\left[\frac{F_{B,j-1/2}-F_{B,j+1/2}}{\Delta_j} - 2\,r_j\right], \label{eq:sisB}\\
+  \frac{\dd C_j}{\dd z} &= \frac{1}{\bar u_j}\left[\frac{F_{C,j-1/2}-F_{C,j+1/2}}{\Delta_j} + r_j\right], \label{eq:sisC}
+\end{align}
+y para el flujo acumulado:
+\begin{equation}
+  \frac{\dd Q}{\dd z}=N(z).
+  \label{eq:sisQ}
+\end{equation}
+Las celdas se conectan entre sí a través de los flujos difusivos $F$, y las tres especies a
+través de la velocidad de reacción $r_j$ (ec.~\ref{eq:rate}). Los bordes entran al sistema como
+flujos conocidos: en la interfase, $F_{A,1/2}=N(z)$ se obtiene de la ec.~\eqref{eq:robin} y
+$F_{B,1/2}=F_{C,1/2}=0$; en la pared, $F_{k,N+1/2}=0$ para las tres especies. Las condiciones
+iniciales son las del líquido de entrada, $C_{k,j}(0)=C_{k,b}$, y $Q(0)=0$. En total se
+resuelven $3N+1$ ecuaciones de forma simultánea.
+
+\paragraph{Cálculo del flujo.} Para cada experimento, el solver sigue esta secuencia:
+\begin{enumerate}
+  \item A partir de las condiciones del experimento (temperatura, carga, presión de \COt, $k_l$ y
+  $k_g$) calcula las propiedades de la Tabla~\ref{tab:auxiliares}, el tiempo de contacto, el
+  espesor de la película, la velocidad superficial y las concentraciones del líquido de entrada.
+  \item Construye la malla exponencial (ec.~\ref{eq:malla}) y la velocidad media de cada celda
+  (ec.~\ref{eq:ubar}).
+  \item Avanza desde $z=0$ hasta $z=h$. En cada paso calcula la concentración en la superficie y el
+  flujo local con la ec.~\eqref{eq:robin}, los flujos difusivos entre celdas y la reacción en cada
+  celda, y con ellos las derivadas de las ecs.~\eqref{eq:sisA}--\eqref{eq:sisQ}.
+  \item Al llegar a la salida obtiene el flujo medio, $\Nbar=Q(h)/h$, y lo verifica con el balance
+  de la ec.~\eqref{eq:balance}.
+  \item Compara $\Nbar$ con el flujo medido en el experimento.
+\end{enumerate}
+
+% ----------------------------------------------------------------------
+\subsection{Configuración numérica: número de celdas}
+\label{sec:config}
+
+Para decidir cuántas celdas usar, se resolvió un mismo caso con mallas cada vez más finas,
+duplicando el número de celdas desde $N=25$ hasta 800, y se observó cuánto cambiaba el flujo medio.
+Se eligió un caso exigente: una reacción de segundo orden con $\mathrm{Ha}=\Einf=100$, en que el
+agotamiento de MEA es importante. Como este caso no tiene solución exacta, el valor de referencia
+se estimó a partir de las dos mallas más finas mediante extrapolación de Richardson
+\parencite{roache1998}, que permite estimar el resultado que se obtendría con infinitas celdas:
+\begin{equation}
+  \Nbar_\infty\approx\Nbar_{2N}+\frac{\Nbar_{2N}-\Nbar_N}{3}.
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Error relativo del flujo medio respecto del valor extrapolado, para distinto número de
+celdas ($\mathrm{Ha}=\Einf=100$). $p$ es el orden de convergencia observado.}
+\label{tab:conv}
+\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Flujo pistón} & \multicolumn{2}{c}{Nusselt ($\delta=\SI{200}{\micro\meter}$)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$N$ & error relativo & $p$ & error relativo & $p$\\
+\midrule
+25  & \num{1,02e-2} & 1,99 & \num{9,97e-3} & 1,99\\
+50  & \num{2,57e-3} & 1,99 & \num{2,51e-3} & 1,99\\
+100 & \num{6,45e-4} & 2,00 & \num{6,30e-4} & 2,00\\
+200 & \num{1,62e-4} & 2,00 & \num{1,58e-4} & 2,00\\
+400 & \num{4,05e-5} & ---  & \num{3,96e-5} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cada vez que se duplica el número de celdas, el error se reduce cerca de cuatro veces
+(Tabla~\ref{tab:conv} y Fig.~\ref{fig:conv}). Esto es lo esperado para un método de segundo orden
+y confirma que la discretización está bien implementada. Con $N=120$ celdas el error es menor que
+\SI{0,1}{\percent}, muy inferior a la incertidumbre de los flujos medidos (\SIrange{5}{10}{\percent}).
+Por eso se usaron 120 celdas para comparar con los experimentos y 200 para la verificación y los
+perfiles.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_P2_convergencia.png}
+  \caption{Estudio de convergencia. Izquierda: flujo medio en función del número de celdas; deja de
+  cambiar desde $N\approx100$. Derecha: error relativo respecto del valor extrapolado; la pendiente
+  $-2$ corresponde a un método de segundo orden.}
+  \label{fig:conv}
+\end{figure}
+
+% ----------------------------------------------------------------------
+\newpage
+\section{Resultados}
+
+\subsection{Verificación del código}
+
+Antes de comparar con datos experimentales, se comprobó que el código resuelve correctamente las
+ecuaciones. Para esto se simularon casos simples que tienen solución analítica conocida y se
+comparó el resultado del solver con esa solución (Tabla~\ref{tab:verif} y Fig.~\ref{fig:verif}).
+Esta etapa verifica la implementación numérica; la validez del modelo físico se evalúa después,
+con los datos experimentales (§\ref{sec:comparacion}).
+
+\begin{table}[H]
+\centering
+\caption{Verificación del solver contra soluciones analíticas.}
+\label{tab:verif}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Caso & Solución de referencia & Error relativo \\
+\midrule
+Absorción física, flujo pistón & Higbie (1935) & \num{-2,9e-5} \\
+Reacción de primer orden ($\mathrm{Ha}=0{,}2$--600) & Danckwerts (1970) & \num{-3e-5} a \num{-7,8e-4} \\
+Reacción instantánea de segundo orden & $\Einf$ de penetración & \num{-1,5e-4} \\
+Película de Nusselt, contacto largo, sin reacción & $\mathrm{Sh}_\infty=3{,}41$ & $\mathrm{Sh}=3{,}4142$ \\
+Balance de \COt, ec.~\eqref{eq:balance} & --- & $\le10^{-10}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En todos los casos el error es menor que \num{8e-4}, por lo que el solver reproduce las soluciones
+conocidas con buena precisión.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_P3_verificacion.png}
+  \caption{Verificación. Izquierda: factor de mejora para una reacción de primer orden en función de
+  Ha; el solver coincide con la solución de Danckwerts. Derecha: número de Sherwood sin reacción en
+  la película de Nusselt; sigue a Higbie para tiempos de contacto cortos y tiende a 3,41 para
+  tiempos largos.}
+  \label{fig:verif}
+\end{figure}
+
+\subsubsection{Perfiles de concentración y agotamiento de MEA}
+
+La Fig.~\ref{fig:campos} muestra cómo varían las concentraciones de \COt{} y MEA dentro de la
+película para un experimento de Luo con carga $\alpha=0{,}4$ y \SI{14,3}{\kilo\pascal} de fuerza
+impulsora. El \COt{} penetra solo cerca de \SI{1}{\micro\meter} en el líquido, porque reacciona
+casi de inmediato. Al mismo tiempo, la MEA cercana a la superficie se va consumiendo a medida que
+el líquido desciende, y a la salida queda solo un \SI{30}{\percent} de su concentración inicial.
+
+La Fig.~\ref{fig:perfiles} compara cuatro experimentos con la misma carga y distinta presión de
+\COt. A la salida, la MEA en la superficie es \SI{94}{\percent}, \SI{68}{\percent},
+\SI{43}{\percent} y \SI{30}{\percent} de su valor inicial para 0,7, 4,3, 9,3 y
+\SI{14,3}{\kilo\pascal}, respectivamente. En el conjunto de los 72 experimentos, este valor va desde
+\SI{16}{\percent} hasta \SI{98}{\percent}. La hipótesis de pseudo-primer orden supone que la MEA en
+la superficie no cambia (\SI{100}{\percent}), por lo que sobrestima el flujo cuando la presión de
+\COt{} es alta.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_P4_campos2D.png}
+  \caption{Concentración de \COt{} (izquierda) y de MEA libre (derecha) dentro de la película, para
+  un experimento de Luo ($\alpha=0{,}4$, \SI{14,3}{\kilo\pascal}). Eje horizontal: distancia a la
+  superficie (escala logarítmica); eje vertical: posición a lo largo de la película.}
+  \label{fig:campos}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{fig_P5_perfiles_salida.png}
+  \caption{Perfiles de MEA libre a la salida de la película para cuatro experimentos de Luo con la
+  misma carga y distinta presión de \COt.}
+  \label{fig:perfiles}
+\end{figure}
+
+\subsubsection{Problemas durante la ejecución y cómo se resolvieron}
+
+\begin{enumerate}
+  \item \textbf{Flujo muy alto en la entrada.} En $z=0$ el líquido entra sin \COt{} y el flujo
+  teórico es infinito. Para evitar problemas, el integrador parte con un paso muy pequeño y el flujo
+  medio se calcula integrando la ec.~\eqref{eq:sisQ} junto con el resto del sistema, en lugar de
+  calcularlo al final.
+  \item \textbf{Tiempo de cálculo.} Por la rapidez de la reacción, las primeras versiones del código
+  tardaban varios segundos por caso. Se redujo a 0,1--0,3\,s indicándole al integrador que cada
+  celda solo depende de sus vecinas, lo que simplifica los cálculos internos. En casos con
+  reacciones extremadamente rápidas aparecen advertencias numéricas, pero no afectan la solución.
+  \item \textbf{Término de reacción inversa.} Si la MEA en la superficie llegara a cero, el término
+  $C^2/(KB^2)$ se indefiniría. Se fijó un valor mínimo para $B$, que en la práctica no fue
+  necesario en ningún caso con $\alpha\le0{,}42$.
+  \item \textbf{Interpretación de los datos de Luo.} La columna LMPCO2 del material suplementario
+  corresponde a la fuerza impulsora $(P-P^*)$ y no a la presión parcial de \COt. Se detectó porque el
+  modelo subestimaba el flujo en \SI{50}{\percent} justo en los casos donde $P^*$ es grande
+  (\SI{65}{\celsius}, $\alpha=0{,}4$), y se confirmó verificando que $N=K_G\cdot\text{LMPCO2}$ en las
+  72 filas. Por lo tanto, se usó $P_b=\text{LMPCO2}+\text{LMP}^*$.
+  \item \textbf{Datos inconsistentes.} En la tabla de MEA 1\,M del suplemento, 35 de las 55 filas con
+  carga no cumplen $N=K_G\cdot\text{LMPCO2}$, error que viene del documento original. Esas filas se
+  descartaron y se usaron las 20 restantes.
+  \item \textbf{Altura de la columna de Luo.} El artículo no informa la altura $h$ de su equipo, por
+  lo que se supuso $h=\SI{0,10}{\meter}$. Este valor no afecta los resultados: el error medio es
+  13,2\,\% para $h=0{,}05$, 0,10 y \SI{0,20}{\meter}, porque el \COt{} solo alcanza los primeros
+  micrones de la película.
+\end{enumerate}
+
+% ----------------------------------------------------------------------
+\subsection{Comparación con el artículo}
+\label{sec:comparacion}
+
+\subsubsection{Reproducción de la Fig.~16 de Luo et~al.}
+
+La Fig.~16 de \textcite{luo2015} muestra, para MEA 5\,M sin carga a \SI{25}{\celsius}, cómo cambia
+el flujo de \COt{} al aumentar la fuerza impulsora. La compara con dos modelos: la fórmula de
+pseudo-primer orden, que da una recta, y su modelo de penetración, que se separa de la recta sobre
+unos \SI{15}{\kilo\pascal}. La Fig.~\ref{fig:fig16} muestra la reproducción con el modelo de este
+trabajo. La recta de pseudo-primer orden coincide exactamente con la del artículo. El modelo 2D
+también se curva, pero antes que el de Luo, y se estabiliza en un valor máximo de
+\SI{0,056}{\mole\per\square\meter\per\second}. Ese máximo corresponde a la reacción instantánea, en donde el
+flujo ya no depende de la cinética, sino de la rapidez con que la MEA llega a la superficie.
+
+La curva de Luo supera ese máximo cuando se usa el tiempo de contacto de su propio equipo
+($\tau\approx\SI{0,96}{\second}$), lo que no es físicamente posible con los mismos parámetros. Esto
+indica que esa figura se calculó con parámetros que el artículo no reporta (por ejemplo, un tiempo
+de contacto menor). La tendencia general se reproduce, pero el punto donde la curva se separa de la
+recta depende de esos parámetros.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_P6_luo_fig16.png}
+  \caption{Reproducción de la Fig.~16 de \textcite{luo2015}: flujo de \COt{} en función de la fuerza
+  impulsora, MEA 5\,M sin carga, \SI{25}{\celsius}. La curva de Luo fue digitalizada del artículo.}
+  \label{fig:fig16}
+\end{figure}
+
+\subsubsection{Perfiles de concentración (Figs.~10--13 de Luo et~al.)}
+
+Luo et~al.\ no midieron concentraciones dentro del líquido: sus Figs.~10--13 son perfiles
+calculados con su modelo. La Tabla~\ref{tab:perfiles} compara el agotamiento de MEA en la superficie
+que ellos informan con el que entrega el modelo 2D. Usando el tiempo de contacto de su equipo, el
+modelo 2D predice un agotamiento mucho mayor a \SI{15}{\kilo\pascal}. Con un tiempo de contacto
+unas 20 veces menor, los valores se acercan a los de Luo, lo que apunta a la misma diferencia de
+parámetros observada en la Fig.~16. La fórmula de DeCoursey, con el tiempo de contacto de su equipo,
+también predice cerca de \SI{50}{\percent} de agotamiento a \SI{15}{\kilo\pascal}, en línea con el
+modelo 2D.
+
+\begin{table}[H]
+\centering
+\caption{Agotamiento de MEA en la superficie, $1-B_i/B_b$, en las condiciones de las Figs.~10--13 de
+\textcite{luo2015} (\SI{298}{\kelvin}).}
+\label{tab:perfiles}
+\small
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+Fig. & Solución & $\Delta P$ & Luo (reportado) & Modelo 2D, $\tau_{\text{WWC}}$ & Modelo 2D, $\tau_{\text{WWC}}/20$ \\
+\midrule
+10 & 5\,M, $\alpha=0$   & \SI{1}{\kilo\pascal}  & $<\SI{5}{\percent}$ & \SI{6}{\percent}  & \SI{1}{\percent} \\
+11 & 1\,M, $\alpha=0{,}4$ & \SI{1}{\kilo\pascal}  & $<\SI{5}{\percent}$ & \SI{12}{\percent} & \SI{2}{\percent} \\
+12 & 5\,M, $\alpha=0$   & \SI{15}{\kilo\pascal} & ``pseudo-1.$^{\text{er}}$ orden'' & \SI{61}{\percent} & \SI{18}{\percent} \\
+13 & 1\,M, $\alpha=0{,}4$ & \SI{15}{\kilo\pascal} & $\approx\SI{40}{\percent}$ & \SI{85}{\percent} & \SI{32}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Los 72 experimentos: flujo calculado contra medido (Fig.~14 de Luo et~al.)}
+\label{sec:conciliacion}
+
+La Fig.~\ref{fig:paridad} y la Tabla~\ref{tab:luo} comparan el flujo calculado con el medido en los
+72 experimentos de MEA 5\,M. Se usan dos indicadores: la desviación media absoluta (AAD), que mide
+el error promedio, y el sesgo, que indica si el modelo tiende a sobrestimar o subestimar:
+\begin{equation}
+  \mathrm{AAD}=\frac{100}{n}\sum_{i=1}^{n}\frac{|N_{\text{calc},i}-N_{\text{exp},i}|}{N_{\text{exp},i}},
+  \qquad
+  \text{sesgo}=\frac{100}{n}\sum_{i=1}^{n}\frac{N_{\text{calc},i}-N_{\text{exp},i}}{N_{\text{exp},i}}.
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Comparación con los 72 experimentos de \textcite{luo2015} (pared mojada, MEA 5\,M).}
+\label{tab:luo}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+ & Modelo & AAD (\%) & Sesgo (\%) \\
+\midrule
+(a) & Pseudo-primer orden (Luo, ec.~9) + $\kdos$ de Luo: \emph{reproducción del artículo} & 8,6 & $-3{,}3$ \\
+(b) & Modelo 2D (Nusselt) + $\kdos$ de Luo & 18,1 & $-15{,}2$ \\
+(b$'$) & Penetración (flujo pistón, modelo de Luo) + $\kdos$ de Luo & 18,1 & $-15{,}1$ \\
+    & DeCoursey ($\Einf$ de película) + $\kdos$ de Luo & 21,0 & $-17{,}7$ \\
+(c) & Modelo 2D + $\kdos$ reajustado ($f=1{,}63$) & 13,2 & 0,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_P7_paridad.png}
+  \caption{Flujo calculado contra medido para los 72 experimentos de \textcite{luo2015} en MEA 5\,M,
+  separados por carga. La banda gris corresponde a $\pm\SI{20}{\percent}$.}
+  \label{fig:paridad}
+\end{figure}
+
+\paragraph{Reproducción.} Con la fórmula de pseudo-primer orden y la cinética de Luo se obtiene un
+AAD de \SI{8,6}{\percent}, similar a las desviaciones de \SIrange{10}{14}{\percent} que informan los
+autores. Con esto, el resultado del artículo queda reproducido.
+
+\paragraph{Diferencia con el modelo 2D.} Al usar la misma cinética en el modelo 2D, el flujo queda
+en promedio \SI{15}{\percent} por debajo del medido, y hasta \SI{50}{\percent} por debajo con carga
+$\alpha=0{,}4$, que es justamente donde más se agota la MEA (Fig.~\ref{fig:paridad}b).
+
+\paragraph{Explicación y ajuste.} Luo et~al.\ calcularon la constante cinética a partir de los flujos
+medidos suponiendo pseudo-primer orden, es decir, que la MEA en la superficie no se agota. Como en
+realidad sí se agota, el flujo medido es menor que el que predice esa suposición, y la fórmula
+interpreta esa diferencia como una reacción más lenta. Por lo tanto, el $\kdos$ publicado es una
+constante \emph{aparente}. Al usarlo en el modelo 2D, que sí considera el agotamiento, el efecto se
+cuenta dos veces y el flujo queda subestimado. Para corregirlo se reajustó un solo parámetro, el
+factor $f$ de la ec.~\eqref{eq:rate}, minimizando la diferencia entre el flujo calculado y el medido
+por mínimos cuadrados. Se obtuvo:
+\begin{equation}
+  f=1{,}63
+\end{equation}
+Con este valor, el modelo 2D reproduce los datos con un AAD de \SI{13,2}{\percent} y sin sesgo
+(Fig.~\ref{fig:paridad}c). También se probó ajustar la energía de activación, pero la corrección no
+resultó significativa. Como el ajuste usa los mismos datos con que se compara, la capacidad
+predictiva del modelo se evalúa con experimentos independientes (§\ref{sec:extensiones}).
+
+\paragraph{Efecto del perfil de velocidad.} El modelo 2D con perfil de Nusselt y el modelo con
+velocidad uniforme (como el de Luo) difieren en menos de \num{5e-4}. Esto ocurre porque el \COt{}
+penetra entre 1 y \SI{30}{\micro\meter} en una película de \SI{240}{\micro\meter}, y en esa zona la
+velocidad es prácticamente la de la superficie. Así, el modelo 2D confirma que la simplificación de
+Luo es válida para su equipo. El perfil de velocidad completo sí es relevante cuando el tiempo de
+contacto es largo o la reacción es lenta, como se observa en la Fig.~\ref{fig:verif} (derecha).
+
+% ----------------------------------------------------------------------
+\subsection{Extensiones}
+\label{sec:extensiones}
+
+\subsubsection{Validación con experimentos independientes}
+
+El modelo con $f=1{,}63$ se aplicó, sin ningún ajuste adicional, a datos que no se usaron para
+calibrarlo: 49 experimentos de chorro laminar en MEA 5\,M de la tesis de
+\textcite[App.~F]{aboudheir2002} (otro equipo, otro laboratorio y \COt{} puro), y los experimentos de
+pared mojada de \textcite{dugas2011} en MEA 7\,m ($\approx\SI{30}{\percent}$ en peso). Los
+resultados se resumen en la Tabla~\ref{tab:indep} y en las Figs.~\ref{fig:aboudheir}
+y~\ref{fig:dugas}.
+
+\begin{table}[H]
+\centering
+\caption{Predicción de experimentos independientes (AAD / sesgo, en \%).}
+\label{tab:indep}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Conjunto & $n$ & Modelo 2D, $\kdos$ de Luo & Modelo 2D, $\kdos$ reajustado \\
+\midrule
+Aboudheir, chorro, $\alpha\le0{,}30$ & 40 & 16,5 / $-16{,}5$ & \textbf{9,3 / $+2{,}1$} \\
+Aboudheir, chorro, todos & 49 & 24,1 / $-24{,}1$ & 17,2 / $-7{,}8$ \\
+Dugas, 7\,m, \SIrange{40}{60}{\celsius}, $\alpha<0{,}45$ & 6 & 31,7 / $-31{,}7$ & 14,4 / $-14{,}4$ \\
+Dugas, \SIrange{80}{100}{\celsius} (extrapolación) & 4 & 43,3 / $-43{,}3$ & 34,8 / $-34{,}8$ \\
+Dugas, $\alpha\approx0{,}50$ & 2 & 88,2 / $-88{,}2$ & 87,7 / $-87{,}7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En el chorro laminar de Aboudheir, con $\alpha\le0{,}30$, el modelo 2D con la constante reajustada
+predice el flujo con un AAD de \SI{9,3}{\percent} y un sesgo de $+\SI{2,1}{\percent}$. Los resultados
+muestran que funcionan las combinaciones \emph{consistentes}: la constante aparente con la fórmula
+de pseudo-primer orden (AAD \SI{5,5}{\percent}), o la constante reajustada con un modelo que
+considere el agotamiento de MEA (modelo 2D: \SI{9,3}{\percent}; DeCoursey con $\Einf$ de penetración:
+\SI{8,6}{\percent}). Las combinaciones cruzadas fallan en torno a $\pm\SI{20}{\percent}$; por
+ejemplo, pseudo-primer orden con la constante reajustada da un AAD de \SI{22,8}{\percent}.
+
+Aparecen además dos límites del modelo. Con $\alpha\approx0{,}47$, todos los modelos subestiman el
+flujo en cerca de \SI{50}{\percent}, porque el modelo solo considera la formación de carbamato
+(supuesto S5) y no la de bicarbonato, que a cargas altas libera MEA. Y a \SIrange{80}{100}{\celsius}
+la cinética se usa fuera del rango en que fue ajustada (\SIrange{298}{343}{\kelvin}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_D2_chorro_aboudheir.png}
+  \caption{Chorro laminar de \textcite{aboudheir2002}. Izquierda: flujo medio en función del tiempo
+  de contacto para cinco condiciones (puntos: datos; líneas: modelo 2D). Derecha: flujo calculado
+  contra medido con $\kdos$ reajustado para tres modelos; los círculos marcan $\alpha\approx0{,}47$,
+  fuera del rango del modelo.}
+  \label{fig:aboudheir}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_D4_dugas.png}
+  \caption{Pared mojada de \textcite{dugas2011}, MEA 7\,m: comparación entre el modelo y los datos
+  según temperatura y carga.}
+  \label{fig:dugas}
+\end{figure}
+
+\subsubsection{Precisión de las fórmulas cerradas}
+
+Para evaluar las fórmulas cerradas en un rango más amplio que el del artículo, se resolvió el modelo
+2D para 143 combinaciones de $\mathrm{Ha}$ (entre 1 y 1000) y $\Einf$ (entre 3 y 3000), y se comparó
+con la fórmula de DeCoursey (Figs.~\ref{fig:decoursey} y~\ref{fig:mapa}). Usando el $\Einf$ de
+película, que es el que usa el simulador \texttt{occs}, DeCoursey subestima el factor de mejora
+hasta en 29--35\,\% cuando Ha y $\Einf$ son similares. Usando el $\Einf$ de penetración, el error es
+menor que \SI{5}{\percent} en todo el rango. Los experimentos de Luo y Aboudheir caen justamente en
+la zona donde Ha y $\Einf$ son similares.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_P8_decoursey.png}
+  \caption{Factor de mejora para una reacción de segundo orden con $\Einf=100$: Hatta, DeCoursey con
+  las dos definiciones de $\Einf$ y el modelo 2D.}
+  \label{fig:decoursey}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig_X1_mapa_error.png}
+  \caption{Error de DeCoursey respecto del modelo 2D en función de Ha y $\Einf$. Izquierda: $\Einf$
+  de película; derecha: $\Einf$ de penetración. Puntos: experimentos de Luo; cruces: Aboudheir;
+  estrellas: zonas de la columna del remolcador.}
+  \label{fig:mapa}
+\end{figure}
+
+
+\subsubsection{Supuesto isotérmico: calentamiento de la interfase}
+\label{sec:dT}
+
+La reacción libera calor en el primer micrón de la película, pero el calor se difunde en el líquido
+unas 100 veces más rápido que el \COt. Por eso se reparte en una capa de unos
+\SI{400}{\micro\meter}, mucho más gruesa que la zona de reacción, y puede tratarse como un flujo de
+calor $q=\Nbar(-\Delta H_{\text{abs}})$ que entra por la superficie. Para ese caso, el aumento de
+temperatura en la superficie es \parencite{carslaw1959}:
+\begin{equation}
+  \Delta T_i(\tau)=\frac{2q}{\sqrt{k\rho c_p}}\sqrt{\frac{\tau}{\pi}},
+\end{equation}
+con $\Delta H_{\text{abs}}=\SI{85}{\kilo\joule\per\mole}$ \parencite{kim2007},
+$k=\SI{0,45}{\watt\per\meter\per\kelvin}$ y $\rho c_p=\SI{3,7}{\mega\joule\per\cubic\meter\per\kelvin}$
+(\emph{supuestos}). Este cálculo es una cota superior, porque supone que todo el calor queda en el
+líquido. En los 72 experimentos de Luo, el calentamiento es como máximo de \SI{1,8}{\kelvin} (mediana
+\SI{0,54}{\kelvin}, Fig.~\ref{fig:dT}); en el chorro de Aboudheir, \SI{2,4}{\kelvin}, y en la columna
+del remolcador, \SI{0,27}{\kelvin}. Un aumento de \SI{1}{\kelvin} cambia el flujo en cerca de
+\SI{2}{\percent}, por lo que el efecto es como máximo de \SI{3}{\percent} en el peor experimento de
+Luo. Así, el supuesto isotérmico es válido a escala de película. El aumento de temperatura que se
+observa a lo largo de una columna industrial es un efecto de la columna completa, que el simulador
+de columna considera usando propiedades a la temperatura local.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig_P9_dT_luo.png}
+  \caption{Cota superior del calentamiento de la superficie en los 72 experimentos de
+  \textcite{luo2015}.}
+  \label{fig:dT}
+\end{figure}
+
+% ======================================================================
+\newpage
+\section{Conclusiones}
+
+\begin{enumerate}
+  \item Se formuló y resolvió numéricamente un modelo en dos dimensiones para la absorción reactiva de
+  \COt{} en MEA en una película laminar, que considera tres especies, reacción reversible, el perfil
+  de velocidad de Nusselt y la resistencia del gas. La combinación de una malla exponencial con un
+  integrador implícito permitió resolver la diferencia de escalas del problema con 120 celdas y
+  entre 0,1 y 0,3\,s por caso.
+  \item El código fue verificado: reproduce cuatro soluciones analíticas con errores menores que
+  \num{8e-4}, cierra el balance de \COt{} y converge con segundo orden al refinar la malla.
+  \item El principal resultado físico es que la MEA se agota en la superficie del líquido: en los
+  experimentos de Luo queda entre el \SI{16}{\percent} y el \SI{98}{\percent} de su concentración
+  inicial. Esto contradice la hipótesis de pseudo-primer orden con que el artículo interpretó sus
+  datos.
+  \item Se reprodujo el resultado del artículo (AAD \SI{8,6}{\percent}) y se explicó la diferencia
+  con el modelo 2D: la constante cinética publicada es aparente, y la constante que reproduce los
+  datos con el modelo 2D es 1,63 veces mayor. Con ella, el modelo describe los 72 experimentos con un
+  AAD de \SI{13,2}{\percent} y sin sesgo, y predice experimentos independientes de chorro laminar con
+  un AAD de \SI{9,3}{\percent}. Además, la Fig.~16 y los perfiles del artículo no son consistentes con
+  el tiempo de contacto de su propio equipo.
+  \item Para un simulador de columnas, la constante cinética y la fórmula del factor de mejora deben
+  ser consistentes entre sí. Se recomienda usar la constante reajustada con la fórmula de DeCoursey y
+  el $\Einf$ de penetración, cuyo error frente al modelo 2D es menor que \SI{5}{\percent}. En el fondo
+  de la columna de un remolcador, la fórmula de pseudo-primer orden sobrestima el flujo en
+  \SI{30}{\percent}, lo que llevaría a subdimensionar la columna.
+  \item El supuesto isotérmico es razonable a escala de película: el calentamiento de la superficie
+  es como máximo de \SI{1,8}{\kelvin}, con un efecto cercano al \SI{3}{\percent} en el flujo.
+\end{enumerate}
+
+\paragraph{Trabajo futuro.} Como continuación, se propone: (i) resolver también la ecuación de
+energía dentro de la película para confirmar la estimación del calentamiento; (ii) incluir la
+formación de bicarbonato, para extender el modelo a cargas mayores que 0,42; (iii) ampliar la
+validación con los datos de pared mojada de \textcite{dang2003} y \textcite{puxty2010}, y con las
+mediciones de \textcite{ganesan2026}; y (iv) incorporar al simulador \texttt{occs} una corrección
+del factor de mejora basada en el modelo 2D.
+
+\section*{Código}
+El código completo, junto con los datos experimentales transcritos de los artículos, se entrega en
+el cuaderno de Jupyter adjunto a este informe (\texttt{MCFT\_notebook\_completo.ipynb}).
+
+% ======================================================================
+\newpage
+\printbibliography[title={Referencias}]
+
+% ======================================================================
+\section*{Declaración de uso de inteligencia artificial}
+Se utilizó el servicio de IA Claude (modelo Opus 5.5, Anthropic), tanto para la elaboración del
+código como para la redacción del informe. En ninguna medida el aporte realizado por Claude fue
+incorporado de manera directa en los resultados finales: todos los resultados entregados en la
+conversación fueron revisados debidamente antes de ser implementados en la entrega final. El mayor
+aporte de la herramienta fue en la elaboración del código, gracias a la gran facilidad que tiene
+para programar. Para ello, se le entregaron como apoyo códigos de ejemplo revisados en el curso y se
+le pidió implementar, paso a paso, las soluciones computacionales vistas en clases, adaptándolas a
+la situación del proyecto. Además, como el código buscaba enmarcarse e implementarse eventualmente en un simulador de OCCS a bordo, la sintaxis se volvió más compleja y tomó una forma modular del código occs maestro al cual se busca aportar. 
+
+% ======================================================================
+\end{document}

@@ -1,0 +1,39 @@
+conjunto,metodo,n,AAD_pct,sesgo_pct,nota
+Luo 2015 WWC 5M,Fórmula pseudo-1.er orden (Luo ec. 9) + k2 soft,72,8.6,-3.3,reproducción del artículo
+Luo 2015 WWC 5M,EDP 2D (Nusselt) + k2 soft,72,18.1,-15.2,
+Luo 2015 WWC 5M,Penetración (flujo pistón) + k2 soft,72,18.1,-15.1,modelo de Luo §5
+Luo 2015 WWC 5M,DeCoursey (E∞ película) + k2 soft,72,21.0,-17.7,
+Luo 2015 WWC 1M,Fórmula pseudo-1.er orden (Luo ec. 9) + k2 soft,20,10.8,2.4,reproducción del artículo
+Luo 2015 WWC 1M,EDP 2D (Nusselt) + k2 soft,20,10.4,-8.1,
+Luo 2015 WWC 1M,Penetración (flujo pistón) + k2 soft,20,10.4,-8.1,modelo de Luo §5
+Luo 2015 WWC 1M,DeCoursey (E∞ película) + k2 soft,20,13.2,-13.2,
+Luo 2015 WWC 5M,EDP 2D (Nusselt) + k2 re-ajustado,72,13.2,0.0,ajuste
+Luo 2015 WWC 1M,EDP 2D (Nusselt) + k2 re-ajustado,20,10.4,10.2,predicción (k2 de 5 M no aplica a 1 M)
+"Aboudheir 2002 chorro, α ≤ 0,30",EDP 2D + k2 soft (Luo),40,16.5,-16.5,independiente
+"Aboudheir 2002 chorro, α ≤ 0,30",Pseudo-1.er orden + k2 soft (Luo),40,5.5,-3.9,
+"Aboudheir 2002 chorro, α ≤ 0,30",DeCoursey (E∞ película) + k2 soft (Luo),40,24.3,-24.3,
+"Aboudheir 2002 chorro, α ≤ 0,30",DeCoursey (E∞ penetración) + k2 soft (Luo),40,18.5,-18.5,
+"Aboudheir 2002 chorro, α ≤ 0,30",EDP 2D + k2 re-ajustado,40,9.3,2.1,independiente
+"Aboudheir 2002 chorro, α ≤ 0,30",Pseudo-1.er orden + k2 re-ajustado,40,22.8,22.7,
+"Aboudheir 2002 chorro, α ≤ 0,30",DeCoursey (E∞ película) + k2 re-ajustado,40,11.3,-9.6,
+"Aboudheir 2002 chorro, α ≤ 0,30",DeCoursey (E∞ penetración) + k2 re-ajustado,40,8.6,-0.7,
+"Aboudheir 2002 chorro, todos",EDP 2D + k2 soft (Luo),49,24.1,-24.1,independiente
+"Aboudheir 2002 chorro, todos",Pseudo-1.er orden + k2 soft (Luo),49,12.4,-11.1,
+"Aboudheir 2002 chorro, todos",DeCoursey (E∞ película) + k2 soft (Luo),49,31.5,-31.5,
+"Aboudheir 2002 chorro, todos",DeCoursey (E∞ penetración) + k2 soft (Luo),49,25.9,-25.9,
+"Aboudheir 2002 chorro, todos",EDP 2D + k2 re-ajustado,49,17.2,-7.8,independiente
+"Aboudheir 2002 chorro, todos",Pseudo-1.er orden + k2 re-ajustado,49,23.6,13.5,
+"Aboudheir 2002 chorro, todos",DeCoursey (E∞ película) + k2 re-ajustado,49,20.1,-18.7,
+"Aboudheir 2002 chorro, todos",DeCoursey (E∞ penetración) + k2 re-ajustado,49,16.6,-10.2,
+"Dugas 2011 WWC 7 m, 40–60 °C, α < 0,45",EDP 2D + k2 soft (Luo),6,31.7,-31.7,independiente
+"Dugas 2011 WWC 7 m, 40–60 °C, α < 0,45",Pseudo-1.er orden + k2 soft (Luo),6,25.8,-25.8,
+"Dugas 2011 WWC 7 m, 40–60 °C, α < 0,45",EDP 2D + k2 re-ajustado,6,14.4,-14.4,independiente
+"Dugas 2011 WWC 7 m, 40–60 °C, α < 0,45",Pseudo-1.er orden + k2 re-ajustado,6,11.6,-5.3,
+"Dugas 2011 WWC 7 m, 80–100 °C (extrapolación)",EDP 2D + k2 soft (Luo),4,43.3,-43.3,independiente
+"Dugas 2011 WWC 7 m, 80–100 °C (extrapolación)",Pseudo-1.er orden + k2 soft (Luo),4,19.6,9.8,
+"Dugas 2011 WWC 7 m, 80–100 °C (extrapolación)",EDP 2D + k2 re-ajustado,4,34.8,-34.8,independiente
+"Dugas 2011 WWC 7 m, 80–100 °C (extrapolación)",Pseudo-1.er orden + k2 re-ajustado,4,40.3,40.3,
+"Dugas 2011 WWC 7 m, α ≈ 0,50",EDP 2D + k2 soft (Luo),2,88.2,-88.2,independiente
+"Dugas 2011 WWC 7 m, α ≈ 0,50",Pseudo-1.er orden + k2 soft (Luo),2,58.1,-58.1,
+"Dugas 2011 WWC 7 m, α ≈ 0,50",EDP 2D + k2 re-ajustado,2,87.7,-87.7,independiente
+"Dugas 2011 WWC 7 m, α ≈ 0,50",Pseudo-1.er orden + k2 re-ajustado,2,46.5,-46.5,
