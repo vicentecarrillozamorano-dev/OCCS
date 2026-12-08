@@ -33,6 +33,17 @@ el coordinador al integrar.
 
 Al cerrar: *"Cierra la sesión según tu protocolo"* → el agente actualiza `ESTADO.md` y te da el mensaje de commit.
 
+### ¿Chat o Cowork?
+
+**Cowork, dentro del proyecto "OCCS - Maestro", con la carpeta OCCS conectada.** Una tarea de Cowork por frente
+(una para H2, otra para MCFT). Solo Cowork lee y escribe tu carpeta, corre Python y usa el navegador integrado;
+un chat normal del proyecto no ve tus archivos (úsalo solo para preguntas rápidas). Reutiliza la misma tarea
+durante varios días; cuando se ponga larga o lenta, ciérrala con el protocolo y abre otra: el `ESTADO.md` hace de
+puente.
+
+**Búsqueda web:** está deshabilitada en la organización. Si eres administrador, actívala en Admin settings →
+Capabilities. Mientras tanto los agentes buscan con el navegador integrado de la app, en tu PC.
+
 ### Dónde corre cada cosa
 
 - **Cowork (como ahora):** Claude lee y escribe archivos de tu carpeta y ejecuta Python en la nube sobre copias.
@@ -120,9 +131,9 @@ La idea central: **los cursos no son desvíos, son dos verificaciones que el sim
 
 | Fecha | Frente 2 — H2 | Frente 3 — MCFT | Frente 1 — Magíster |
 |---|---|---|---|
-| **Lun 16 nov** | Guion CR2 (3 min) + diagrama propio + 1–2 láminas con resultados del `tug_study` | Elegir artículo ancla y conseguir PDFs; empezar solver 2D isotérmico | Congelado |
-| **Mar 17 nov** | **Charla relámpago CR2** | Solver 2D + verificación con límites analíticos + convergencia de malla | — |
-| **Mié 18 / Jue 19 nov** | — | **Presentación final MCFT** (sección 3: método, configuración, resultados, comparación) | — |
+| **Lun 16 nov** | Guion CR2 (3 min) + diagrama propio + 1–2 láminas con resultados del `tug_study` | **Fase 0: sprint de datos** (2 h) → elegir opción A/B y artículo ancla; correo al profesor; empezar solver | Congelado |
+| **Mar 17 nov** | **Charla relámpago CR2** | Solver + verificación con límites analíticos + convergencia de malla | — |
+| **Mié 18 / Jue 19 nov** | — | **Presentación final MCFT, 15 + 5 min** (sorteo: lista el miércoles) | — |
 | 20–27 nov | Definir alcance final; correr casos | Extensiones (no isotérmica, reversible), validación, **informe 27 nov 18:00** | — |
 | 28 nov–9 dic | Estudio columna + almacenamiento; **entrega final 9 dic** | — | Integrar bug D_A, V4 |
 | dic → | — | Merge `mcft/` → `main` | Integración, auditoría, intensificación |
@@ -155,5 +166,8 @@ versionado y no está documentado.
 
 ## 6. Estado global (lo actualiza el coordinador)
 
-- 16 nov: inicialización. Agentes creados. Pendiente: respuestas a las preguntas de la sesión 0 (CR1, artículo
-  ancla MCFT, datos reales del remolcador, rúbrica final H2).
+- 16 nov: inicialización. Agentes creados.
+- 16 nov (2): decisiones del usuario: H2 sigue con remolcador proxy + búsqueda de datos reales con fuente; la CR1
+  fue de otro tema (solo referencia de estilo); MCFT sin artículo ancla ni datos de THEMS → **datos primero**
+  (Fase 0 en `agente_modelacion.md`), con respaldo en datos ya en mano (Notz 2012, Tait 2016); presentación
+  MCFT 15 + 5 min, miércoles o jueves al azar. Pendiente: rúbrica de la entrega final H2.

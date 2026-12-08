@@ -1,0 +1,11 @@
+Mi primer comentario es que en la presentación no queda claro si tienes datos experimentales para chequear un modelo numérico del fenómeno analizado. ¿Existen esos datos?
+
+Segundo, no me queda claro si es que vas a resolver el modelo riguroso sin aproximaciones, ya que en la presentación se muestran varios resultados analíticos que se generan como consecuencia de alguna aproximación. Supongo que lo que vas a hacer es resolver las ecuaciones exactas para diferentes valores de los números adimensionales y las vas a comparar con los resultados de las aproximaciones analíticas, ¿cierto?
+
+La presentación me parece bien en general, muestra la derivación de las ecuaciones, incluye las referencias relevantes, etc.
+
+Una cosa que no queda clara en la presentación es el supuesto isotérmico de las ecuaciones que vas a resolver numéricamente, ya que al comienzo de la presentación muestras un perfil de temperatura con un máximo en una posición intermedia de la columna. Luego, en alguna parte de la presentación se debería haber justificado este supuesto. Esto es relevante porque vas a comparar los resultados numéricos con expresiones cerradas (analiticas) que me parece que también asumen condiciones isotérmicas. 
+
+Atentamente.
+
+NOTA PERSONAL: al profesor le pareció un poco simple lo que dije que quería modelar en la presentación 1, por lo que tu tarea también será replantear el proyecto hacia una versión más general y completa, que aumente un poco la complejidad, junto con una hoja de ruta de cómo resolver eso. Por otro lado, también necesito ayuda con la recolección de datos, pues la fuente de la cual esperaba conseguir los datos no responde, así que si pudieras darme sugerencias de qué buscar y dónde puedo encontrarlos, ideal.
