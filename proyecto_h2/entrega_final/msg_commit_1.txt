@@ -1,0 +1,11 @@
+[H2] Parche: k2 intrinseco y E_inf de penetracion en el factor de mejora
+
+Modificacion del codigo original de occs (F. Huerta, tag occs-v0.8-huerta):
+- src/occs/transport/enhancement_mcft.py (nuevo): MCFTEnhancement, P1-P3.
+- src/occs/capture/absorber_rate.py (+4 lineas [parche H2]): k2_of_T opcional.
+- src/occs/profile.py (+4 lineas [parche H2]): OffDesignSpec.enhancement.
+- tests/test_enhancement_mcft.py (19 tests) y docs/parche_H2.md.
+Sin parche, occs se comporta igual (395 tests originales pasan).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Lh5EWL2WDCwvQeFP7zpP53

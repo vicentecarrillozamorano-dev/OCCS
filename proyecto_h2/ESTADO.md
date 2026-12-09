@@ -1,6 +1,16 @@
 # Estado — Frente 2: Proyecto Hidrógeno (IIQ3843)
 
 ## Changelog
+- **8 dic 2026 — sesión de la entrega final (Cowork, en la nube sobre una copia de `main` 94daeef):**
+  - Rúbrica final leída (`rubrica-PI-IIQ3843-2026_v3.pdf`, no versionada). Alcance decidido por Vicente: **opción 1
+    (parche cinético desde el MCFT) + pregunta invertida** (captura según la altura disponible).
+  - Hallazgo: occs usa k₂ de Hikita 1977 (E66); el k₂ del MCFT (1,63 × Luo "soft") es **3,2–4,1 × E66** a 40–60 °C.
+  - Parche: `src/occs/transport/enhancement_mcft.py` (nuevo), +4 líneas en `absorber_rate.py` y en `profile.py`
+    (marcadas `[parche H2]`), `tests/test_enhancement_mcft.py` (19 tests), `docs/parche_H2.md`.
+  - Script `proyecto_h2/scripts/caso_nuevo_parche.py` → `resultados/caso_nuevo_parche.json` y `figuras/fig1–fig3`.
+  - Pauta de redacción (`entrega_final/PAUTA_redaccion.md`) y anexo de referencia (`entrega_final/ANEXO_referencia_redaccion.md`); corrección: la malla del caso es de 14 celdas, no 16 y sección "Cómo reproducir" (`entrega_final/README_seccion_reproducir.md`).
+  - En el PC de Vicente: README de occs movido a `docs/README_occs.md`; fuente draw.io del diagrama versionada;
+    tag `occs-v0.8-huerta` = `b5c8d86` (último commit de F. Huerta en `main`); remoto `upstream` (solo lectura).
 - **17 nov 2026 (noche) — cierre de la CR2:**
   - **Charla relámpago 2 presentada hoy; según Vicente, salió bien.** Nota y comentarios: pendientes.
   - Versión presentada: PDF de 3 láminas editado en Canva (`CR2/CR2_Carrillo.pdf`).
@@ -14,7 +24,7 @@
 
 ## Fechas
 - **CR2 (charla relámpago, 3 min): martes 17 nov — PRESENTADA.** Salió bien según Vicente; la retroalimentación está pendiente.
-- **Entrega final: 9 dic.** Formato y rúbrica **pendientes** (no están en la carpeta).
+- **Entrega final: miércoles 9 dic, 17:30, Canvas: enlace al tag `entrega-H2-2026-12-09` del repositorio.** Rúbrica v3 recibida el 8 dic (10 criterios × 10 %).
 
 ## Decisiones tomadas (Vicente, 16–17 nov)
 1. **Proyecto redefinido:** de barcos a H₂ (CR1) a **captura de CO₂ a bordo de remolcadores portuarios**. El H₂ entra como destino del CO₂ (CO₂ + H₂ verde → e-metanol).
@@ -74,6 +84,23 @@
 | `cases/tug_h2_sanantonio.json`, `cases/tug_h2_sanantonio_lambda_const.json` | casos de San Antonio |
 
 Los obsoletos de las versiones anteriores ya fueron borrados (Vicente, 17 nov).
+
+## Registro de uso de IA (para la declaración del README)
+Herramienta en todas las filas: **Claude Opus 5.5 (Anthropic)**, en Claude (Cowork), proyecto "OCCS - Maestro".
+
+| Fecha | Uso | Categoría de la rúbrica | Archivos | Verificación |
+|---|---|---|---|---|
+| 16–17 nov | Búsqueda y lectura asistida de fuentes; registro en FUENTES | Otro uso (búsqueda) | `datos/FUENTES.md` | Cifras revisadas contra los PDF; las no revisadas quedan [verificar] |
+| 16–17 nov | Corridas de occs, script de barrido, casos JSON de San Antonio | Código | `scripts/barrido_altura_captura.py`, `cases/tug_h2_sanantonio*.json`, `resultados/*.json` | Reproducción de `tug_study` (4×10⁻¹⁵); 395 tests |
+| 16–17 nov | Gráfico altura vs captura; script de la base de las láminas; guion de la CR2 (borrador, editado por Vicente) | Figuras / texto de la CR2 (no es parte de esta entrega) | `figuras/altura_vs_captura*.png`, `scripts/laminas_CR2_build.js`, `CR2/guion_CR2.md` | Revisión visual |
+| 8 dic | Diagnóstico del alcance frente a la rúbrica; 3 opciones de avance | Otro uso (planificación) | — | Decisión de Vicente |
+| 8 dic | **Pauta de estructura y contenido** de README, modelo, métodos, caso, resultados y declaración (sin redactar el texto) | **Estructura del texto** (desaconsejado; declarar) | `entrega_final/PAUTA_redaccion.md` → copiar a `ia/` | Vicente decide qué usa |
+| 8 dic (tarde) | Anexo de referencia: nomenclatura, ecuaciones copiadas de theory.md, valores del caso, métodos por bloque | Estructura del texto / otro uso (declarar) | `entrega_final/ANEXO_referencia_redaccion.md` → `ia/` | Vicente revisa contra theory.md |
+| 8 dic | Código del parche, tests, script del caso nuevo | Código | `src/occs/transport/enhancement_mcft.py`, líneas `[parche H2]`, `tests/test_enhancement_mcft.py`, `scripts/caso_nuevo_parche.py` | 19 tests nuevos + 395 originales; balance de CO₂; malla 14 vs 32 |
+| 8 dic | Documentación del parche y sección "Cómo reproducir" | Documentación del código | `docs/parche_H2.md`, `entrega_final/README_seccion_reproducir.md` | Comandos probados en la nube |
+| 8 dic | Figuras fig1–fig3 (matplotlib, generadas por el script) | Figuras (no el esquema físico) | `figuras/fig1_*.png`, `fig2_*.png`, `fig3_*.png` | Revisión visual y contra el JSON |
+
+El esquema físico (PFD) y el diagrama del remolcador son de Vicente (draw.io). Si se retocan con IA, agregar una fila.
 
 ## Cómo retomar en otro dispositivo
 1. `git fetch --all && git switch proyecto-h2 && git pull`.

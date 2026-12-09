@@ -41,10 +41,13 @@ palabra cronometrado** (≈ 130–150 palabras/min → ≈ 400–430 palabras en
 
 ## 5. Enfoque técnico del caso
 
-- **Caso base:** remolcador proxy MAN D2676 LE425, 478 kW, MGO, perfil placeholder de 2 600 h/año, descarga
-  diaria (ya en `cases/`). Reemplazar por datos de THEMS cuando lleguen (NDA). Declarar siempre "proxy".
-- **Columna:** diámetro × altura por carga de diseño y captura objetivo; curva altura vs captura (90 % → ~15 m con
-  internos; 70 % → 9,7 m, según CHANGELOG 0.8). La altura es la barrera física del remolcador.
+- **Caso base (desde el 17 nov):** remolcador de San Antonio, 3 840 kW (`cases/tug_h2_sanantonio*.json`), perfil
+  de Menon y Chan 2022, 3 190 h/año (Kose 2026), mapa del MAN D2676 escalado (supuesto). El proxy de 478 kW
+  (caso de occs 0.8) queda solo como respaldo y para mostrar que la altura no depende del tamaño.
+- **Caso nuevo (entrega final, 8 dic):** el mismo caso con el parche H2 (`enhancement_mcft.py`: k₂ intrínseco y
+  E∞ de penetración del MCFT). Ver `docs/parche_H2.md`.
+- **Columna:** diámetro × altura por carga de diseño y captura objetivo; curva altura vs captura (90 % → 14,9 m;
+  70 % → 9,6 m; el CHANGELOG 0.8 dice 9,7 m, pero la corrida da 9,6 m). La altura es la barrera física del remolcador.
 - **Almacenamiento** (resultados existentes, 0,75 t CO₂/día): refrigerado 7 bar/−49 °C ≈ 0,7 m³ y 226 kWh/t
   (placeholder de entrada); presurizado ~60 bar ≈ 1,1 m³, 81 kWh/t, 1,8 t de acero; gas a 50 bar ≈ 5,2 m³.
 - **Puente con el curso (H₂):** misma física de compresión multietapa con interenfriamiento, ciclos de

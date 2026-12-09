@@ -1,0 +1,11 @@
+[H2] Caso nuevo: script, resultados, figuras, pauta y ESTADO
+
+- proyecto_h2/scripts/caso_nuevo_parche.py: caso base vs caso nuevo, pregunta
+  invertida, malla, balances; figuras fig1-fig3 y tablas_caso_nuevo.md.
+- proyecto_h2/resultados/caso_nuevo_parche.json.
+- proyecto_h2/entrega_final/: pauta de redaccion (uso de IA declarado),
+  seccion "Como reproducir", instrucciones.
+- ESTADO.md con el registro de uso de IA; agente_hidrogeno.md §5 actualizado.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Lh5EWL2WDCwvQeFP7zpP53

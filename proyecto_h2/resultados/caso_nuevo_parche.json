@@ -1,0 +1,2162 @@
+{
+ "note": "Remolcador de San Antonio, 3 840 kW, perfil Menon y Chan 2022, 3 190 h/a\u00f1o; dise\u00f1o al 75 % de carga; occs 0.8 + parche H2",
+ "design_load": 0.75,
+ "k2_factor": 1.63,
+ "k2_factor_ci95": [
+  1.43,
+  1.86
+ ],
+ "sweeps": {
+  "lambda_variable/base": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.6269369865100827,
+    "absorber_total_height_m": 6.326936986510082,
+    "capture_profile": 0.339099874891954,
+    "net_reduction_profile": 0.304851868372056,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 877.9265797693283,
+    "co2_avoided_t": 789.258793508682,
+    "absorber_operating_t": 4.636500273469085,
+    "seconds": 12.190381526947021
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.2076661320735873,
+    "absorber_total_height_m": 6.907666132073587,
+    "capture_profile": 0.44498632619824613,
+    "net_reduction_profile": 0.4032340282324599,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1152.0656665763177,
+    "co2_avoided_t": 1043.9693360710587,
+    "absorber_operating_t": 5.194145962332334,
+    "seconds": 12.343059539794922
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.858854110968366,
+    "absorber_total_height_m": 7.558854110968365,
+    "capture_profile": 0.5474707043011763,
+    "net_reduction_profile": 0.4938507463150437,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1417.3968159209173,
+    "co2_avoided_t": 1278.5752184870062,
+    "absorber_operating_t": 5.819449809821998,
+    "seconds": 11.782516717910767
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.644522622462075,
+    "absorber_total_height_m": 8.401963718421772,
+    "capture_profile": 0.6461875642914028,
+    "net_reduction_profile": 0.5608151472494216,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1672.9738941619555,
+    "co2_avoided_t": 1451.9454608008741,
+    "absorber_operating_t": 6.647938133886315,
+    "seconds": 12.010302543640137
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 5.674560228759384,
+    "absorber_total_height_m": 9.5749081740457,
+    "capture_profile": 0.7404401407119043,
+    "net_reduction_profile": 0.6207012593424918,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1916.9929816879048,
+    "co2_avoided_t": 1606.9900758491801,
+    "absorber_operating_t": 7.821259139590767,
+    "seconds": 13.680652379989624
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 6.34818793293266,
+    "absorber_total_height_m": 10.919989302882284,
+    "capture_profile": 0.785585545735989,
+    "net_reduction_profile": 0.6419842885991004,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2033.8740363852098,
+    "co2_avoided_t": 1662.0916505352175,
+    "absorber_operating_t": 8.73313198433877,
+    "seconds": 18.521710634231567
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 7.200262648371753,
+    "absorber_total_height_m": 11.843517442984686,
+    "capture_profile": 0.8291818443804183,
+    "net_reduction_profile": 0.6621306489127691,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2146.744468353671,
+    "co2_avoided_t": 1714.2503993717226,
+    "absorber_operating_t": 9.64345073274409,
+    "seconds": 19.90908694267273
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 8.352375282907834,
+    "absorber_total_height_m": 13.06708350218407,
+    "capture_profile": 0.871006356841757,
+    "net_reduction_profile": 0.6809886959235121,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2255.0277615498194,
+    "co2_avoided_t": 1763.073716450639,
+    "absorber_operating_t": 10.841881165155872,
+    "seconds": 22.682287454605103
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 10.100190141405927,
+    "absorber_total_height_m": 14.886351785345475,
+    "capture_profile": 0.9107687237515784,
+    "net_reduction_profile": 0.6981885995640301,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2357.9721781344474,
+    "co2_avoided_t": 1807.6041149955909,
+    "absorber_operating_t": 12.612335198546608,
+    "seconds": 21.19865107536316
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 13.550699195561656,
+    "absorber_total_height_m": 19.00831426416451,
+    "capture_profile": 0.9480406555247777,
+    "net_reduction_profile": 0.7124591971716026,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2454.4688801561356,
+    "co2_avoided_t": 1844.5505661049356,
+    "absorber_operating_t": 16.19071087879443,
+    "seconds": 20.22931408882141
+   }
+  ],
+  "lambda_variable/solo_P2_Einf_penetracion": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.4052987134659025,
+    "absorber_total_height_m": 6.105298713465902,
+    "capture_profile": 0.3360421064295242,
+    "net_reduction_profile": 0.30205813541969334,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 870.0100442388954,
+    "co2_avoided_t": 782.0258435807643,
+    "absorber_operating_t": 4.4236719207087765,
+    "seconds": 14.598713397979736
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.9843474338640203,
+    "absorber_total_height_m": 6.68434743386402,
+    "capture_profile": 0.4417191966771754,
+    "net_reduction_profile": 0.4002490457395574,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1143.607097115002,
+    "co2_avoided_t": 1036.2412427725867,
+    "absorber_operating_t": 4.979703979782484,
+    "seconds": 14.307811737060547
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.6339496286186255,
+    "absorber_total_height_m": 7.333949628618625,
+    "capture_profile": 0.5442878267172506,
+    "net_reduction_profile": 0.49213843268979973,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1409.1563739804103,
+    "co2_avoided_t": 1274.1420536414519,
+    "absorber_operating_t": 5.603485076612929,
+    "seconds": 12.81272840499878
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.416880637137697,
+    "absorber_total_height_m": 8.174321733097397,
+    "capture_profile": 0.6433444840609561,
+    "net_reduction_profile": 0.5593437373389547,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1665.6131845671168,
+    "co2_avoided_t": 1448.1359935442244,
+    "absorber_operating_t": 6.429344710962397,
+    "seconds": 12.815190315246582
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 5.442380147095949,
+    "absorber_total_height_m": 9.342728092382263,
+    "capture_profile": 0.7381952383093576,
+    "net_reduction_profile": 0.6197311571948411,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1911.1809492039301,
+    "co2_avoided_t": 1604.4784899608478,
+    "absorber_operating_t": 7.598308005540317,
+    "seconds": 12.675464868545532
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 6.112472472912893,
+    "absorber_total_height_m": 10.684273842862517,
+    "capture_profile": 0.7837107715272807,
+    "net_reduction_profile": 0.6412570509985142,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2029.020262524587,
+    "co2_avoided_t": 1660.2088388132559,
+    "absorber_operating_t": 8.506786000014369,
+    "seconds": 14.573232173919678
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 6.959455414557766,
+    "absorber_total_height_m": 11.602710209170699,
+    "capture_profile": 0.8277093609498829,
+    "net_reduction_profile": 0.6616727083746099,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2142.9322217630497,
+    "co2_avoided_t": 1713.0647953648443,
+    "absorber_operating_t": 9.412215368014547,
+    "seconds": 13.93061375617981
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 8.104378914349379,
+    "absorber_total_height_m": 12.81908713362561,
+    "capture_profile": 0.8699619175081279,
+    "net_reduction_profile": 0.6807892497016654,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2252.323717343841,
+    "co2_avoided_t": 1762.5573519446082,
+    "absorber_operating_t": 10.60374242726598,
+    "seconds": 15.466895818710327
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 9.8399236631624,
+    "absorber_total_height_m": 14.626085307101954,
+    "capture_profile": 0.9101461475913516,
+    "net_reduction_profile": 0.6982244817966757,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2356.360333956776,
+    "co2_avoided_t": 1807.6970137788508,
+    "absorber_operating_t": 12.362414076700231,
+    "seconds": 15.081197023391724
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 13.25888140608977,
+    "absorber_total_height_m": 18.71649647469263,
+    "capture_profile": 0.947793484505604,
+    "net_reduction_profile": 0.7126440150713925,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2453.8289565715268,
+    "co2_avoided_t": 1845.0290580144192,
+    "absorber_operating_t": 15.910492581717751,
+    "seconds": 19.65580463409424
+   }
+  ],
+  "lambda_variable/solo_P1_k2_intrinseco": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 1.848634651263066,
+    "absorber_total_height_m": 5.5486346512630655,
+    "capture_profile": 0.34498425484978,
+    "net_reduction_profile": 0.3105866252499897,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 893.161187485074,
+    "co2_avoided_t": 804.1060283926735,
+    "absorber_operating_t": 3.8891347499743874,
+    "seconds": 10.140094995498657
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.194390090698321,
+    "absorber_total_height_m": 5.89439009069832,
+    "capture_profile": 0.4516484272839716,
+    "net_reduction_profile": 0.40976695149764036,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1169.3137874201607,
+    "co2_avoided_t": 1060.883016678941,
+    "absorber_operating_t": 4.22114672436048,
+    "seconds": 11.378868818283081
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.5870379785484365,
+    "absorber_total_height_m": 6.287037978548436,
+    "capture_profile": 0.5541553544462716,
+    "net_reduction_profile": 0.49802926355716515,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1434.7033160802227,
+    "co2_avoided_t": 1289.3933627049942,
+    "absorber_operating_t": 4.598187214877644,
+    "seconds": 11.815619945526123
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.063687510534804,
+    "absorber_total_height_m": 6.8211286064945025,
+    "capture_profile": 0.6521639349539577,
+    "net_reduction_profile": 0.5646065905119493,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1688.446664999404,
+    "co2_avoided_t": 1461.7614739059247,
+    "absorber_operating_t": 5.129939783528864,
+    "seconds": 12.701921463012695
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.6887200460165404,
+    "absorber_total_height_m": 7.589067991302856,
+    "capture_profile": 0.745126015509507,
+    "net_reduction_profile": 0.62349691187723,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1929.1246701339633,
+    "co2_avoided_t": 1614.2279955589063,
+    "absorber_operating_t": 5.914354302563169,
+    "seconds": 13.868181467056274
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.095861058641828,
+    "absorber_total_height_m": 8.06766242859145,
+    "capture_profile": 0.7894825181419973,
+    "net_reduction_profile": 0.6444495310855282,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2043.9632635102637,
+    "co2_avoided_t": 1668.4741415494098,
+    "absorber_operating_t": 6.397425059198893,
+    "seconds": 13.081577062606812
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.6089409648726,
+    "absorber_total_height_m": 8.652195759485533,
+    "capture_profile": 0.8322473988832546,
+    "net_reduction_profile": 0.6642507800167419,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2154.681161873918,
+    "co2_avoided_t": 1719.739400066183,
+    "absorber_operating_t": 6.982223734526761,
+    "seconds": 14.304373979568481
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 5.298155655228923,
+    "absorber_total_height_m": 9.41286387450517,
+    "capture_profile": 0.8732529524594648,
+    "net_reduction_profile": 0.6828821360233275,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2260.8441777528847,
+    "co2_avoided_t": 1767.9758161384043,
+    "absorber_operating_t": 7.736155996100189,
+    "seconds": 14.107173204421997
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 6.332453283304157,
+    "absorber_total_height_m": 11.118614927243692,
+    "capture_profile": 0.9122491790865138,
+    "net_reduction_profile": 0.7000685165534565,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2361.8050639151197,
+    "co2_avoided_t": 1812.4712034700506,
+    "absorber_operating_t": 8.994362462473791,
+    "seconds": 14.81184697151184
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 8.325695257005455,
+    "absorber_total_height_m": 13.183310325608309,
+    "capture_profile": 0.9488216867858197,
+    "net_reduction_profile": 0.7147898577511472,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2456.4909631896903,
+    "co2_avoided_t": 1850.5846257513886,
+    "absorber_operating_t": 11.000488105889225,
+    "seconds": 16.993427991867065
+   }
+  ],
+  "lambda_variable/parche": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 1.5910177156695051,
+    "absorber_total_height_m": 5.291017715669505,
+    "capture_profile": 0.34029190572112855,
+    "net_reduction_profile": 0.30625884699844363,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 881.0127370531382,
+    "co2_avoided_t": 792.9014487401727,
+    "absorber_operating_t": 3.6417578538612916,
+    "seconds": 11.566645860671997
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 1.9370360468973162,
+    "absorber_total_height_m": 5.6370360468973155,
+    "capture_profile": 0.44635553993686705,
+    "net_reduction_profile": 0.40487916175602545,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1155.6105488470753,
+    "co2_avoided_t": 1048.2285722269787,
+    "absorber_operating_t": 3.9740222703296806,
+    "seconds": 10.275624990463257
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.3300563328160897,
+    "absorber_total_height_m": 6.03005633281609,
+    "capture_profile": 0.5488445159039663,
+    "net_reduction_profile": 0.4950091354318086,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1420.9536020213816,
+    "co2_avoided_t": 1281.5742776746495,
+    "absorber_operating_t": 4.351420356430111,
+    "seconds": 9.714498043060303
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.8060368750759186,
+    "absorber_total_height_m": 6.563477971035618,
+    "capture_profile": 0.6473678549841033,
+    "net_reduction_profile": 0.5619495491088138,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1676.0296563361715,
+    "co2_avoided_t": 1454.8824171911338,
+    "absorber_operating_t": 4.882530527089518,
+    "seconds": 12.254751920700073
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.427997712905561,
+    "absorber_total_height_m": 7.328345658191869,
+    "capture_profile": 0.7412989269085142,
+    "net_reduction_profile": 0.6216290492976478,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1919.216371562593,
+    "co2_avoided_t": 1609.3921158450191,
+    "absorber_operating_t": 5.663995445666753,
+    "seconds": 13.137970685958862
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.832590304137349,
+    "absorber_total_height_m": 7.804391674086971,
+    "capture_profile": 0.7862716725521529,
+    "net_reduction_profile": 0.6430064678720616,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2035.6504126495615,
+    "co2_avoided_t": 1664.7380636408193,
+    "absorber_operating_t": 6.144619078347458,
+    "seconds": 11.82354736328125
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.341053250648755,
+    "absorber_total_height_m": 8.384308045261687,
+    "capture_profile": 0.829722576516339,
+    "net_reduction_profile": 0.663225141337882,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2148.1444190755974,
+    "co2_avoided_t": 1717.0840305892775,
+    "absorber_operating_t": 6.724984313916312,
+    "seconds": 11.928192377090454
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 5.022981819583111,
+    "absorber_total_height_m": 9.137690038859352,
+    "capture_profile": 0.8714431473511375,
+    "net_reduction_profile": 0.68228140623947,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2256.1586083190737,
+    "co2_avoided_t": 1766.4205320361154,
+    "absorber_operating_t": 7.47192007078434,
+    "seconds": 13.059236288070679
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 6.044515076908956,
+    "absorber_total_height_m": 10.830676720848507,
+    "capture_profile": 0.9111498642326417,
+    "net_reduction_profile": 0.6998706812607342,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2358.958947472119,
+    "co2_avoided_t": 1811.9590096452882,
+    "absorber_operating_t": 8.717869538566065,
+    "seconds": 13.097025632858276
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 8.003519201140035,
+    "absorber_total_height_m": 12.861134269742891,
+    "capture_profile": 0.948368149902677,
+    "net_reduction_profile": 0.7148921851937099,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2455.3167602067388,
+    "co2_avoided_t": 1850.849550596006,
+    "absorber_operating_t": 10.691118255967222,
+    "seconds": 16.25872278213501
+   }
+  ],
+  "lambda_variable/parche_k2_IC95_bajo": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 1.648652709892909,
+    "absorber_total_height_m": 5.348652709892909,
+    "capture_profile": 0.3399149715086012,
+    "net_reduction_profile": 0.3058918970911824,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 880.0368577075394,
+    "co2_avoided_t": 791.9514186726855,
+    "absorber_operating_t": 3.6971019093506237,
+    "seconds": 11.509855031967163
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.0142082180419445,
+    "absorber_total_height_m": 5.714208218041944,
+    "capture_profile": 0.4460090250122627,
+    "net_reduction_profile": 0.40453617137676373,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1154.7134247691208,
+    "co2_avoided_t": 1047.340573165773,
+    "absorber_operating_t": 4.048126917681692,
+    "seconds": 12.380843162536621
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.4295511344967498,
+    "absorber_total_height_m": 6.12955113449675,
+    "capture_profile": 0.5485809962383584,
+    "net_reduction_profile": 0.49486046283180374,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1420.2713519356132,
+    "co2_avoided_t": 1281.1893656269253,
+    "absorber_operating_t": 4.4469603300053775,
+    "seconds": 12.602269172668457
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.932791435853462,
+    "absorber_total_height_m": 6.690232531813154,
+    "capture_profile": 0.6472241294725024,
+    "net_reduction_profile": 0.5618713546551365,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1675.657552256612,
+    "co2_avoided_t": 1454.6799724414986,
+    "absorber_operating_t": 5.004246709067536,
+    "seconds": 13.211321830749512
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.5909486659954752,
+    "absorber_total_height_m": 7.491296611281795,
+    "capture_profile": 0.7412769080600582,
+    "net_reduction_profile": 0.6216351559008891,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1919.1593649585016,
+    "co2_avoided_t": 1609.4079257868523,
+    "absorber_operating_t": 5.820469246200019,
+    "seconds": 12.567265033721924
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.019019059148617,
+    "absorber_total_height_m": 7.990820429098232,
+    "capture_profile": 0.7863080811534805,
+    "net_reduction_profile": 0.6430525370263658,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2035.744674196688,
+    "co2_avoided_t": 1664.8573362742402,
+    "absorber_operating_t": 6.323637459474676,
+    "seconds": 12.048969507217407
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.557747280510769,
+    "absorber_total_height_m": 8.6010020751237,
+    "capture_profile": 0.8297995367561257,
+    "net_reduction_profile": 0.6632907005107406,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2148.343668456376,
+    "co2_avoided_t": 1717.2537627085198,
+    "absorber_operating_t": 6.933064952675542,
+    "seconds": 13.130252361297607
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 5.280743264884097,
+    "absorber_total_height_m": 9.395451484160343,
+    "capture_profile": 0.871539560334444,
+    "net_reduction_profile": 0.6823488159523321,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2256.408220680938,
+    "co2_avoided_t": 1766.5950551870753,
+    "absorber_operating_t": 7.719435732475098,
+    "seconds": 14.370694637298584
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 6.364367064819385,
+    "absorber_total_height_m": 11.150528708758939,
+    "capture_profile": 0.9112371725917179,
+    "net_reduction_profile": 0.6999030470088777,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2359.1849880423,
+    "co2_avoided_t": 1812.0428042812443,
+    "absorber_operating_t": 9.02500770012591,
+    "seconds": 15.320632696151733
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 8.447670678739392,
+    "absorber_total_height_m": 13.30528574734224,
+    "capture_profile": 0.9484148684959134,
+    "net_reduction_profile": 0.7148109304250246,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2455.4377142318167,
+    "co2_avoided_t": 1850.6391827178566,
+    "absorber_operating_t": 11.117615115264998,
+    "seconds": 15.22466492652893
+   }
+  ],
+  "lambda_variable/parche_k2_IC95_alto": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 1.5372026844097282,
+    "absorber_total_height_m": 5.237202684409728,
+    "capture_profile": 0.3406899044068693,
+    "net_reduction_profile": 0.3066443170286649,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 882.0431521337583,
+    "co2_avoided_t": 793.8994272423575,
+    "absorber_operating_t": 3.5900819212732413,
+    "seconds": 11.93331503868103
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 1.8647429635190673,
+    "absorber_total_height_m": 5.564742963519067,
+    "capture_profile": 0.4467282137489664,
+    "net_reduction_profile": 0.4052449675307118,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1156.5753980536113,
+    "co2_avoided_t": 1049.1756401453395,
+    "absorber_operating_t": 3.90460277143163,
+    "seconds": 12.964642524719238
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.236651351179763,
+    "absorber_total_height_m": 5.936651351179763,
+    "capture_profile": 0.5491339311599492,
+    "net_reduction_profile": 0.49517100638657324,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1421.7028955618143,
+    "co2_avoided_t": 1281.9933601462246,
+    "absorber_operating_t": 4.2617281380770855,
+    "seconds": 12.786079406738281
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 2.6868591624372997,
+    "absorber_total_height_m": 6.444300258397003,
+    "capture_profile": 0.6475318533873662,
+    "net_reduction_profile": 0.5620355082584294,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1676.4542467531098,
+    "co2_avoided_t": 1455.1049646699437,
+    "absorber_operating_t": 4.768090020410595,
+    "seconds": 13.243013381958008
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.2746238456811687,
+    "absorber_total_height_m": 7.174971790967482,
+    "capture_profile": 0.7413275852487112,
+    "net_reduction_profile": 0.6216222213654614,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1919.2905677521346,
+    "co2_avoided_t": 1609.374438388921,
+    "absorber_operating_t": 5.516718050524184,
+    "seconds": 12.547460556030273
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 3.6567034892177674,
+    "absorber_total_height_m": 7.628504859167395,
+    "capture_profile": 0.7862412318836839,
+    "net_reduction_profile": 0.6429428640069907,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2035.5716020278726,
+    "co2_avoided_t": 1664.5733937961618,
+    "absorber_operating_t": 5.9757236047569,
+    "seconds": 13.987802505493164
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.1367894107340035,
+    "absorber_total_height_m": 8.180044205346935,
+    "capture_profile": 0.8296481726025284,
+    "net_reduction_profile": 0.6631447621940513,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2147.9517880001836,
+    "co2_avoided_t": 1716.875929696139,
+    "absorber_operating_t": 6.528839776330573,
+    "seconds": 14.547159194946289
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 4.780391614335962,
+    "absorber_total_height_m": 8.895099833612203,
+    "capture_profile": 0.8713466941427,
+    "net_reduction_profile": 0.682207760114917,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2255.908891814701,
+    "co2_avoided_t": 1766.2298628703934,
+    "absorber_operating_t": 7.238972606118594,
+    "seconds": 13.677189111709595
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 5.7428353718945555,
+    "absorber_total_height_m": 9.928997015834106,
+    "capture_profile": 0.9110581383271046,
+    "net_reduction_profile": 0.6998125794582423,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2358.721469913184,
+    "co2_avoided_t": 1811.808584592031,
+    "absorber_operating_t": 8.255273327345659,
+    "seconds": 14.31136441230774
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.55805593925161,
+    "packed_height_m": 7.585551480637371,
+    "absorber_total_height_m": 12.443166549240217,
+    "capture_profile": 0.9483173574622575,
+    "net_reduction_profile": 0.7149553219956296,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2455.1852590273006,
+    "co2_avoided_t": 1851.0130112182921,
+    "absorber_operating_t": 10.289764373175352,
+    "seconds": 15.429256916046143
+   }
+  ],
+  "lambda_const/base": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 2.596915614887185,
+    "absorber_total_height_m": 6.296915614887184,
+    "capture_profile": 0.3804691230362521,
+    "net_reduction_profile": 0.3259472459109826,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 985.0311976714271,
+    "co2_avoided_t": 843.8745395557531,
+    "absorber_operating_t": 4.261268541745013,
+    "seconds": 11.636712789535522
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 3.158995200438016,
+    "absorber_total_height_m": 6.858995200438016,
+    "capture_profile": 0.5017763378540754,
+    "net_reduction_profile": 0.4110073365824671,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1299.0945049501104,
+    "co2_avoided_t": 1064.0943627033705,
+    "absorber_operating_t": 4.75813245310907,
+    "seconds": 12.496258974075317
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 3.791576540478357,
+    "absorber_total_height_m": 7.4915765404783565,
+    "capture_profile": 0.6127817437192821,
+    "net_reduction_profile": 0.4836908250464327,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1586.4865198784514,
+    "co2_avoided_t": 1252.2712720968184,
+    "absorber_operating_t": 5.317318103945944,
+    "seconds": 12.343793630599976
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 4.557905720106681,
+    "absorber_total_height_m": 8.389983516540973,
+    "capture_profile": 0.7109756680476981,
+    "net_reduction_profile": 0.5360165962874579,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1840.7097223117828,
+    "co2_avoided_t": 1387.7422314832313,
+    "absorber_operating_t": 6.150883049235974,
+    "seconds": 13.256690263748169
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 5.565726724376863,
+    "absorber_total_height_m": 9.55315082021687,
+    "capture_profile": 0.7959202707920683,
+    "net_reduction_profile": 0.5766550790584287,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2060.630548236566,
+    "co2_avoided_t": 1492.9549042909136,
+    "absorber_operating_t": 7.225429867503198,
+    "seconds": 13.754335403442383
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 6.225627227646025,
+    "absorber_total_height_m": 10.890724473188888,
+    "capture_profile": 0.8338749070213246,
+    "net_reduction_profile": 0.5941874305500581,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2158.89476606253,
+    "co2_avoided_t": 1538.3460073848448,
+    "absorber_operating_t": 8.065260892317053,
+    "seconds": 13.94188117980957
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 7.060512734991175,
+    "absorber_total_height_m": 11.803283130236895,
+    "capture_profile": 0.8690522720881784,
+    "net_reduction_profile": 0.6099759912758245,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2249.9686533893246,
+    "co2_avoided_t": 1579.2224515942949,
+    "absorber_operating_t": 8.895107701872691,
+    "seconds": 15.39847469329834
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 8.188245077047572,
+    "absorber_total_height_m": 13.008688621996148,
+    "capture_profile": 0.9006695757930688,
+    "net_reduction_profile": 0.6235379107791273,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2331.8255733071123,
+    "co2_avoided_t": 1614.3341413536475,
+    "absorber_operating_t": 9.983823588807505,
+    "seconds": 14.99952745437622
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 9.892564133664765,
+    "absorber_total_height_m": 14.790680828316198,
+    "capture_profile": 0.929093977044387,
+    "net_reduction_profile": 0.634949278270279,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2405.4160969854593,
+    "co2_avoided_t": 1643.8780709560688,
+    "absorber_operating_t": 11.58222731640011,
+    "seconds": 22.60202145576477
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 13.20703640756674,
+    "absorber_total_height_m": 18.782826251921033,
+    "capture_profile": 0.9547365855176418,
+    "net_reduction_profile": 0.6438035831829989,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2471.804583741645,
+    "co2_avoided_t": 1666.8017881374324,
+    "absorber_operating_t": 14.768631578988948,
+    "seconds": 21.21268630027771
+   }
+  ],
+  "lambda_const/parche": [
+   {
+    "target_capture": 0.3,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 1.585160880439558,
+    "absorber_total_height_m": 5.285160880439558,
+    "capture_profile": 0.370762932808445,
+    "net_reduction_profile": 0.31953055365943756,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 959.9019569366606,
+    "co2_avoided_t": 827.2617800151421,
+    "absorber_operating_t": 3.3669033528614714,
+    "seconds": 11.948136568069458
+   },
+   {
+    "target_capture": 0.4,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 1.9222578958858836,
+    "absorber_total_height_m": 5.622257895885883,
+    "capture_profile": 0.4906004099082812,
+    "net_reduction_profile": 0.40404376003219206,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1270.1601262502486,
+    "co2_avoided_t": 1046.065724545681,
+    "absorber_operating_t": 3.664888453031356,
+    "seconds": 12.0610191822052
+   },
+   {
+    "target_capture": 0.5,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 2.3058728662493633,
+    "absorber_total_height_m": 6.005872866249363,
+    "capture_profile": 0.6021024342593116,
+    "net_reduction_profile": 0.47727910453626443,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1558.8378820502087,
+    "co2_avoided_t": 1235.6713843507011,
+    "absorber_operating_t": 4.003994230099946,
+    "seconds": 12.889913320541382
+   },
+   {
+    "target_capture": 0.6,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 2.7713443139659377,
+    "absorber_total_height_m": 6.603422110400223,
+    "capture_profile": 0.7025515146139082,
+    "net_reduction_profile": 0.5306817099353873,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 1818.8996635085005,
+    "co2_avoided_t": 1373.9302578573968,
+    "absorber_operating_t": 4.571608670720248,
+    "seconds": 12.01074504852295
+   },
+   {
+    "target_capture": 0.7,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 3.380402014338066,
+    "absorber_total_height_m": 7.367826110178071,
+    "capture_profile": 0.7906989691704331,
+    "net_reduction_profile": 0.573335856225884,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2047.1126444741813,
+    "co2_avoided_t": 1484.3614657064943,
+    "absorber_operating_t": 5.293658974300729,
+    "seconds": 11.669146060943604
+   },
+   {
+    "target_capture": 0.75,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 3.7752382073469737,
+    "absorber_total_height_m": 7.840335452889835,
+    "capture_profile": 0.8300907496030442,
+    "net_reduction_profile": 0.5917765306541163,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2149.097615943857,
+    "co2_avoided_t": 1532.1042088572433,
+    "absorber_operating_t": 5.734513496758963,
+    "seconds": 12.699649810791016
+   },
+   {
+    "target_capture": 0.8,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 4.272667484555971,
+    "absorber_total_height_m": 8.415437879801692,
+    "capture_profile": 0.8662147211427226,
+    "net_reduction_profile": 0.6082394543993054,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2242.6222590644697,
+    "co2_avoided_t": 1574.7265729652286,
+    "absorber_operating_t": 6.2660576695886965,
+    "seconds": 13.817461490631104
+   },
+   {
+    "target_capture": 0.85,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 4.937129366041035,
+    "absorber_total_height_m": 9.157572910989614,
+    "capture_profile": 0.8988054977810386,
+    "net_reduction_profile": 0.6225187978270263,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2326.999491805176,
+    "co2_avoided_t": 1611.6956669256588,
+    "absorber_operating_t": 6.945254372806274,
+    "seconds": 13.443322658538818
+   },
+   {
+    "target_capture": 0.9,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 5.926994505469197,
+    "absorber_total_height_m": 10.225111200120633,
+    "capture_profile": 0.9280981078482073,
+    "net_reduction_profile": 0.6346713842679249,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2402.837800436166,
+    "co2_avoided_t": 1643.1586058394776,
+    "absorber_operating_t": 7.912099195024239,
+    "seconds": 14.76148772239685
+   },
+   {
+    "target_capture": 0.95,
+    "diameter_m": 1.4837923004182483,
+    "packed_height_m": 7.792526864132906,
+    "absorber_total_height_m": 12.768316708487198,
+    "capture_profile": 0.954408321900583,
+    "net_reduction_profile": 0.64434417283299,
+    "co2_baseline_t": 2588.9911638836743,
+    "co2_captured_t": 2470.954712137655,
+    "co2_avoided_t": 1668.201369964546,
+    "absorber_operating_t": 9.817677802094426,
+    "seconds": 16.340338706970215
+   }
+  ]
+ },
+ "inverse": {
+  "lambda_variable/base": [
+   {
+    "H_available_m": 6.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 7.0,
+    "target_capture": 0.4150019424158022,
+    "capture_profile": 0.46057021021430206,
+    "net_reduction_profile": 0.4174440095138582,
+    "co2_avoided_t": 1080.758852047551
+   },
+   {
+    "H_available_m": 8.0,
+    "target_capture": 0.5559625965448486,
+    "capture_profile": 0.6032213783739465,
+    "net_reduction_profile": 0.5330036861289099,
+    "co2_avoided_t": 1379.9418337051752
+   },
+   {
+    "H_available_m": 9.0,
+    "target_capture": 0.6580524598239516,
+    "capture_profile": 0.7013970812146835,
+    "net_reduction_profile": 0.597026605047505,
+    "co2_avoided_t": 1545.6966050714589
+   },
+   {
+    "H_available_m": 9.6,
+    "target_capture": 0.7012933981039078,
+    "capture_profile": 0.7416234558739229,
+    "net_reduction_profile": 0.6213055664894611,
+    "co2_avoided_t": 1608.5546217129556
+   },
+   {
+    "H_available_m": 10.0,
+    "target_capture": 0.7181160803720722,
+    "capture_profile": 0.7569791013225248,
+    "net_reduction_profile": 0.6288952409062569,
+    "co2_avoided_t": 1628.2042217147937
+   },
+   {
+    "H_available_m": 11.0,
+    "target_capture": 0.7537405181942729,
+    "capture_profile": 0.7889039539536412,
+    "net_reduction_profile": 0.6435329082996496,
+    "co2_avoided_t": 1666.101013256156
+   },
+   {
+    "H_available_m": 12.0,
+    "target_capture": 0.8072426851634851,
+    "capture_profile": 0.8353416995234323,
+    "net_reduction_profile": 0.6649364416661302,
+    "co2_avoided_t": 1721.5145720178634
+   },
+   {
+    "H_available_m": 13.0,
+    "target_capture": 0.847733551540456,
+    "capture_profile": 0.8691606493371259,
+    "net_reduction_profile": 0.6801746532319564,
+    "co2_avoided_t": 1760.9661671151769
+   },
+   {
+    "H_available_m": 14.0,
+    "target_capture": 0.8792014872959072,
+    "capture_profile": 0.8944907961140574,
+    "net_reduction_profile": 0.6912985863902477,
+    "co2_avoided_t": 1789.765931769626
+   },
+   {
+    "H_available_m": 14.9,
+    "target_capture": 0.9002418048098157,
+    "capture_profile": 0.9109531950641848,
+    "net_reduction_profile": 0.698262163928623,
+    "co2_avoided_t": 1807.7945724854985
+   }
+  ],
+  "lambda_variable/parche": [
+   {
+    "H_available_m": 6.0,
+    "target_capture": 0.49333339292599643,
+    "capture_profile": 0.5421456376489163,
+    "net_reduction_profile": 0.48982833634678835,
+    "co2_avoided_t": 1268.1612346216757
+   },
+   {
+    "H_available_m": 7.0,
+    "target_capture": 0.6607084171808028,
+    "capture_profile": 0.7049350897348399,
+    "net_reduction_profile": 0.5999552937248179,
+    "co2_avoided_t": 1553.278954178788
+   },
+   {
+    "H_available_m": 8.0,
+    "target_capture": 0.7680919618430926,
+    "capture_profile": 0.8021710152735394,
+    "net_reduction_profile": 0.6504509117898555,
+    "co2_avoided_t": 1684.0116631640153
+   },
+   {
+    "H_available_m": 9.0,
+    "target_capture": 0.8431978997783168,
+    "capture_profile": 0.8658942279757821,
+    "net_reduction_profile": 0.6797806292588705,
+    "co2_avoided_t": 1759.9460425304997
+   },
+   {
+    "H_available_m": 9.6,
+    "target_capture": 0.8671801054536962,
+    "capture_profile": 0.8853033907749802,
+    "net_reduction_profile": 0.6885042989961953,
+    "co2_avoided_t": 1782.5315463970728
+   },
+   {
+    "H_available_m": 10.0,
+    "target_capture": 0.8788217654592977,
+    "capture_profile": 0.8946165504894764,
+    "net_reduction_profile": 0.692681031725319,
+    "co2_avoided_t": 1793.345070526678
+   },
+   {
+    "H_available_m": 11.0,
+    "target_capture": 0.9045322248445484,
+    "capture_profile": 0.9146203638043712,
+    "net_reduction_profile": 0.7013277366178876,
+    "co2_avoided_t": 1815.731313090248
+   },
+   {
+    "H_available_m": 12.0,
+    "target_capture": 0.9300439687615368,
+    "capture_profile": 0.9338703536545017,
+    "net_reduction_profile": 0.70925828056416,
+    "co2_avoided_t": 1836.2634212919381
+   },
+   {
+    "H_available_m": 13.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 14.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 14.9,
+    "fuera_de_rango": true
+   }
+  ],
+  "lambda_variable/parche_k2_IC95_bajo": [
+   {
+    "H_available_m": 6.0,
+    "target_capture": 0.4713505913471725,
+    "capture_profile": 0.5195912716996725,
+    "net_reduction_profile": 0.47109110142154903,
+    "co2_avoided_t": 1219.6506989646184
+   },
+   {
+    "H_available_m": 7.0,
+    "target_capture": 0.642494176400958,
+    "capture_profile": 0.6877263173538957,
+    "net_reduction_profile": 0.5887026837117435,
+    "co2_avoided_t": 1524.1460462843093
+   },
+   {
+    "H_available_m": 8.0,
+    "target_capture": 0.7508290431204083,
+    "capture_profile": 0.787040752138548,
+    "net_reduction_profile": 0.6433968260663726,
+    "co2_avoided_t": 1665.7486975566399
+   },
+   {
+    "H_available_m": 9.0,
+    "target_capture": 0.8281394845669308,
+    "capture_profile": 0.853508879928923,
+    "net_reduction_profile": 0.6741704946988896,
+    "co2_avoided_t": 1745.4214537265104
+   },
+   {
+    "H_available_m": 9.6,
+    "target_capture": 0.8579115295461056,
+    "capture_profile": 0.8779316707466225,
+    "net_reduction_profile": 0.6852119178263638,
+    "co2_avoided_t": 1774.0076006402423
+   },
+   {
+    "H_available_m": 10.0,
+    "target_capture": 0.8709030751053924,
+    "capture_profile": 0.8883885998773385,
+    "net_reduction_profile": 0.6899064687503947,
+    "co2_avoided_t": 1786.1617515009602
+   },
+   {
+    "H_available_m": 11.0,
+    "target_capture": 0.8962164717092084,
+    "capture_profile": 0.9083298958212305,
+    "net_reduction_profile": 0.6986780075347289,
+    "co2_avoided_t": 1808.8711879072641
+   },
+   {
+    "H_available_m": 12.0,
+    "target_capture": 0.9210696083269448,
+    "capture_profile": 0.9272453420448865,
+    "net_reduction_profile": 0.7065338482814735,
+    "co2_avoided_t": 1829.2098901854636
+   },
+   {
+    "H_available_m": 13.0,
+    "target_capture": 0.9436623736436122,
+    "capture_profile": 0.9439020538959823,
+    "net_reduction_profile": 0.7131296691370891,
+    "co2_avoided_t": 1846.2864120992117
+   },
+   {
+    "H_available_m": 14.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 14.9,
+    "fuera_de_rango": true
+   }
+  ],
+  "lambda_variable/parche_k2_IC95_alto": [
+   {
+    "H_available_m": 6.0,
+    "target_capture": 0.5142755564327857,
+    "capture_profile": 0.5634059148653036,
+    "net_reduction_profile": 0.5057303687377946,
+    "co2_avoided_t": 1309.3314559697826
+   },
+   {
+    "H_available_m": 7.0,
+    "target_capture": 0.6784898282160303,
+    "capture_profile": 0.7215473738066208,
+    "net_reduction_profile": 0.6103517515450986,
+    "co2_avoided_t": 1580.1952916111836
+   },
+   {
+    "H_available_m": 8.0,
+    "target_capture": 0.7849604556295681,
+    "capture_profile": 0.8167689864452783,
+    "net_reduction_profile": 0.6571907250983516,
+    "co2_avoided_t": 1701.460980265937
+   },
+   {
+    "H_available_m": 9.0,
+    "target_capture": 0.8560503353427877,
+    "capture_profile": 0.8762443483187062,
+    "net_reduction_profile": 0.6844075047906788,
+    "co2_avoided_t": 1771.9249823987407
+   },
+   {
+    "H_available_m": 9.6,
+    "target_capture": 0.8875845564862941,
+    "capture_profile": 0.9014159651194964,
+    "net_reduction_profile": 0.6956450677585889,
+    "co2_avoided_t": 1801.0189336262463
+   },
+   {
+    "H_available_m": 10.0,
+    "target_capture": 0.9021235170748972,
+    "capture_profile": 0.9126738019893813,
+    "net_reduction_profile": 0.7004871892892912,
+    "co2_avoided_t": 1813.555143483686
+   },
+   {
+    "H_available_m": 11.0,
+    "target_capture": 0.9300480242038865,
+    "capture_profile": 0.9336244644633728,
+    "net_reduction_profile": 0.7090785166129295,
+    "co2_avoided_t": 1835.7980140106176
+   },
+   {
+    "H_available_m": 12.0,
+    "target_capture": 0.9478124016849849,
+    "capture_profile": 0.9467191049495782,
+    "net_reduction_profile": 0.7143230202268007,
+    "co2_avoided_t": 1849.375987525886
+   },
+   {
+    "H_available_m": 13.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 14.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 14.9,
+    "fuera_de_rango": true
+   }
+  ],
+  "lambda_const/base": [
+   {
+    "H_available_m": 6.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 7.0,
+    "target_capture": 0.4237393312461407,
+    "capture_profile": 0.5290449355604733,
+    "net_reduction_profile": 0.4294594663598745,
+    "co2_avoided_t": 1111.866763651913
+   },
+   {
+    "H_available_m": 8.0,
+    "target_capture": 0.5602886083006249,
+    "capture_profile": 0.6735822610277731,
+    "net_reduction_profile": 0.5170319764720965,
+    "co2_avoided_t": 1338.5912185315697
+   },
+   {
+    "H_available_m": 9.0,
+    "target_capture": 0.6591207026043708,
+    "capture_profile": 0.7624604234758569,
+    "net_reduction_profile": 0.5609841070753807,
+    "co2_avoided_t": 1452.382896297334
+   },
+   {
+    "H_available_m": 9.6,
+    "target_capture": 0.7024026353107244,
+    "capture_profile": 0.7978058594555266,
+    "net_reduction_profile": 0.5775347810929327,
+    "co2_avoided_t": 1495.2324450850947
+   },
+   {
+    "H_available_m": 10.0,
+    "target_capture": 0.7189619703574741,
+    "capture_profile": 0.8106995603696097,
+    "net_reduction_profile": 0.5835399838943726,
+    "co2_avoided_t": 1510.7798620753524
+   },
+   {
+    "H_available_m": 11.0,
+    "target_capture": 0.7552400962256165,
+    "capture_profile": 0.8376991538325308,
+    "net_reduction_profile": 0.5959277591460449,
+    "co2_avoided_t": 1542.8517027421085
+   },
+   {
+    "H_available_m": 12.0,
+    "target_capture": 0.8091952960598036,
+    "capture_profile": 0.8751004078759473,
+    "net_reduction_profile": 0.612615221518913,
+    "co2_avoided_t": 1586.0553953731053
+   },
+   {
+    "H_available_m": 13.0,
+    "target_capture": 0.8497049294526433,
+    "capture_profile": 0.9004940356662565,
+    "net_reduction_profile": 0.6234655093591288,
+    "co2_avoided_t": 1614.1466947170188
+   },
+   {
+    "H_available_m": 14.0,
+    "target_capture": 0.8813640651405672,
+    "capture_profile": 0.9188354208682432,
+    "net_reduction_profile": 0.6309652532962167,
+    "co2_avoided_t": 1633.5634655015292
+   },
+   {
+    "H_available_m": 14.9,
+    "target_capture": 0.9019881735402021,
+    "capture_profile": 0.9301521413339491,
+    "net_reduction_profile": 0.6353320539179674,
+    "co2_avoided_t": 1644.869073725684
+   }
+  ],
+  "lambda_const/parche": [
+   {
+    "H_available_m": 6.0,
+    "target_capture": 0.4987755684134429,
+    "capture_profile": 0.6008162209333717,
+    "net_reduction_profile": 0.47653536108443634,
+    "co2_avoided_t": 1233.7458391257221
+   },
+   {
+    "H_available_m": 7.0,
+    "target_capture": 0.654884121267552,
+    "capture_profile": 0.7523069494863933,
+    "net_reduction_profile": 0.5550955568532713,
+    "co2_avoided_t": 1437.1374918042072
+   },
+   {
+    "H_available_m": 8.0,
+    "target_capture": 0.7649561931273701,
+    "capture_profile": 0.8412268143288807,
+    "net_reduction_profile": 0.5969012169773334,
+    "co2_avoided_t": 1545.3719764657278
+   },
+   {
+    "H_available_m": 9.0,
+    "target_capture": 0.840745239571005,
+    "capture_profile": 0.8930458578863182,
+    "net_reduction_profile": 0.6200522076414754,
+    "co2_avoided_t": 1605.309686730345
+   },
+   {
+    "H_available_m": 9.6,
+    "target_capture": 0.8739706517219714,
+    "capture_profile": 0.9132053509265851,
+    "net_reduction_profile": 0.6285976309443884,
+    "co2_avoided_t": 1627.4337121532328
+   },
+   {
+    "H_available_m": 10.0,
+    "target_capture": 0.8922489849441302,
+    "capture_profile": 0.9237781375403704,
+    "net_reduction_profile": 0.6329647510432173,
+    "co2_avoided_t": 1638.740147500719
+   },
+   {
+    "H_available_m": 11.0,
+    "target_capture": 0.9219986131221871,
+    "capture_profile": 0.9399359396060523,
+    "net_reduction_profile": 0.6391099807563814,
+    "co2_avoided_t": 1654.6500929281362
+   },
+   {
+    "H_available_m": 12.0,
+    "target_capture": 0.9436238472388773,
+    "capture_profile": 0.9512492345334915,
+    "net_reduction_profile": 0.6432201527666096,
+    "co2_avoided_t": 1665.2912919446594
+   },
+   {
+    "H_available_m": 13.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 14.0,
+    "fuera_de_rango": true
+   },
+   {
+    "H_available_m": 14.9,
+    "fuera_de_rango": true
+   }
+  ]
+ },
+ "diagnostics": {
+  "base/0.70": {
+   "capture_design_point": 0.6999833905715431,
+   "balance_gas_rel_error": 0.0,
+   "balance_liquid_vs_gas_rel_error": 2.1486302653727696e-16,
+   "z_m": [
+    0.20266286531283514,
+    0.6079885959385054,
+    1.0133143265641757,
+    1.418640057189846,
+    1.8239657878155162,
+    2.229291518441187,
+    2.634617249066857,
+    3.039942979692527,
+    3.4452687103181976,
+    3.8505944409438677,
+    4.255920171569538,
+    4.661245902195208,
+    5.066571632820879,
+    5.471897363446549
+   ],
+   "loading": [
+    0.3873848596352463,
+    0.37501336457815604,
+    0.36220271984926417,
+    0.3491409649663691,
+    0.33599992333109535,
+    0.3229396162069001,
+    0.3101074302239815,
+    0.29763520990667647,
+    0.28563641575049226,
+    0.27420544470643343,
+    0.2634222136823616,
+    0.25336602489872195,
+    0.24413651045245865,
+    0.23585479483846025
+   ],
+   "T_liquid_C": [
+    50.22551816717612,
+    53.31289595740111,
+    55.7764526037804,
+    57.78706708477739,
+    59.43782855115842,
+    60.772635377201595,
+    61.79440883936729,
+    62.459453415165456,
+    62.65880150961061,
+    62.18782167941754,
+    60.71811112062318,
+    57.824390765323585,
+    53.17432893974825,
+    46.9267061113477
+   ],
+   "hatta": [
+    124.82707983681996,
+    140.63281164957777,
+    155.5164159538837,
+    169.59285323175925,
+    182.8459556393465,
+    195.1468233326045,
+    206.23422333374694,
+    215.651237016198,
+    222.62859342630802,
+    225.92826652158104,
+    223.76337985361607,
+    214.15311938311532,
+    196.24545037829293,
+    172.25912370460514
+   ],
+   "enhancement": [
+    93.32914522211138,
+    108.16599885325081,
+    122.82050786559645,
+    137.26270537609432,
+    151.36665436620217,
+    164.9161222967017,
+    177.58100925777242,
+    188.85524561378108,
+    197.94399810366824,
+    203.60958944007575,
+    204.0822500383733,
+    197.3755207395101,
+    182.52757319675894,
+    161.47958536368236
+   ],
+   "e_infinity": [
+    210.33582173862635,
+    263.35456033296333,
+    324.7135936502457,
+    396.00868163373576,
+    478.78560438332374,
+    574.426947865859,
+    683.8580383268938,
+    806.9198504112217,
+    941.1471326335363,
+    1079.6634019592814,
+    1208.4281417767668,
+    1305.1976016094347,
+    1346.2167614069695,
+    1324.2954362545777
+   ],
+   "liquid_resistance_share": [
+    0.9514736826808546,
+    0.9458645368203775,
+    0.9403781886677239,
+    0.9350281739047646,
+    0.9298532324716611,
+    0.9249116500537494,
+    0.9202834982396539,
+    0.916082034740729,
+    0.9124773634182156,
+    0.9097335380301241,
+    0.9082449286409684,
+    0.9085078772631004,
+    0.9108863297789733,
+    0.9151252635369881
+   ],
+   "co2_flux": [
+    0.005853906511207851,
+    0.006056813929328514,
+    0.006171571784290182,
+    0.006205822947664275,
+    0.006165145539136861,
+    0.006055527801428271,
+    0.005884355195983879,
+    0.005660396489302265,
+    0.005392809622177921,
+    0.005088684357783827,
+    0.004748645032725611,
+    0.004363332636975296,
+    0.003922283875188784,
+    0.003442020568488527
+   ],
+   "regime": [
+    "amine-diffusion limited (approaching instantaneous)",
+    "amine-diffusion limited (approaching instantaneous)",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order"
+   ],
+   "solver": {}
+  },
+  "base/0.90": {
+   "capture_design_point": 0.9000001063649504,
+   "balance_gas_rel_error": 0.0,
+   "balance_liquid_vs_gas_rel_error": -5.013351068306622e-16,
+   "z_m": [
+    0.3607210764787831,
+    1.0821632294363492,
+    1.8036053823939155,
+    2.5250475353514816,
+    3.246489688309048,
+    3.9679318412666142,
+    4.68937399422418,
+    5.410816147181746,
+    6.132258300139313,
+    6.853700453096879,
+    7.575142606054445,
+    8.296584759012012,
+    9.018026911969578,
+    9.739469064927144
+   ],
+   "loading": [
+    0.38738864599677114,
+    0.36910091403636786,
+    0.3508355032311104,
+    0.3332193221375039,
+    0.31670434851922447,
+    0.30159622389486024,
+    0.28806405829191417,
+    0.27615387658811547,
+    0.2658083015285215,
+    0.25689059808516346,
+    0.2492172059005214,
+    0.24261350807606652,
+    0.23698816813766174,
+    0.23233501978635718
+   ],
+   "T_liquid_C": [
+    53.4729162301154,
+    57.85737030550092,
+    60.950019589173564,
+    63.234711160635186,
+    64.94852587868547,
+    66.21178175011516,
+    67.06814415605976,
+    67.48444611742082,
+    67.32172689009309,
+    66.28487460947309,
+    63.89392079297937,
+    59.62438719371471,
+    53.424158236478945,
+    46.319632548928666
+   ],
+   "hatta": [
+    119.26161561659387,
+    140.94911181504315,
+    160.085012689776,
+    177.0332855556134,
+    191.87784215925785,
+    204.56795883282365,
+    214.92765366687047,
+    222.56164687141882,
+    226.65998681821736,
+    225.75174488648057,
+    217.7099437551482,
+    200.82727287271314,
+    176.5040507398651,
+    150.7390341159487
+   ],
+   "enhancement": [
+    93.49124505296308,
+    115.10395627098085,
+    135.39306420939582,
+    154.22135399665203,
+    171.32760628178931,
+    186.4198409702015,
+    199.16300432066762,
+    209.07186306169334,
+    215.30427722849205,
+    216.40037874376017,
+    210.25896489710271,
+    195.15936414337298,
+    172.40160257981262,
+    147.84839370278547
+   ],
+   "e_infinity": [
+    240.89805466518993,
+    343.49216011876547,
+    472.9957174911483,
+    636.4006524468057,
+    841.0542766427496,
+    1094.3908360013093,
+    1403.041607815212,
+    1770.7800050545634,
+    2194.2725360787,
+    2655.342091893204,
+    3110.4163703036224,
+    3488.4411457745678,
+    3728.947754022369,
+    3862.4657362220987
+   ],
+   "liquid_resistance_share": [
+    0.9468864656876905,
+    0.9380328518908004,
+    0.929878510573994,
+    0.9224512783545418,
+    0.9158071726829645,
+    0.909994104334964,
+    0.9050505646230602,
+    0.9010287458627557,
+    0.8980426506314154,
+    0.8963444491527196,
+    0.8964015963084747,
+    0.8988044969836468,
+    0.903650841113365,
+    0.9097189103249104
+   ],
+   "co2_flux": [
+    0.0058660028702074915,
+    0.005852325941254562,
+    0.00563990706917356,
+    0.00528435909682856,
+    0.004832216400986979,
+    0.004326914584564816,
+    0.003807630339193056,
+    0.0033073016594115817,
+    0.002851250916961152,
+    0.0024544845915902168,
+    0.002114233360260672,
+    0.0018038109591724644,
+    0.0014953952422536688,
+    0.001201979096081005
+   ],
+   "regime": [
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order"
+   ],
+   "solver": {}
+  },
+  "parche/0.70": {
+   "capture_design_point": 0.6999888749647254,
+   "balance_gas_rel_error": 0.0,
+   "balance_liquid_vs_gas_rel_error": -2.1486134309149664e-16,
+   "z_m": [
+    0.12242848974662719,
+    0.3672854692398816,
+    0.612142448733136,
+    0.8569994282263903,
+    1.1018564077196447,
+    1.3467133872128991,
+    1.5915703667061536,
+    1.8364273461994078,
+    2.0812843256926623,
+    2.3261413051859168,
+    2.5709982846791712,
+    2.8158552641724253,
+    3.0607122436656797,
+    3.305569223158934
+   ],
+   "loading": [
+    0.38738610368630944,
+    0.37483349002998795,
+    0.36194067150556386,
+    0.3488720803685397,
+    0.3357831453230148,
+    0.3228192377668094,
+    0.3101126393213924,
+    0.29777942906675064,
+    0.2859178669067527,
+    0.27460967900117356,
+    0.26392498692757155,
+    0.2539290663244044,
+    0.2446842010124234,
+    0.23623835886404881
+   ],
+   "T_liquid_C": [
+    51.13908337891985,
+    53.763746557774425,
+    55.88516546428764,
+    57.600427583825365,
+    58.95741625608633,
+    59.965716612004485,
+    60.59788040754029,
+    60.78467775431312,
+    60.408385867782556,
+    59.302703207763614,
+    57.27647766665052,
+    54.18397858976033,
+    50.04396251212563,
+    45.14265685334715
+   ],
+   "hatta": [
+    242.0787159154698,
+    265.5118887302292,
+    287.62842709448097,
+    308.404052697886,
+    327.6659008454576,
+    345.0911848092169,
+    360.17644628823575,
+    372.18430664860347,
+    380.0918946546107,
+    382.60798155832947,
+    378.39065506263194,
+    366.6112206762668,
+    347.7868095914387,
+    324.2816193630571
+   ],
+   "enhancement": [
+    164.07131845494507,
+    187.84174463240953,
+    211.4353921160033,
+    234.61636930529284,
+    257.0335345100635,
+    278.21147099869836,
+    297.5180872621994,
+    314.1116020080308,
+    326.8871295005383,
+    334.48511648973016,
+    335.48858385818016,
+    328.95536887520404,
+    315.22502049960883,
+    296.4361814609982
+   ],
+   "e_infinity": [
+    302.6162985400339,
+    375.05745350685646,
+    458.82511821310106,
+    555.5395756170437,
+    666.5986022345679,
+    792.9087236242209,
+    934.4004802037721,
+    1089.2305517766442,
+    1252.6295876194545,
+    1415.6366450074977,
+    1564.6693128344275,
+    1683.8231626530346,
+    1761.424174650403,
+    1798.359573736084
+   ],
+   "liquid_resistance_share": [
+    0.9179543612550882,
+    0.9094735534297034,
+    0.9011874346700495,
+    0.8931602443869272,
+    0.8854742494220271,
+    0.8782257363250279,
+    0.8715266461731527,
+    0.86551091561068,
+    0.8603426394471432,
+    0.8562173913157579,
+    0.8533375391031128,
+    0.8518353267527542,
+    0.8516443931713867,
+    0.8524071382701509
+   ],
+   "co2_flux": [
+    0.009829083187949757,
+    0.010088790601483788,
+    0.010220992082606203,
+    0.010232730194420406,
+    0.010131915889734439,
+    0.009928864887301094,
+    0.0096363642392016,
+    0.009268512656772865,
+    0.00883845277047258,
+    0.008355483105607573,
+    0.007823497838756235,
+    0.007244576149166311,
+    0.006629050368843301,
+    0.006003084372729689
+   ],
+   "regime": [
+    "amine-diffusion limited (approaching instantaneous)",
+    "amine-diffusion limited (approaching instantaneous)",
+    "amine-diffusion limited (approaching instantaneous)",
+    "amine-diffusion limited (approaching instantaneous)",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order"
+   ],
+   "solver": {}
+  },
+  "parche/0.90": {
+   "capture_design_point": 0.9000030743213587,
+   "balance_gas_rel_error": 0.0,
+   "balance_liquid_vs_gas_rel_error": -1.6711115118960578e-16,
+   "z_m": [
+    0.21587553846103416,
+    0.6476266153831025,
+    1.0793776923051708,
+    1.511128769227239,
+    1.9428798461493075,
+    2.3746309230713756,
+    2.806381999993444,
+    3.2381330769155126,
+    3.6698841538375806,
+    4.101635230759649,
+    4.533386307681718,
+    4.965137384603786,
+    5.396888461525854,
+    5.828639538447923
+   ],
+   "loading": [
+    0.38738916962454334,
+    0.3690735045025906,
+    0.35097184098530615,
+    0.333611067324857,
+    0.3173742024137893,
+    0.3025118328466102,
+    0.2891503273610186,
+    0.27730704690839186,
+    0.2669134071652739,
+    0.2578460712705779,
+    0.24996778255530705,
+    0.24317037201739286,
+    0.23738930861366475,
+    0.23256623622849207
+   ],
+   "T_liquid_C": [
+    54.16446169829908,
+    58.015128711192574,
+    60.78763883618211,
+    62.825724866245594,
+    64.30119496908861,
+    65.2876081033254,
+    65.78116436619649,
+    65.69719638863518,
+    64.85867440951068,
+    63.00487270577753,
+    59.87594446647455,
+    55.42586109571312,
+    50.0712661697583,
+    44.65626906858705
+   ],
+   "hatta": [
+    225.85639299963222,
+    257.6010467001806,
+    285.7063064199441,
+    310.45157112837535,
+    331.82301959777647,
+    349.61921531342324,
+    363.424644136814,
+    372.5025320444212,
+    375.68358541677804,
+    371.4444211094777,
+    358.538572661446,
+    337.38503968752707,
+    311.29223480369257,
+    285.5189974012617
+   ],
+   "enhancement": [
+    163.76529296232562,
+    198.15577159548727,
+    230.56614153777198,
+    260.51380616786304,
+    287.4484181819544,
+    310.80187470349216,
+    329.92949907842154,
+    343.9750293635342,
+    351.72919663350535,
+    351.6702800922162,
+    342.54775375468074,
+    324.73163353112074,
+    301.44652898939836,
+    277.90215906880894
+   ],
+   "e_infinity": [
+    344.19120794341325,
+    483.87886399873315,
+    659.2414453831753,
+    878.1908345571543,
+    1148.6993397768115,
+    1478.103666957611,
+    1871.5783068043531,
+    2329.2701176401824,
+    2841.700286587894,
+    3384.3852422498326,
+    3916.996232044783,
+    4398.875939688026,
+    4826.136149301056,
+    5259.807651404878
+   ],
+   "liquid_resistance_share": [
+    0.9105607030454427,
+    0.897483753335066,
+    0.8854954829999478,
+    0.8746815987947392,
+    0.8651122929219829,
+    0.8568240981346857,
+    0.849831134910315,
+    0.8441533332501898,
+    0.8398534504579116,
+    0.8370647238665816,
+    0.8359542764596659,
+    0.8365343918217092,
+    0.8383790783119,
+    0.8406398560931324
+   ],
+   "co2_flux": [
+    0.009814732487522166,
+    0.009690826214350579,
+    0.009287964840721351,
+    0.00868253789234328,
+    0.007944952456819483,
+    0.00714129152039345,
+    0.006329577242614856,
+    0.005555590016842568,
+    0.004848524172926889,
+    0.004215780956700182,
+    0.0036416291791110094,
+    0.00310214986800748,
+    0.002593060345565787,
+    0.0021341764957961726
+   ],
+   "regime": [
+    "amine-diffusion limited (approaching instantaneous)",
+    "amine-diffusion limited (approaching instantaneous)",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "intermediate",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order",
+    "fast pseudo-first-order"
+   ],
+   "solver": {}
+  }
+ },
+ "grid": {
+  "base/0.70": {
+   "Z_32": 5.471426442628461,
+   "rel_diff_Z": -0.03579727378721187,
+   "net_32": 0.6215699254535488,
+   "Z_14": 5.674560228759384,
+   "net_14": 0.6207012593424918
+  },
+  "base/0.90": {
+   "Z_32": 9.8636347205169,
+   "rel_diff_Z": -0.02342088788202734,
+   "net_32": 0.699428469612778,
+   "Z_14": 10.100190141405927,
+   "net_14": 0.6981885995640301
+  },
+  "parche/0.70": {
+   "Z_32": 3.329312031015604,
+   "rel_diff_Z": -0.02878814111177208,
+   "net_32": 0.6226198433165164,
+   "Z_14": 3.427997712905561,
+   "net_14": 0.6216290492976478
+  },
+  "parche/0.90": {
+   "Z_32": 5.933713652648287,
+   "rel_diff_Z": -0.01833090377819524,
+   "net_32": 0.7014131643751733,
+   "Z_14": 6.044515076908956,
+   "net_14": 0.6998706812607342
+  }
+ },
+ "inverse_check": {
+  "base/9.6": {
+   "H_pedida": 9.6,
+   "H_obtenida": 9.59258434323425,
+   "neto_interpolado": 0.6213055664894611,
+   "neto_directo": 0.621322746246478
+  },
+  "base/12.0": {
+   "H_pedida": 12.0,
+   "H_obtenida": 11.997097135963141,
+   "neto_interpolado": 0.6649364416661302,
+   "neto_directo": 0.6649304209911179
+  },
+  "parche/9.6": {
+   "H_pedida": 9.6,
+   "H_obtenida": 9.46093970657983,
+   "neto_interpolado": 0.6885042989961953,
+   "neto_directo": 0.6885160852097745
+  },
+  "parche/12.0": {
+   "H_pedida": 12.0,
+   "H_obtenida": 11.842823681094725,
+   "neto_interpolado": 0.70925828056416,
+   "neto_directo": 0.7093747357687298
+  }
+ }
+}
