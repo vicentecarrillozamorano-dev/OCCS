@@ -290,6 +290,11 @@ class RateBasedAbsorber(CaptureUnit):
 
         # --- enhancement (E92-E95) --------------------------------------------
         k2 = mea_speciation.k2_mea(t_l) / 1000.0        # m3/kmol/s -> m3/mol/s
+        # [parche H2, V. Carrillo, dic. 2026] un modelo de mejora puede traer su
+        # propio k2(T) (P1, docs/parche_H2.md); si no, se usa E66 como siempre.
+        k2_patch = getattr(s.enhancement, "k2_of_T", lambda _t: None)(t_l)
+        if k2_patch is not None:
+            k2 = k2_patch
         c_co2_i = max(p_co2 / h_co2, 1e-12)
         enh = s.enhancement.evaluate(
             k2=k2, c_amine_free=max(c_amine_free, 1e-9), d_co2=d_co2_l,

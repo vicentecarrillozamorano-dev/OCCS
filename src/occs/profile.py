@@ -239,6 +239,9 @@ class OffDesignSpec:
     liquid: LiquidProperties = field(default_factory=LiquidProperties)
     max_height: float = 20.0                 # m
     min_height: float = 0.5                  # m
+    # [parche H2, V. Carrillo, dic. 2026] modelo de mejora del absorbedor
+    # rate-based; None = el de occs (DeCoursey E95). Ver docs/parche_H2.md.
+    enhancement: object = None
 
     def __post_init__(self) -> None:
         if self.below_turndown not in ("min_solvent", "shutdown"):
@@ -418,6 +421,7 @@ class ProfileEvaluator:
             packing=_rate_packing(self.case, s),
             vle_model=a.vle_model,
             verify_table=False,
+            enhancement=s.enhancement,  # [parche H2] None -> default de occs
         )
 
     def _capture(self, spec: RateAbsorberSpec, gas: GasStream):
